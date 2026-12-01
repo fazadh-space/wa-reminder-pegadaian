@@ -1,0 +1,3302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pegadaian WA Reminder &amp; Konverter PDF</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) v0.18.5 untuk baca & ekspor Excel/CSV -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            pegadaian: {
+              50: '#eefbf3',
+              100: '#d6f5e3',
+              200: '#b0eacc',
+              300: '#7cd9ad',
+              400: '#46c08a',
+              500: '#22a46d',
+              600: '#158457',
+              700: '#116947',
+              800: '#1b4332',
+              900: '#143326',
+            },
+            wa: {
+              bg: '#efeae2',
+              bubble: '#dcf8c6',
+              header: '#008069',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .wa-wallpaper {
+      background-color: #efeae2;
+      background-image: radial-gradient(#d5cec2 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- HEADER & NAVIGASI UTAMA (Menggulung alami saat di-scroll) -->
+  <header class="bg-gradient-to-r from-pegadaian-900 via-pegadaian-800 to-pegadaian-700 text-white shadow-md relative z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3">
+          <div class="bg-white/15 backdrop-blur-sm p-2.5 rounded-xl border border-white/20 shrink-0">
+            <svg class="w-7 h-7 text-pegadaian-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight">Pegadaian WA Reminder &amp; Konverter PDF</h1>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-emerald-950/60 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                100% Lokal di Browser
+              </span>
+              <span id="save-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-white/15 text-white px-2.5 py-0.5 rounded-full border border-white/25">
+                <span id="save-status-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
+                <span id="save-status-text">Progres Tersimpan Otomatis</span>
+              </span>
+            </div>
+            <p class="text-xs text-pegadaian-100 mt-0.5">Ekstraksi Koordinat PDF Presisi • Gadai KCA, Gadai Fleksi &amp; Gadai Tabungan Emas</p>
+            <p class="text-[11px] text-pegadaian-200/90 mt-1 font-medium">Designed by faza_dh, Built with Gemini assistance</p>
+          </div>
+        </div>
+
+        <!-- Input Cepat Nama Unit / Cabang -->
+        <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20 self-start lg:self-auto">
+          <svg class="w-4 h-4 text-pegadaian-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <label for="input-cabang" class="text-xs font-medium text-pegadaian-100 whitespace-nowrap">Nama Unit:</label>
+          <input
+            type="text"
+            id="input-cabang"
+            value="Pegadaian Unit Contoh"
+            placeholder="Nama Cabang / Unit"
+            class="bg-white text-slate-800 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg border-0 focus:ring-2 focus:ring-pegadaian-300 w-44 sm:w-48"
+          />
+        </div>
+      </div>
+
+      <!-- 2 TAB NAVIGASI UTAMA -->
+      <nav class="flex flex-wrap gap-2 mt-3.5 pt-2.5 border-t border-white/15">
+        <button
+          type="button"
+          id="main-tab-btn-converter"
+          onclick="switchMainTab('converter')"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-pegadaian-800 shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>1. Konverter PDF → Excel</span>
+        </button>
+
+        <button
+          type="button"
+          id="main-tab-btn-sender"
+          onclick="switchMainTab('sender')"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-pegadaian-100 hover:bg-white/20"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+          <span>2. Pengirim &amp; Generator Pesan WA</span>
+          <span id="nav-badge-count" class="text-[11px] bg-pegadaian-100 text-pegadaian-800 px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB A: KONVERTER PDF -> EXCEL                                         -->
+    <!-- ===================================================================== -->
+    <div id="main-panel-converter" class="space-y-6">
+
+      <!-- Pengaturan Konverter & Upload PDF -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+          <div class="flex-1 space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">Konverter Laporan PDF Database ke Excel</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Menggunakan pembacaan koordinat tabel PDF presisi (mendukung pemilihan <strong>1 atau beberapa file PDF sekaligus</strong> tanpa instalasi Python).</p>
+            </div>
+
+            <!-- Pilihan 3 Target Produk -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Jenis Produk:</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  id="conv-target-kca"
+                  onclick="selectConverterTarget('kca')"
+                  class="text-left p-3 rounded-xl border-2 border-pegadaian-600 bg-pegadaian-50/70 transition cursor-pointer"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-pegadaian-800">Gadai KCA</span>
+                    <span class="text-[10px] font-semibold bg-pegadaian-600 text-white px-2 py-0.5 rounded-full">18 Kolom</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-1">Ada kolom <strong>Batas Akhir</strong> (default +3 hari dari Jatuh Tempo)</p>
+                </button>
+
+                <button
+                  type="button"
+                  id="conv-target-fleksi"
+                  onclick="selectConverterTarget('fleksi')"
+                  class="text-left p-3 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-800">Gadai Fleksi</span>
+                    <span class="text-[10px] font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">18 Kolom</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-1">Ada kolom <strong>Batas Akhir</strong> (default +15 hari dari Jatuh Tempo)</p>
+                </button>
+
+                <button
+                  type="button"
+                  id="conv-target-emas"
+                  onclick="selectConverterTarget('emas')"
+                  class="text-left p-3 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-800">Gadai Tabungan Emas</span>
+                    <span class="text-[10px] font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">17 Kolom</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-1"><strong>Tanpa</strong> kolom Batas Akhir (langsung Kirim, HP ke-2, Checklist)</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pengaturan Batas Akhir Pembayaran Online (Dropdown 3 Pilihan) -->
+            <div id="conv-batas-wrapper" class="flex flex-wrap items-center gap-2.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+              <label for="conv-batas-mode" class="text-xs font-semibold text-slate-700 whitespace-nowrap">Batas Akhir Pembayaran Online:</label>
+              <select
+                id="conv-batas-mode"
+                onchange="handleConvBatasModeChange()"
+                class="text-xs bg-white border border-slate-300 rounded-lg py-1.5 px-2.5 font-medium text-slate-700 focus:ring-2 focus:ring-pegadaian-500 cursor-pointer"
+              >
+                <option value="default_days">+Hari (Default)</option>
+                <option value="plus_days">Paksa +N Hari</option>
+                <option value="fixed_date">Tgl Tetap</option>
+              </select>
+
+              <div id="conv-batas-days-group" class="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  id="conv-batas-days"
+                  value="3"
+                  min="0"
+                  max="90"
+                  onchange="recalculateConverterRows()"
+                  oninput="recalculateConverterRows()"
+                  class="w-16 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg py-1.5 px-2 focus:ring-2 focus:ring-pegadaian-500"
+                />
+                <span class="text-xs text-slate-500">hari</span>
+              </div>
+
+              <input
+                type="date"
+                id="conv-batas-date"
+                onchange="recalculateConverterRows()"
+                class="hidden text-xs bg-white border border-slate-300 rounded-lg py-1.5 px-2.5 font-medium text-slate-700 focus:ring-2 focus:ring-pegadaian-500"
+              />
+
+              <span class="text-[11px] text-slate-400">(Dapat diubah manual per baris di tabel pratinjau)</span>
+            </div>
+          </div>
+
+          <!-- Area Upload PDF (Multi-File) -->
+          <div class="lg:w-96 shrink-0">
+            <label
+              id="pdf-drop-zone"
+              for="pdf-file-input"
+              class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group h-full min-h-[195px]"
+            >
+              <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-slate-700">Klik atau Seret File PDF ke Sini</p>
+              <p class="text-xs text-slate-500 mt-1">Bisa memilih <strong>1 atau beberapa file .pdf</strong> sekaligus (format <code class="bg-slate-200/70 px-1 rounded">RPT_rptDaftarJatuhTempo_*.pdf</code>)</p>
+              <input type="file" id="pdf-file-input" accept=".pdf" multiple class="hidden" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kartu Ringkasan Total Nominal PDF -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+          <div class="text-xs font-semibold text-slate-500">Total Nasabah / Surat</div>
+          <div id="conv-stat-count" class="text-xl font-bold text-pegadaian-800 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+          <div class="text-xs font-semibold text-slate-500">Total Taksiran</div>
+          <div id="conv-stat-taksiran" class="text-xl font-bold text-slate-800 mt-1">Rp 0</div>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+          <div class="text-xs font-semibold text-slate-500">Total Uang Pinjaman</div>
+          <div id="conv-stat-up" class="text-xl font-bold text-pegadaian-700 mt-1">Rp 0</div>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+          <div class="text-xs font-semibold text-slate-500">Total Sewa Modal (SM)</div>
+          <div id="conv-stat-sm" class="text-xl font-bold text-slate-800 mt-1">Rp 0</div>
+        </div>
+      </section>
+
+      <!-- Tabel Hasil Konversi PDF yang Dapat Diedit -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-slate-800">Hasil Ekstraksi &amp; Pratinjau Tabel</h3>
+              <span id="conv-row-badge" class="text-xs font-bold bg-pegadaian-100 text-pegadaian-800 px-2.5 py-0.5 rounded-full">0 baris</span>
+            </div>
+            <p id="conv-file-status" class="text-xs text-slate-500 mt-0.5">Unggah file PDF di atas untuk melihat hasil konversi otomatis. Setiap sel dapat diklik &amp; diedit langsung.</p>
+          </div>
+
+          <!-- Tombol Aksi Hasil Konversi -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="clearConverterData()"
+              class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              Hapus Data PDF
+            </button>
+            <button
+              type="button"
+              onclick="addEmptyConverterRow()"
+              class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              + Tambah Baris
+            </button>
+            <button
+              type="button"
+              onclick="downloadConverterCSV()"
+              class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              Unduh CSV
+            </button>
+            <button
+              type="button"
+              onclick="downloadConverterExcel()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-pegadaian-800 bg-pegadaian-100 hover:bg-pegadaian-200 border border-pegadaian-300 px-3.5 py-2 rounded-xl transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Unduh Excel (.xlsx)
+            </button>
+            <button
+              type="button"
+              onclick="transferConverterToSender()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-pegadaian-800 hover:bg-pegadaian-700 px-4 py-2 rounded-xl shadow-sm transition cursor-pointer"
+            >
+              <span>Muat Langsung ke Pengirim WA</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[520px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="conv-thead" class="bg-pegadaian-800 text-white text-[11px] uppercase tracking-wider sticky top-0 z-10">
+              <!-- Diisi dinamis sesuai 17 / 18 kolom -->
+            </thead>
+            <tbody id="conv-tbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="18" class="py-12 px-4 text-center text-slate-400">
+                  Belum ada file PDF yang dikonversi. Silakan unggah file PDF laporan jatuh tempo di atas.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB B: PENGIRIM & GENERATOR PESAN WHATSAPP                            -->
+    <!-- ===================================================================== -->
+    <div id="main-panel-sender" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- KIRI: UPLOAD / PASTE DATA NASABAH (5 KOLOM) -->
+        <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">1</span>
+                <h2 class="text-base font-bold text-slate-800">Sumber Data Nasabah</h2>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="downloadBlankTemplateFix()"
+                  class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  Unduh Template Kosong
+                </button>
+                <button
+                  type="button"
+                  id="btn-load-demo"
+                  class="text-xs font-semibold text-pegadaian-700 bg-pegadaian-50 hover:bg-pegadaian-100 border border-pegadaian-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  Muat Contoh
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab Switcher: Upload File vs Paste Text -->
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-4">
+              <button
+                type="button"
+                id="tab-btn-file"
+                onclick="switchImportTab('file')"
+                class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer"
+              >
+                Unggah Excel / CSV / PDF
+              </button>
+              <button
+                type="button"
+                id="tab-btn-paste"
+                onclick="switchImportTab('paste')"
+                class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
+              >
+                Tempel Data (Copy-Paste)
+              </button>
+            </div>
+
+            <!-- Tab Panel 1: Drag & Drop File -->
+            <div id="tab-panel-file">
+              <label
+                id="drop-zone"
+                for="file-input"
+                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition group"
+              >
+                <div class="w-11 h-11 rounded-full bg-pegadaian-100 text-pegadaian-600 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">Tarik &amp; lepas file di sini, atau <span class="text-pegadaian-600 underline">pilih file</span></p>
+                <p class="text-xs text-slate-500 mt-1">Mendukung <strong>.xlsx, .xls, .csv</strong> (KCA/Fleksi/Tabungan Emas) maupun <strong>.pdf</strong> database</p>
+                <input type="file" id="file-input" accept=".xlsx,.xls,.csv,.pdf" class="hidden" />
+              </label>
+              <div id="file-info-badge" class="hidden mt-3 px-3 py-2 bg-pegadaian-50 border border-pegadaian-200 rounded-xl flex items-center justify-between text-xs">
+                <span id="file-name-display" class="font-medium text-pegadaian-800 truncate"></span>
+                <button type="button" onclick="clearAllData()" class="text-rose-600 hover:underline font-semibold ml-2 shrink-0 cursor-pointer">Hapus</button>
+              </div>
+            </div>
+
+            <!-- Tab Panel 2: Copy-Paste -->
+            <div id="tab-panel-paste" class="hidden space-y-2.5">
+              <textarea
+                id="paste-textarea"
+                rows="5"
+                placeholder="Salin tabel beserta baris header dari Excel atau Google Sheets, lalu tempel (Ctrl+V) di sini..."
+                class="w-full text-xs border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 font-mono"
+              ></textarea>
+              <button
+                type="button"
+                onclick="processPastedText()"
+                class="w-full py-2 bg-pegadaian-600 hover:bg-pegadaian-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
+              >
+                Proses Data yang Ditempel
+              </button>
+            </div>
+          </div>
+
+          <!-- Pemetaan Kolom Otomatis / Manual -->
+          <div class="mt-4 pt-3.5 border-t border-slate-100">
+            <button
+              type="button"
+              onclick="toggleColumnMapper()"
+              class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-pegadaian-700 cursor-pointer"
+            >
+              <span class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                Pemetaan Kolom (Otomatis Terdeteksi)
+              </span>
+              <span id="mapper-chevron" class="text-slate-400">▼</span>
+            </button>
+
+            <div id="column-mapper-panel" class="hidden mt-3 grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">No. Surat (No. SBG)</label>
+                <select id="map-no-sbg" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Nama Nasabah</label>
+                <select id="map-nama" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Alamat</label>
+                <select id="map-alamat" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Telp/HP.</label>
+                <select id="map-telp" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Tgl Jatuh Tempo</label>
+                <select id="map-jt" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Uang Pinjaman</label>
+                <select id="map-pinjaman" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Batas Akhir (Jika Ada)</label>
+                <select id="map-batas" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Pakai No HP Kedua?</label>
+                <select id="map-hp2" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Checklist Status Kirim</label>
+                <select id="map-checklist" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KANAN: EDITOR TEMPLATE PESAN SESUAI 3 PRODUK (7 KOLOM) -->
+        <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">2</span>
+                <h2 class="text-base font-bold text-slate-800">Template Pesan &amp; Pengaturan</h2>
+              </div>
+
+              <!-- Tombol Berbagi Template (.json & Salin Kode) -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="copyTemplateCode()"
+                  title="Salin konfigurasi template ke clipboard untuk dibagikan ke rekan kerja"
+                  class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  Salin Kode
+                </button>
+                <button
+                  type="button"
+                  onclick="exportTemplateJSON()"
+                  title="Unduh file konfigurasi template (.json)"
+                  class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  Ekspor .JSON
+                </button>
+                <label
+                  title="Muat konfigurasi template (.json) dari rekan kerja"
+                  class="text-xs font-medium text-pegadaian-700 bg-pegadaian-50 hover:bg-pegadaian-100 border border-pegadaian-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  Impor .JSON
+                  <input type="file" id="import-template-input" accept=".json" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <!-- 3 Preset Template Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+              <button
+                type="button"
+                id="preset-btn-kca"
+                onclick="selectPreset('kca', true)"
+                class="text-left p-2.5 rounded-xl border-2 border-pegadaian-600 bg-pegadaian-50/70 transition cursor-pointer"
+              >
+                <div class="text-xs font-bold text-pegadaian-800">Gadai KCA</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Dengan Batas Akhir (+3 hr) &amp; info lelang barang</div>
+              </button>
+
+              <button
+                type="button"
+                id="preset-btn-fleksi"
+                onclick="selectPreset('fleksi', true)"
+                class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
+              >
+                <div class="text-xs font-bold text-slate-800">Gadai Fleksi</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Dengan Batas Akhir (+15 hr) &amp; info lelang barang</div>
+              </button>
+
+              <button
+                type="button"
+                id="preset-btn-emas"
+                onclick="selectPreset('emas', true)"
+                class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
+              >
+                <div class="text-xs font-bold text-slate-800">Tabungan Emas</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Tanpa Batas Akhir &amp; info lelang saldo emas</div>
+              </button>
+            </div>
+
+            <!-- Variabel Chips -->
+            <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <span class="text-[11px] font-medium text-slate-500 mr-0.5">Variabel:</span>
+              <button type="button" onclick="insertVariable('{Sapaan}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Sapaan}</button>
+              <button type="button" onclick="insertVariable('{Nama}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Nama}</button>
+              <button type="button" onclick="insertVariable('{Unit}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Unit}</button>
+              <button type="button" onclick="insertVariable('{Produk}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Produk}</button>
+              <button type="button" onclick="insertVariable('{StatusJT}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{StatusJT}</button>
+              <button type="button" onclick="insertVariable('{JatuhTempo}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{JatuhTempo}</button>
+              <button type="button" id="chip-batas-akhir" onclick="insertVariable('{BatasAkhir}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{BatasAkhir}</button>
+              <button type="button" onclick="insertVariable('{DaftarKredit}')" class="text-[11px] font-mono bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-md border border-emerald-200 cursor-pointer">{DaftarKredit}</button>
+            </div>
+
+            <!-- Textarea Editor Template -->
+            <textarea
+              id="template-editor"
+              rows="6"
+              class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 leading-relaxed"
+            ></textarea>
+          </div>
+
+          <!-- Pengaturan Cerdas Otomatis -->
+          <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Sapaan Waktu -->
+            <div>
+              <label for="setting-sapaan" class="block text-[11px] font-semibold text-slate-600 mb-1">Sapaan Waktu</label>
+              <select id="setting-sapaan" onchange="recomputeAndRender(); saveSettingsToStorage();" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
+                <option value="auto">Otomatis (Sesuai Jam)</option>
+                <option value="pagi">Selalu "pagi"</option>
+                <option value="siang">Selalu "siang"</option>
+                <option value="sore">Selalu "sore"</option>
+              </select>
+            </div>
+
+            <!-- Batas Akhir Pembayaran Online -->
+            <div id="sender-batas-container">
+              <label for="setting-batas-mode" class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir Online</label>
+              <div class="flex gap-1.5">
+                <select id="setting-batas-mode" onchange="handleBatasModeChange()" class="w-3/5 text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
+                  <option value="from_file">Dari File / +Hari</option>
+                  <option value="plus_days">Paksa +N Hari</option>
+                  <option value="fixed_date">Tgl Tetap</option>
+                </select>
+                <input
+                  type="number"
+                  id="setting-batas-days"
+                  value="3"
+                  min="0"
+                  max="90"
+                  onchange="recomputeAndRender(); saveSettingsToStorage();"
+                  oninput="recomputeAndRender(); saveSettingsToStorage();"
+                  class="w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-2 font-semibold text-center"
+                  title="Selisih hari setelah jatuh tempo jika kolom Batas Akhir di file kosong"
+                />
+                <input
+                  type="date"
+                  id="setting-batas-date"
+                  onchange="recomputeAndRender(); saveSettingsToStorage();"
+                  class="hidden w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-1.5 font-medium"
+                />
+              </div>
+            </div>
+
+            <!-- Toggle Gabung Multi-Kredit -->
+            <div class="flex flex-col justify-center">
+              <span class="block text-[11px] font-semibold text-slate-600 mb-1">Gabung Multi-Kredit</span>
+              <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+                <input type="checkbox" id="setting-merge-credits" checked onchange="recomputeAndRender(); saveSettingsToStorage();" class="w-4 h-4 text-pegadaian-600 rounded focus:ring-pegadaian-500" />
+                <span class="text-xs font-medium text-slate-700">Gabung jika data sama</span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- SECTION 2: STATISTIK RINGKAS & TOOLBAR AKSI -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <!-- Kartu Statistik -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+            <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium text-slate-500">Total Pesan Unik</div>
+              <div id="stat-total" class="text-lg font-bold text-slate-800">0</div>
+            </div>
+            <div class="bg-pegadaian-50 border border-pegadaian-200/70 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium text-pegadaian-700">Belum Checklist</div>
+              <div id="stat-ready" class="text-lg font-bold text-pegadaian-700">0</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200/70 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium text-blue-700">Sudah Checklist</div>
+              <div id="stat-sent" class="text-lg font-bold text-blue-700">0</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200/70 rounded-xl px-3.5 py-2">
+              <div class="text-[11px] font-medium text-amber-700">Bukan No. HP</div>
+              <div id="stat-invalid" class="text-lg font-bold text-amber-700">0</div>
+            </div>
+          </div>
+
+          <!-- Filter & Tombol Ekspor -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:flex-initial">
+              <input
+                type="text"
+                id="search-input"
+                oninput="renderTable()"
+                placeholder="Cari nama / no. surat / HP..."
+                class="w-full sm:w-48 text-xs pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-pegadaian-500 focus:bg-white"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            <select id="filter-status" onchange="renderTable()" class="text-xs py-2 px-3 bg-slate-50 border border-slate-300 rounded-xl font-medium text-slate-700">
+              <option value="all">Semua Status</option>
+              <option value="ready">Belum Checklist</option>
+              <option value="sent">Sudah Checklist (Terkirim)</option>
+              <option value="merged">Multi-Kredit Digabung</option>
+              <option value="invalid">Bukan No. HP</option>
+            </select>
+
+            <select
+              id="filter-produk"
+              onchange="handleProdukFilterChange()"
+              title="Filter Nomor Kredit (5 digit outlet + 2 digit tahun + 2 digit kode produk: 01 KCA, 12 Fleksi, 32 Tabungan Emas)"
+              class="text-xs py-2 px-3 bg-slate-50 border border-slate-300 rounded-xl font-medium text-slate-700"
+            >
+              <option value="all">Semua Produk (No. Kredit)</option>
+              <option value="kca">Gadai KCA (Kode 01)</option>
+              <option value="fleksi">Gadai Fleksi (Kode 12)</option>
+              <option value="emas">Gadai Tabungan Emas (Kode 32)</option>
+            </select>
+
+            <button
+              type="button"
+              onclick="resetSentHistory()"
+              title="Hapus semua tanda Checklist agar siap dikirim ulang"
+              class="text-xs font-medium text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              Reset Checklist
+            </button>
+
+            <button
+              type="button"
+              onclick="exportExcelBlast()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-pegadaian-600 hover:bg-pegadaian-700 px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Ekspor Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: TABEL DAFTAR NASABAH & LIVE WHATSAPP PREVIEW -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- TABEL DAFTAR NASABAH INTERAKTIF (8 KOLOM) -->
+        <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">3</span>
+              <div>
+                <h2 class="text-base font-bold text-slate-800">Daftar Nasabah &amp; Aksi Pengiriman</h2>
+                <p class="text-[11px] text-slate-500">Klik baris untuk pratinjau pesan • Centang Checklist menandai selesai</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="sort-jatuh-tempo" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Urutkan:</label>
+              <select
+                id="sort-jatuh-tempo"
+                onchange="renderTable(); scheduleSaveWorkspace(['main']);"
+                class="text-xs py-1.5 px-2.5 bg-slate-50 border border-slate-300 rounded-xl font-medium text-slate-700 focus:ring-2 focus:ring-pegadaian-500 focus:bg-white cursor-pointer"
+              >
+                <option value="default">Urutan Asli Data</option>
+                <option value="jt_asc">Jatuh Tempo Terdekat (Awal ↑)</option>
+                <option value="jt_nearest_today">Jatuh Tempo Terdekat Hari Ini</option>
+                <option value="jt_desc">Jatuh Tempo Terjauh (Akhir ↓)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[560px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200 sticky top-0 z-10">
+                <tr>
+                  <th class="py-3 px-3 text-center w-10">✓</th>
+                  <th class="py-3 px-3">Nasabah &amp; Kredit</th>
+                  <th class="py-3 px-3">Nomor WA</th>
+                  <th
+                    onclick="toggleJatuhTempoSort()"
+                    title="Klik untuk mengurutkan berdasarkan tanggal jatuh tempo"
+                    class="py-3 px-3 cursor-pointer select-none hover:bg-slate-100 transition whitespace-nowrap"
+                  >
+                    <span class="inline-flex items-center gap-1">
+                      <span>Jatuh Tempo</span>
+                      <span id="jt-sort-icon" class="text-[10px] text-slate-400">⇅</span>
+                    </span>
+                  </th>
+                  <th class="py-3 px-4 text-right">Aksi Kirim</th>
+                </tr>
+              </thead>
+              <tbody id="nasabah-tbody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="5" class="py-10 px-4 text-center text-slate-400 text-xs">
+                    Memuat daftar nasabah...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LIVE WHATSAPP PREVIEW (4 KOLOM) -->
+        <section class="lg:col-span-4 lg:sticky lg:top-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <!-- WhatsApp Header Bar -->
+          <div class="bg-wa-header text-white px-4 py-3 flex items-center gap-3">
+            <div id="preview-avatar" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs shrink-0">
+              PG
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="preview-recipient-name" class="text-sm font-bold truncate">Pratinjau Pesan WhatsApp</div>
+              <div id="preview-recipient-phone" class="text-[11px] text-emerald-100 truncate">Belum ada nasabah terpilih</div>
+            </div>
+          </div>
+
+          <!-- WhatsApp Chat Wallpaper & Bubble -->
+          <div class="wa-wallpaper p-4 min-h-[300px] max-h-[420px] overflow-y-auto flex flex-col justify-end">
+            <div class="bg-wa-bubble text-slate-800 rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-sm border border-emerald-200/70 max-w-full ml-4">
+              <div id="preview-bubble-text" class="text-xs sm:text-[13px] leading-relaxed break-words">
+                Silakan unggah file (.xlsx/.csv/.pdf) atau klik <strong>"Muat Contoh"</strong> untuk melihat tampilan pesan WhatsApp.
+              </div>
+              <div id="preview-time" class="text-[10px] text-slate-500 text-right mt-1.5 font-medium">
+                12:00 ✓✓
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Cepat di Bawah Pratinjau -->
+          <div class="p-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center gap-2">
+            <button
+              type="button"
+              id="preview-btn-copy"
+              onclick="copySelectedMessage()"
+              class="flex-1 py-2.5 px-3 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition cursor-pointer disabled:opacity-40"
+            >
+              Salin Teks
+            </button>
+            <a
+              id="preview-btn-send"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="handlePreviewSendClick(event)"
+              class="flex-1 py-2.5 px-3 text-xs font-semibold text-white bg-pegadaian-600 hover:bg-pegadaian-700 rounded-xl shadow-sm text-center transition"
+            >
+              Kirim via WhatsApp
+            </a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-[11px] text-slate-400">
+    Pegadaian WA Reminder &amp; Konverter PDF • Berjalan 100% Lokal di Browser
+  </footer>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // ==================== PENYIMPANAN LOKAL (INDEXEDDB) ====================
+    const IDB_NAME = 'PegadaianWATrackerDB';
+    const IDB_STORE = 'sessions';
+
+    function openLocalIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') {
+          reject(new Error('IndexedDB tidak tersedia'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const idb = e.target.result;
+          if (!idb.objectStoreNames.contains(IDB_STORE)) {
+            idb.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(key, val) {
+      const idb = await openLocalIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbGetAll() {
+      const idb = await openLocalIndexedDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const result = {};
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            result[cursor.key] = cursor.value;
+            cursor.continue();
+          } else {
+            resolve(result);
+          }
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    const AppStorage = {
+      ready: true,
+      async saveSection(sectionKey, payload) {
+        await idbPut(sectionKey, payload);
+        return true;
+      },
+      async loadAllSections() {
+        return await idbGetAll();
+      }
+    };
+
+    // ==================== PDF.JS WORKER SAFE INIT ====================
+    const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    let pdfWorkerReady = false;
+
+    async function initPdfJsWorkerSafely() {
+      if (typeof pdfjsLib === 'undefined') return;
+      try {
+        const resp = await fetch(PDFJS_WORKER_URL);
+        if (resp.ok) {
+          const workerCode = await resp.text();
+          const blob = new Blob([workerCode], { type: 'application/javascript' });
+          pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
+          pdfWorkerReady = true;
+          return;
+        }
+      } catch (e) {
+        // Fallback tanpa worker jika dibuka secara offline / file://
+      }
+      pdfWorkerReady = false;
+    }
+    initPdfJsWorkerSafely();
+
+    // ==================== 3 PRESET TEMPLATE PRODUK ====================
+    const PRESET_CONFIGS = {
+      kca: {
+        label: 'Gadai KCA',
+        productText: 'Gadai KCA',
+        hasBatasAkhir: true,
+        defaultBatasDays: 3,
+        template:
+`Selamat {Sapaan} Bapak/Ibu *{Nama}*
+
+Kami dari {Unit} mau menginformasikan dan mengingatkan bahwa kredit {Produk} bapak/ibu {StatusJT} *{JatuhTempo}*.
+
+{DaftarKredit}
+
+Mohon segera dilakukan pembayaran atau perpanjang. Batas akhir pembayaran online *{BatasAkhir}*, jika tidak ada konfirmasi maka kami anggap barang bersedia dilelang.
+
+Terima kasih.
+
+_Abaikan jika sudah melakukan pembayaran_`
+      },
+      fleksi: {
+        label: 'Gadai Fleksi',
+        productText: 'Gadai Fleksi',
+        hasBatasAkhir: true,
+        defaultBatasDays: 15,
+        template:
+`Selamat {Sapaan} Bapak/Ibu *{Nama}*
+
+Kami dari {Unit} mau menginformasikan dan mengingatkan bahwa kredit {Produk} bapak/ibu {StatusJT} *{JatuhTempo}*.
+
+{DaftarKredit}
+
+Mohon segera dilakukan pembayaran atau perpanjang. Batas akhir pembayaran online *{BatasAkhir}*, jika tidak ada konfirmasi maka kami anggap barang bersedia dilelang.
+
+Terima kasih.
+
+_Abaikan jika sudah melakukan pembayaran_`
+      },
+      emas: {
+        label: 'Gadai Tabungan Emas',
+        productText: 'Gadai Tabungan Emas',
+        hasBatasAkhir: false,
+        defaultBatasDays: 0,
+        template:
+`Selamat {Sapaan} Bapak/Ibu *{Nama}*
+
+Kami dari {Unit} menginformasikan dan mengingatkan bahwa kredit Gadai Tabungan Emas bapak/ibu {StatusJT} *{JatuhTempo}*.
+
+{DaftarKredit}
+
+Mohon untuk segera dilakukan pembayaran atau perpanjang sebelum tanggal jatuh tempo. Jika tidak ada konfirmasi maka kami anggap saldo tabungan emas bersedia dilelang.
+
+Terima kasih.
+
+_Abaikan jika sudah melakukan pembayaran_`
+      }
+    };
+
+    // ==================== APPLICATION STATE ====================
+    let state = {
+      activeMainTab: 'converter',
+      converter: {
+        targetType: 'kca', // 'kca' | 'fleksi' | 'emas'
+        fileNames: [],
+        rows: []
+      },
+      sourceLabel: '',
+      detectedPreset: null,
+      rawHeaders: [],
+      rawRows: [],
+      mapping: {
+        noSbg: -1,
+        nama: -1,
+        alamat: -1,
+        telp: -1,
+        jatuhTempo: -1,
+        pinjaman: -1,
+        batasAkhir: -1,
+        pakaiHp2: -1,
+        checklist: -1
+      },
+      groupedItems: [],
+      phoneChoiceMap: {},     // groupKey -> 0 atau 1
+      batasOverrideMap: {},   // groupKey -> 'dd-mm-yyyy'
+      sentStatusMap: {},      // groupKey -> timestamp string
+      selectedGroupKey: null,
+      activePreset: 'kca'
+    };
+
+    let saveTimer = null;
+    let pendingSections = new Set();
+    let appBootstrapped = false;
+
+    // ==================== TOAST & CLIPBOARD HELPERS ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      let colors = 'bg-slate-800 text-white border-slate-700';
+      if (type === 'error') colors = 'bg-rose-600 text-white border-rose-500';
+      if (type === 'warning') colors = 'bg-amber-600 text-white border-amber-500';
+      if (type === 'info') colors = 'bg-pegadaian-700 text-white border-pegadaian-600';
+
+      toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors}`;
+      toast.innerHTML = `<span class="leading-snug">${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Teks berhasil disalin ke clipboard!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==================== UTILITY FORMATTING & DATE HELPERS ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseRupiahNumber(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : Math.round(val);
+      if (val === null || val === undefined) return 0;
+
+      let s = String(val).trim().replace(/[^0-9,.-]/g, '');
+      if (!s) return 0;
+
+      const hasDot = s.includes('.');
+      const hasComma = s.includes(',');
+
+      if (hasDot && hasComma) {
+        if (s.lastIndexOf('.') > s.lastIndexOf(',')) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(/\./g, '').replace(',', '.');
+        }
+      } else if (hasComma) {
+        const commaCount = (s.match(/,/g) || []).length;
+        if (commaCount > 1 || /^-?\d{1,3},\d{3}$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(',', '.');
+        }
+      } else if (hasDot) {
+        const dotCount = (s.match(/\./g) || []).length;
+        if (dotCount > 1 || /^-?\d{1,3}\.\d{3}$/.test(s)) {
+          s = s.replace(/\./g, '');
+        }
+      }
+
+      const num = parseFloat(s);
+      return isNaN(num) ? 0 : Math.round(num);
+    }
+
+    function formatRupiah(num) {
+      const n = parseRupiahNumber(num);
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function formatThousands(num) {
+      const n = parseRupiahNumber(num);
+      return n.toLocaleString('id-ID');
+    }
+
+    function parseFlexibleDate(val) {
+      if (!val && val !== 0) return null;
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return new Date(val.getFullYear(), val.getMonth(), val.getDate());
+      }
+      if (typeof val === 'number' && val > 20000 && val < 90000) {
+        const utcDays = Math.floor(val - 25569);
+        const utcValue = utcDays * 86400;
+        const dateInfo = new Date(utcValue * 1000);
+        return new Date(dateInfo.getUTCFullYear(), dateInfo.getUTCMonth(), dateInfo.getUTCDate());
+      }
+      const s = String(val).trim();
+      if (!s) return null;
+
+      // Format DD-MM-YYYY atau DD/MM/YYYY atau DD.MM.YYYY
+      const dmy = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
+      if (dmy) {
+        let day = parseInt(dmy[1], 10);
+        let month = parseInt(dmy[2], 10) - 1;
+        let year = parseInt(dmy[3], 10);
+        if (year < 100) year += 2000;
+        const d = new Date(year, month, day);
+        if (!isNaN(d.getTime())) return d;
+      }
+
+      // Format YYYY-MM-DD
+      const ymd = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (ymd) {
+        const year = parseInt(ymd[1], 10);
+        const month = parseInt(ymd[2], 10) - 1;
+        const day = parseInt(ymd[3], 10);
+        const d = new Date(year, month, day);
+        if (!isNaN(d.getTime())) return d;
+      }
+
+      return null;
+    }
+
+    function formatDateID(dateObj) {
+      if (!dateObj || !(dateObj instanceof Date) || isNaN(dateObj.getTime())) return '';
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function addDaysToDateStr(dateStr, daysToAdd) {
+      const d = parseFlexibleDate(dateStr);
+      if (!d) return '';
+      const res = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (parseInt(daysToAdd, 10) || 0));
+      return formatDateID(res);
+    }
+
+    function getAutoSapaan() {
+      const mode = document.getElementById('setting-sapaan')?.value || 'auto';
+      if (mode !== 'auto') return mode;
+      const hr = new Date().getHours();
+      if (hr < 11) return 'pagi';
+      if (hr < 15) return 'siang';
+      return 'sore';
+    }
+
+    function extractPhoneNumbers(rawTelp) {
+      if (!rawTelp) return [];
+      const parts = String(rawTelp)
+        .split(/[/,;|\\\n]+/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+      const results = [];
+      for (const part of parts) {
+        const digits = part.replace(/\D/g, '');
+        if (!digits || digits.length < 7) continue;
+
+        let waNormalized = '';
+        let isMobile = false;
+
+        if (digits.startsWith('628') && digits.length >= 10 && digits.length <= 15) {
+          waNormalized = digits;
+          isMobile = true;
+        } else if (digits.startsWith('08') && digits.length >= 9 && digits.length <= 14) {
+          waNormalized = '62' + digits.slice(1);
+          isMobile = true;
+        } else if (digits.startsWith('8') && digits.length >= 8 && digits.length <= 13) {
+          waNormalized = '62' + digits;
+          isMobile = true;
+        } else {
+          waNormalized = digits;
+          isMobile = false;
+        }
+
+        if (!results.some(r => r.wa === waNormalized)) {
+          results.push({
+            raw: part,
+            wa: waNormalized,
+            display: isMobile ? ('0' + waNormalized.slice(2)) : part,
+            isMobile
+          });
+        }
+      }
+      return results;
+    }
+
+    // Parsing struktur Nomor Kredit:
+    // 5 digit pertama (0..4) = kode outlet
+    // 2 digit berikutnya (5..6) = kode tahun
+    // 2 digit berikutnya (7..8) = kode produk ('01' = Gadai KCA, '12' = Gadai Fleksi, '32' = Gadai Tabungan Emas)
+    function parseCreditNumberInfo(noSurat) {
+      const digits = String(noSurat || '').replace(/\D/g, '');
+      if (digits.length < 9) {
+        return {
+          outletCode: '',
+          yearCode: '',
+          productCode: '',
+          productKey: 'unknown',
+          productLabel: ''
+        };
+      }
+      const outletCode = digits.slice(0, 5);
+      const yearCode = digits.slice(5, 7);
+      const productCode = digits.slice(7, 9);
+
+      let productKey = 'unknown';
+      let productLabel = `Kode ${productCode}`;
+      if (productCode === '01') {
+        productKey = 'kca';
+        productLabel = 'Gadai KCA';
+      } else if (productCode === '12') {
+        productKey = 'fleksi';
+        productLabel = 'Gadai Fleksi';
+      } else if (productCode === '32') {
+        productKey = 'emas';
+        productLabel = 'Gadai Tabungan Emas';
+      }
+
+      return {
+        outletCode,
+        yearCode,
+        productCode,
+        productKey,
+        productLabel
+      };
+    }
+
+    // ==================== AUTO-SAVE WORKSPACE ====================
+    function updateSaveStatusBadge(status, detailText = '') {
+      const dot = document.getElementById('save-status-dot');
+      const text = document.getElementById('save-status-text');
+      if (!dot || !text) return;
+
+      if (status === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-ping';
+        text.textContent = 'Menyimpan progres...';
+      } else if (status === 'saved') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
+        text.textContent = detailText ? `Tersimpan (${detailText})` : 'Progres Tersimpan Otomatis';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        text.textContent = 'Gagal menyimpan otomatis';
+      }
+    }
+
+    function scheduleSaveWorkspace(sections = ['main']) {
+      if (!appBootstrapped) return;
+      sections.forEach(s => pendingSections.add(s));
+      updateSaveStatusBadge('saving');
+
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const toSave = Array.from(pendingSections);
+        pendingSections.clear();
+
+        try {
+          if (toSave.includes('main')) {
+            const mainPayload = {
+              cabang: document.getElementById('input-cabang').value,
+              activePreset: state.activePreset,
+              template: document.getElementById('template-editor').value,
+              sapaanMode: document.getElementById('setting-sapaan').value,
+              batasMode: document.getElementById('setting-batas-mode').value,
+              batasDays: document.getElementById('setting-batas-days').value,
+              batasDate: document.getElementById('setting-batas-date').value,
+              mergeCredits: document.getElementById('setting-merge-credits').checked,
+              activeMainTab: state.activeMainTab,
+              sortMode: document.getElementById('sort-jatuh-tempo')?.value || 'default',
+              produkFilter: document.getElementById('filter-produk')?.value || 'all',
+              sourceLabel: state.sourceLabel || '',
+              detectedPreset: state.detectedPreset || '',
+              mapping: state.mapping,
+              sentStatusMap: state.sentStatusMap,
+              phoneChoiceMap: state.phoneChoiceMap,
+              batasOverrideMap: state.batasOverrideMap,
+              selectedGroupKey: state.selectedGroupKey || '',
+              updatedAt: Date.now()
+            };
+            await AppStorage.saveSection('main', mainPayload);
+          }
+
+          if (toSave.includes('dataset')) {
+            const datasetPayload = {
+              hasDataset: state.rawRows.length > 0,
+              rawHeadersJson: JSON.stringify(state.rawHeaders),
+              rawRowsJson: JSON.stringify(state.rawRows),
+              updatedAt: Date.now()
+            };
+            await AppStorage.saveSection('dataset', datasetPayload);
+          }
+
+          if (toSave.includes('converter')) {
+            const converterPayload = {
+              targetType: state.converter.targetType,
+              fileNames: state.converter.fileNames,
+              batasMode: document.getElementById('conv-batas-mode')?.value || 'default_days',
+              batasDays: document.getElementById('conv-batas-days')?.value || '3',
+              batasDate: document.getElementById('conv-batas-date')?.value || '',
+              rowsJson: JSON.stringify(state.converter.rows),
+              updatedAt: Date.now()
+            };
+            await AppStorage.saveSection('converter', converterPayload);
+          }
+
+          const now = new Date();
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          updateSaveStatusBadge('saved', timeStr);
+        } catch (err) {
+          console.error('Gagal menyimpan sesi:', err);
+          updateSaveStatusBadge('error');
+        }
+      }, 300);
+    }
+
+    function saveSettingsToStorage() {
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function saveSentToStorage() {
+      scheduleSaveWorkspace(['main']);
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      setupEventListeners();
+      initializeWorkspaceFromStorage();
+    });
+
+    async function initializeWorkspaceFromStorage() {
+      if (appBootstrapped) return;
+      try {
+        const saved = await AppStorage.loadAllSections();
+        const main = saved.main || null;
+        const dataset = saved.dataset || null;
+        const converter = saved.converter || null;
+
+        // 1. Pulihkan pengaturan & template pesan
+        if (main) {
+          if (main.cabang) document.getElementById('input-cabang').value = main.cabang;
+          if (main.activePreset && PRESET_CONFIGS[main.activePreset]) {
+            state.activePreset = main.activePreset;
+          }
+          updatePresetUI(state.activePreset);
+          document.getElementById('template-editor').value = main.template || PRESET_CONFIGS[state.activePreset].template;
+
+          if (main.sapaanMode) document.getElementById('setting-sapaan').value = main.sapaanMode;
+          if (main.batasMode) {
+            document.getElementById('setting-batas-mode').value = main.batasMode;
+            handleBatasModeChange(true);
+          }
+          if (main.batasDays !== undefined) document.getElementById('setting-batas-days').value = main.batasDays;
+          if (main.batasDate) document.getElementById('setting-batas-date').value = main.batasDate;
+          if (main.mergeCredits !== undefined) document.getElementById('setting-merge-credits').checked = main.mergeCredits;
+          if (main.sortMode && document.getElementById('sort-jatuh-tempo')) {
+            document.getElementById('sort-jatuh-tempo').value = main.sortMode;
+          }
+          if (main.produkFilter && document.getElementById('filter-produk')) {
+            document.getElementById('filter-produk').value = main.produkFilter;
+          }
+
+          state.sentStatusMap = main.sentStatusMap || {};
+          state.phoneChoiceMap = main.phoneChoiceMap || {};
+          state.batasOverrideMap = main.batasOverrideMap || {};
+          state.selectedGroupKey = main.selectedGroupKey || null;
+          state.sourceLabel = main.sourceLabel || '';
+          state.detectedPreset = main.detectedPreset || null;
+        } else {
+          updatePresetUI('kca');
+          document.getElementById('template-editor').value = PRESET_CONFIGS.kca.template;
+        }
+
+        // 2. Pulihkan hasil konverter PDF jika ada
+        if (converter) {
+          state.converter.targetType = converter.targetType || 'kca';
+          state.converter.fileNames = converter.fileNames || [];
+          state.converter.rows = converter.rowsJson ? JSON.parse(converter.rowsJson) : [];
+
+          if (converter.batasMode && document.getElementById('conv-batas-mode')) {
+            document.getElementById('conv-batas-mode').value = converter.batasMode;
+            handleConvBatasModeChange(true);
+          }
+          if (converter.batasDays !== undefined && document.getElementById('conv-batas-days')) {
+            document.getElementById('conv-batas-days').value = converter.batasDays;
+          }
+          if (converter.batasDate && document.getElementById('conv-batas-date')) {
+            document.getElementById('conv-batas-date').value = converter.batasDate;
+          }
+
+          selectConverterTarget(state.converter.targetType, true);
+
+          if (state.converter.rows.length > 0 && state.converter.fileNames.length > 0) {
+            document.getElementById('conv-file-status').textContent =
+              `Dipulihkan ${state.converter.rows.length} baris dari ${state.converter.fileNames.join(', ')} • Klik sel mana saja untuk mengedit.`;
+          }
+        } else {
+          renderConverterTable();
+        }
+
+        // 3. Pulihkan dataset nasabah di Tab Pengirim WA jika ada
+        let restoredDataset = false;
+        if (dataset && dataset.hasDataset && dataset.rawRowsJson) {
+          const headers = JSON.parse(dataset.rawHeadersJson || '[]');
+          const rows = JSON.parse(dataset.rawRowsJson || '[]');
+          if (rows.length > 0) {
+            state.rawHeaders = headers;
+            state.rawRows = rows;
+
+            const badge = document.getElementById('file-info-badge');
+            const nameDisp = document.getElementById('file-name-display');
+            badge.classList.remove('hidden');
+            const labelTxt = state.sourceLabel || 'Data Tersimpan';
+            nameDisp.textContent = `${labelTxt} (${rows.length} baris)`;
+
+            if (main && main.mapping && main.mapping.nama >= 0) {
+              state.mapping = main.mapping;
+            } else {
+              autoDetectColumnMapping(headers);
+            }
+            populateColumnMapperDropdowns();
+            recomputeAndRender();
+            restoredDataset = true;
+          }
+        }
+
+        appBootstrapped = true;
+
+        if (!restoredDataset) {
+          loadDemoData(true);
+        }
+
+        if (main && main.activeMainTab && (main.activeMainTab === 'converter' || main.activeMainTab === 'sender')) {
+          switchMainTab(main.activeMainTab, true);
+        }
+
+        if (main && main.updatedAt) {
+          const d = new Date(main.updatedAt);
+          const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          updateSaveStatusBadge('saved', timeStr);
+        } else {
+          updateSaveStatusBadge('saved');
+        }
+      } catch (e) {
+        console.error('Gagal memulihkan sesi tersimpan:', e);
+        appBootstrapped = true;
+        updatePresetUI('kca');
+        document.getElementById('template-editor').value = PRESET_CONFIGS.kca.template;
+        renderConverterTable();
+        loadDemoData(true);
+      }
+    }
+
+    function setupEventListeners() {
+      document.getElementById('input-cabang').addEventListener('input', () => {
+        saveSettingsToStorage();
+        recomputeAndRender();
+      });
+
+      document.getElementById('template-editor').addEventListener('input', () => {
+        saveSettingsToStorage();
+        recomputeAndRender();
+      });
+
+      document.getElementById('btn-load-demo').addEventListener('click', () => loadDemoData(false));
+
+      // Tab B File Input & Drag-Drop
+      const fileInput = document.getElementById('file-input');
+      const dropZone = document.getElementById('drop-zone');
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleUploadedFile(e.target.files[0]);
+        }
+      });
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-pegadaian-500', 'bg-pegadaian-50');
+      });
+
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-pegadaian-500', 'bg-pegadaian-50');
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-pegadaian-500', 'bg-pegadaian-50');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleUploadedFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Tab A PDF Converter Input & Drag-Drop (Mendukung Multiple PDF)
+      const pdfInput = document.getElementById('pdf-file-input');
+      const pdfDropZone = document.getElementById('pdf-drop-zone');
+
+      pdfInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleConverterPdfUpload(e.target.files);
+        }
+      });
+
+      pdfDropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        pdfDropZone.classList.add('border-pegadaian-500', 'bg-pegadaian-50');
+      });
+
+      pdfDropZone.addEventListener('dragleave', () => {
+        pdfDropZone.classList.remove('border-pegadaian-500', 'bg-pegadaian-50');
+      });
+
+      pdfDropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        pdfDropZone.classList.remove('border-pegadaian-500', 'bg-pegadaian-50');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          handleConverterPdfUpload(e.dataTransfer.files);
+        }
+      });
+
+      // Import Template JSON
+      document.getElementById('import-template-input').addEventListener('change', handleImportTemplateJSON);
+    }
+
+    // ==================== MAIN & SUB TAB SWITCHERS ====================
+    function switchMainTab(tabName, skipSave = false) {
+      state.activeMainTab = tabName;
+      const btnConv = document.getElementById('main-tab-btn-converter');
+      const btnSend = document.getElementById('main-tab-btn-sender');
+      const panelConv = document.getElementById('main-panel-converter');
+      const panelSend = document.getElementById('main-panel-sender');
+
+      if (tabName === 'converter') {
+        btnConv.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-pegadaian-800 shadow-sm';
+        btnSend.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-pegadaian-100 hover:bg-white/20';
+        panelConv.classList.remove('hidden');
+        panelSend.classList.add('hidden');
+      } else {
+        btnSend.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-pegadaian-800 shadow-sm';
+        btnConv.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-pegadaian-100 hover:bg-white/20';
+        panelSend.classList.remove('hidden');
+        panelConv.classList.add('hidden');
+      }
+      if (!skipSave) scheduleSaveWorkspace(['main']);
+    }
+
+    function switchImportTab(tab) {
+      const btnFile = document.getElementById('tab-btn-file');
+      const btnPaste = document.getElementById('tab-btn-paste');
+      const panelFile = document.getElementById('tab-panel-file');
+      const panelPaste = document.getElementById('tab-panel-paste');
+
+      if (tab === 'file') {
+        btnFile.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer';
+        btnPaste.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer';
+        panelFile.classList.remove('hidden');
+        panelPaste.classList.add('hidden');
+      } else {
+        btnPaste.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer';
+        btnFile.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer';
+        panelPaste.classList.remove('hidden');
+        panelFile.classList.add('hidden');
+      }
+    }
+
+    function toggleColumnMapper() {
+      const panel = document.getElementById('column-mapper-panel');
+      const chev = document.getElementById('mapper-chevron');
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        chev.textContent = '▲';
+      } else {
+        panel.classList.add('hidden');
+        chev.textContent = '▼';
+      }
+    }
+
+    function handleBatasModeChange(skipSave = false) {
+      const mode = document.getElementById('setting-batas-mode').value;
+      const daysInput = document.getElementById('setting-batas-days');
+      const dateInput = document.getElementById('setting-batas-date');
+      if (mode === 'fixed_date') {
+        daysInput.classList.add('hidden');
+        dateInput.classList.remove('hidden');
+        if (!dateInput.value) {
+          const d = new Date();
+          d.setDate(d.getDate() + 3);
+          dateInput.value = d.toISOString().split('T')[0];
+        }
+      } else {
+        daysInput.classList.remove('hidden');
+        dateInput.classList.add('hidden');
+      }
+      if (!skipSave) {
+        recomputeAndRender();
+        scheduleSaveWorkspace(['main']);
+      }
+    }
+
+    // ==================== TAB A: PDF -> EXCEL CONVERTER ====================
+    function handleConvBatasModeChange(skipSave = false) {
+      const mode = document.getElementById('conv-batas-mode').value;
+      const daysGroup = document.getElementById('conv-batas-days-group');
+      const dateInput = document.getElementById('conv-batas-date');
+
+      if (mode === 'fixed_date') {
+        daysGroup.classList.add('hidden');
+        dateInput.classList.remove('hidden');
+        if (!dateInput.value) {
+          const defaultOffset = parseInt(document.getElementById('conv-batas-days')?.value || '3', 10) || 3;
+          const d = new Date();
+          d.setDate(d.getDate() + defaultOffset);
+          dateInput.value = d.toISOString().split('T')[0];
+        }
+      } else {
+        daysGroup.classList.remove('hidden');
+        dateInput.classList.add('hidden');
+      }
+
+      if (!skipSave) {
+        recalculateConverterRows();
+      }
+    }
+
+    function computeConverterRowBatasAkhir(row) {
+      const mode = document.getElementById('conv-batas-mode')?.value || 'default_days';
+      const defaultDays = parseInt(document.getElementById('conv-batas-days')?.value || '3', 10) || 0;
+      const fixedDateRaw = document.getElementById('conv-batas-date')?.value || '';
+
+      if (mode === 'fixed_date') {
+        return fixedDateRaw ? formatDateID(parseFlexibleDate(fixedDateRaw)) : '';
+      }
+      if (mode === 'plus_days') {
+        return addDaysToDateStr(row.tglJatuhTempo, defaultDays);
+      }
+      // 'default_days': gunakan hasil edit manual baris jika ada, jika tidak hitung +Hari default
+      return row.batasAkhirOverride || addDaysToDateStr(row.tglJatuhTempo, defaultDays);
+    }
+
+    function selectConverterTarget(targetKey, skipSave = false) {
+      state.converter.targetType = targetKey;
+      const keys = ['kca', 'fleksi', 'emas'];
+      keys.forEach(k => {
+        const btn = document.getElementById(`conv-target-${k}`);
+        if (k === targetKey) {
+          btn.className = 'text-left p-3 rounded-xl border-2 border-pegadaian-600 bg-pegadaian-50/70 transition cursor-pointer';
+        } else {
+          btn.className = 'text-left p-3 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer';
+        }
+      });
+
+      const batasWrapper = document.getElementById('conv-batas-wrapper');
+      const batasDaysInput = document.getElementById('conv-batas-days');
+      if (targetKey === 'emas') {
+        batasWrapper.classList.add('hidden');
+      } else {
+        batasWrapper.classList.remove('hidden');
+        if (!skipSave) {
+          batasDaysInput.value = targetKey === 'fleksi' ? 15 : 3;
+        }
+      }
+
+      recalculateConverterRows(skipSave);
+    }
+
+    function recalculateConverterRows(skipSave = false) {
+      renderConverterTable();
+      if (!skipSave) {
+        scheduleSaveWorkspace(['converter']);
+      }
+    }
+
+    async function handleConverterPdfUpload(fileList) {
+      const files = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.pdf'));
+      if (files.length === 0) {
+        showToast('Harap pilih file berformat .pdf', 'warning');
+        return;
+      }
+
+      const statusEl = document.getElementById('conv-file-status');
+      statusEl.textContent = `Memproses ${files.length} file PDF secara lokal...`;
+
+      try {
+        let combinedRows = [];
+        const loadedNames = [];
+
+        for (const file of files) {
+          const rows = await parsePegadaianDatabasePdf(file);
+          combinedRows = combinedRows.concat(rows);
+          loadedNames.push(file.name);
+        }
+
+        combinedRows.forEach((r, idx) => {
+          r.no = String(idx + 1);
+        });
+
+        state.converter.fileNames = loadedNames;
+        state.converter.rows = combinedRows;
+
+        if (combinedRows.length === 0) {
+          statusEl.textContent = `Selesai membaca ${loadedNames.join(', ')}, namun tidak ditemukan baris tabel nasabah.`;
+          showToast('Tidak ditemukan baris data nasabah di dalam PDF tersebut.', 'warning');
+        } else {
+          statusEl.textContent = `Berhasil mengekstrak ${combinedRows.length} baris dari ${loadedNames.length} file PDF (${loadedNames.join(', ')}) • Klik sel mana saja untuk mengedit.`;
+          showToast(`Berhasil mengekstrak ${combinedRows.length} data dari PDF!`, 'success');
+        }
+
+        renderConverterTable();
+        scheduleSaveWorkspace(['converter']);
+      } catch (err) {
+        console.error('Error parsing PDF:', err);
+        statusEl.textContent = 'Terjadi kesalahan saat membaca file PDF.';
+        showToast(`Gagal membaca PDF: ${err.message || err}`, 'error');
+      } finally {
+        document.getElementById('pdf-file-input').value = '';
+      }
+    }
+
+    // Mesin Pembaca Koordinat PDF Presisi Tinggi (Tanpa Python)
+    async function parsePegadaianDatabasePdf(file) {
+      if (typeof pdfjsLib === 'undefined') {
+        throw new Error('Library PDF.js belum termuat. Periksa koneksi internet Anda.');
+      }
+
+      const arrayBuffer = await file.arrayBuffer();
+      const loadingTask = pdfjsLib.getDocument({
+        data: arrayBuffer,
+        disableWorker: !pdfWorkerReady
+      });
+      const pdf = await loadingTask.promise;
+
+      const allExtractedRows = [];
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 1.0 });
+        const textContent = await page.getTextContent();
+
+        const items = [];
+        for (const item of textContent.items) {
+          if (!item.str || !item.str.trim()) continue;
+          const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+          const x = tx[4];
+          const yFromBottom = viewport.height - tx[5];
+          items.push({
+            str: item.str.trim(),
+            x: x,
+            y: yFromBottom,
+            w: item.width || 0
+          });
+        }
+
+        if (items.length === 0) continue;
+
+        const anchors = items
+          .filter(it => it.x < 42 && /^\d{1,4}$/.test(it.str))
+          .sort((a, b) => b.y - a.y);
+
+        const validAnchors = anchors.filter(anc => {
+          const nearby = items.filter(it => Math.abs(anc.y - it.y) <= 28 && it.x >= 35);
+          const hasSbgOrDate = nearby.some(it => /^\d{10,20}$/.test(it.str) || /\d{2}[-/]\d{2}[-/]\d{4}/.test(it.str));
+          return hasSbgOrDate;
+        });
+
+        for (let i = 0; i < validAnchors.length; i++) {
+          const currentAnc = validAnchors[i];
+          const nextAnc = validAnchors[i + 1];
+
+          const yTop = currentAnc.y + 8;
+          const yBottom = nextAnc ? Math.max(nextAnc.y + 5, currentAnc.y - 48) : (currentAnc.y - 48);
+
+          const rowTokens = items.filter(it => it.y <= yTop && it.y >= yBottom);
+
+          const colSbgTokens = [];
+          const colRubrikTokens = [];
+          const colNamaAlamatTokens = [];
+          const colTelpTokens = [];
+          const colTanggalTokens = [];
+          const colBarangTokens = [];
+          const colNominalTokens = [];
+
+          for (const tk of rowTokens) {
+            if (tk.x < 35) continue;
+            if (tk.x >= 35 && tk.x < 130) {
+              colSbgTokens.push(tk);
+            } else if (tk.x >= 130 && tk.x < 175) {
+              colRubrikTokens.push(tk);
+            } else if (tk.x >= 175 && tk.x < 275) {
+              colNamaAlamatTokens.push(tk);
+            } else if (tk.x >= 275 && tk.x < 355) {
+              colTelpTokens.push(tk);
+            } else if (tk.x >= 355 && tk.x < 428) {
+              colTanggalTokens.push(tk);
+            } else if (tk.x >= 428 && tk.x < 625) {
+              colBarangTokens.push(tk);
+            } else if (tk.x >= 625) {
+              colNominalTokens.push(tk);
+            }
+          }
+
+          const sortByReadingOrder = (arr) => arr.sort((a, b) => {
+            if (Math.abs(b.y - a.y) > 3.5) return b.y - a.y;
+            return a.x - b.x;
+          });
+
+          sortByReadingOrder(colSbgTokens);
+          sortByReadingOrder(colRubrikTokens);
+          sortByReadingOrder(colNamaAlamatTokens);
+          sortByReadingOrder(colTelpTokens);
+          sortByReadingOrder(colTanggalTokens);
+          sortByReadingOrder(colBarangTokens);
+          sortByReadingOrder(colNominalTokens);
+
+          const sbgNums = colSbgTokens.map(t => t.str).filter(s => /\d{6,}/.test(s));
+          const noSbg = sbgNums[0] || (colSbgTokens[0]?.str || '');
+          const noSbgSiscadu = sbgNums[1] || (colSbgTokens[1]?.str || '');
+
+          const rubrik = colRubrikTokens.map(t => t.str).join(' ').trim();
+
+          let nama = '';
+          let alamat = '';
+          if (colNamaAlamatTokens.length > 0) {
+            const topY = colNamaAlamatTokens[0].y;
+            const namaParts = [];
+            const alamatParts = [];
+            for (const tk of colNamaAlamatTokens) {
+              if (Math.abs(topY - tk.y) <= 4.5) {
+                namaParts.push(tk.str);
+              } else {
+                alamatParts.push(tk.str);
+              }
+            }
+            nama = namaParts.join(' ').trim();
+            alamat = alamatParts.join(' ').replace(/\s+/g, ' ').trim();
+          }
+
+          const telp = colTelpTokens.map(t => t.str).join(' / ').replace(/\s*\/\s*\/\s*/g, ' / ').trim();
+
+          const dateStrings = [];
+          for (const tk of colTanggalTokens) {
+            const matches = tk.str.match(/\d{2}[-/]\d{2}[-/]\d{4}/g);
+            if (matches) dateStrings.push(...matches);
+          }
+          const tglKredit = dateStrings[0] || (colTanggalTokens[0]?.str || '');
+          const tglJatuhTempo = dateStrings[1] || (colTanggalTokens[1]?.str || '');
+
+          const barangJaminan = colBarangTokens.map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
+
+          // Prioritaskan nominal yang sejajar dengan baris utama (hindari baris TOTAL di bagian bawah)
+          const sameLineNominals = colNominalTokens
+            .filter(tk => Math.abs(tk.y - currentAnc.y) <= 12 && /^[\d.,]+$/.test(tk.str) && /\d/.test(tk.str))
+            .sort((a, b) => a.x - b.x);
+          const nominalCandidates = sameLineNominals.length > 0
+            ? sameLineNominals
+            : colNominalTokens
+                .filter(tk => /^[\d.,]+$/.test(tk.str) && /\d/.test(tk.str))
+                .sort((a, b) => a.x - b.x);
+
+          let taksiran = '0';
+          let uangPinjaman = '0';
+          let sm = '0';
+
+          if (nominalCandidates.length >= 3) {
+            taksiran = nominalCandidates[0].str;
+            uangPinjaman = nominalCandidates[1].str;
+            sm = nominalCandidates[2].str;
+          } else if (nominalCandidates.length === 2) {
+            taksiran = nominalCandidates[0].str;
+            uangPinjaman = nominalCandidates[1].str;
+          } else if (nominalCandidates.length === 1) {
+            uangPinjaman = nominalCandidates[0].str;
+          }
+
+          if (!nama && !noSbg) continue;
+
+          allExtractedRows.push({
+            no: currentAnc.str,
+            noSbg,
+            noSbgSiscadu,
+            rubrik,
+            nama,
+            alamat,
+            telp,
+            tglKredit,
+            tglJatuhTempo,
+            barangJaminan,
+            taksiran,
+            uangPinjaman,
+            sm,
+            batasAkhirOverride: ''
+          });
+        }
+      }
+
+      return allExtractedRows;
+    }
+
+    function getConverterHeaders() {
+      const base = [
+        'No',
+        'No. Surat',
+        'No. Surat Siscadu',
+        'Rubrik',
+        'Nama',
+        'Alamat',
+        'Telp/HP.',
+        'Tgl. Kredit',
+        'Tgl. Jatuh Tempo',
+        'Barang Jaminan',
+        'Taksiran',
+        'Uang Pinjaman',
+        'SM',
+        'Status'
+      ];
+      if (state.converter.targetType === 'emas') {
+        return [...base, 'Kirim', 'Pakai No HP Kedua?', 'Checklist'];
+      }
+      return [...base, 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'];
+    }
+
+    function renderConverterTable() {
+      const thead = document.getElementById('conv-thead');
+      const tbody = document.getElementById('conv-tbody');
+      const headers = getConverterHeaders();
+      const hasBatas = state.converter.targetType !== 'emas';
+
+      thead.innerHTML = `
+        <tr>
+          ${headers.map(h => `<th class="py-2.5 px-2.5 whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}
+          <th class="py-2.5 px-2.5 text-center">Aksi</th>
+        </tr>
+      `;
+
+      const rows = state.converter.rows;
+      document.getElementById('conv-row-badge').textContent = `${rows.length} baris`;
+
+      let sumTaksiran = 0;
+      let sumUp = 0;
+      let sumSm = 0;
+      rows.forEach(r => {
+        sumTaksiran += parseRupiahNumber(r.taksiran);
+        sumUp += parseRupiahNumber(r.uangPinjaman);
+        sumSm += parseRupiahNumber(r.sm);
+      });
+
+      document.getElementById('conv-stat-count').textContent = rows.length.toLocaleString('id-ID');
+      document.getElementById('conv-stat-taksiran').textContent = formatRupiah(sumTaksiran);
+      document.getElementById('conv-stat-up').textContent = formatRupiah(sumUp);
+      document.getElementById('conv-stat-sm').textContent = formatRupiah(sumSm);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${headers.length + 1}" class="py-12 px-4 text-center text-slate-400">
+              Belum ada file PDF yang dikonversi. Silakan unggah file PDF laporan jatuh tempo di atas.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const computedBatas = computeConverterRowBatasAkhir(r);
+        const phones = extractPhoneNumbers(r.telp);
+        const primaryPhone = phones.find(p => p.isMobile) || phones[0];
+        const statusLabel = primaryPhone && primaryPhone.isMobile ? 'Siap Kirim' : 'Bukan No. HP';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-2 px-2.5 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.noSbg)}" onchange="updateConvCell(${idx}, 'noSbg', this.value)" class="w-36 text-xs font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.noSbgSiscadu)}" onchange="updateConvCell(${idx}, 'noSbgSiscadu', this.value)" class="w-32 text-xs font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.rubrik)}" onchange="updateConvCell(${idx}, 'rubrik', this.value)" class="w-16 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.nama)}" onchange="updateConvCell(${idx}, 'nama', this.value)" class="w-40 text-xs font-semibold bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.alamat)}" onchange="updateConvCell(${idx}, 'alamat', this.value)" class="w-48 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.telp)}" onchange="updateConvCell(${idx}, 'telp', this.value)" class="w-36 text-xs font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.tglKredit)}" onchange="updateConvCell(${idx}, 'tglKredit', this.value)" class="w-24 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.tglJatuhTempo)}" onchange="updateConvCell(${idx}, 'tglJatuhTempo', this.value)" class="w-24 text-xs font-semibold text-pegadaian-800 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.barangJaminan)}" onchange="updateConvCell(${idx}, 'barangJaminan', this.value)" class="w-44 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.taksiran)}" onchange="updateConvCell(${idx}, 'taksiran', this.value)" class="w-24 text-xs text-right font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.uangPinjaman)}" onchange="updateConvCell(${idx}, 'uangPinjaman', this.value)" class="w-24 text-xs text-right font-mono font-semibold bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.sm)}" onchange="updateConvCell(${idx}, 'sm', this.value)" class="w-20 text-xs text-right font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-2 px-2.5 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${primaryPhone && primaryPhone.isMobile ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${statusLabel}
+              </span>
+            </td>
+            ${hasBatas ? `
+              <td class="py-1.5 px-2">
+                <input type="text" value="${escapeHtml(computedBatas)}" onchange="updateConvCell(${idx}, 'batasAkhirOverride', this.value)" class="w-24 text-xs font-semibold text-rose-700 bg-rose-50/50 hover:bg-white focus:bg-white border border-rose-200 focus:border-pegadaian-500 rounded px-1.5 py-1" />
+              </td>
+            ` : ''}
+            <td class="py-2 px-2.5 text-slate-400 whitespace-nowrap">Kirim WA</td>
+            <td class="py-2 px-2.5 text-center text-slate-500">Tidak</td>
+            <td class="py-2 px-2.5 text-center text-slate-400">Belum</td>
+            <td class="py-2 px-2.5 text-center">
+              <button type="button" onclick="deleteConverterRow(${idx})" title="Hapus baris" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateConvCell(rowIndex, field, value) {
+      if (!state.converter.rows[rowIndex]) return;
+      state.converter.rows[rowIndex][field] = value.trim();
+      renderConverterTable();
+      scheduleSaveWorkspace(['converter']);
+    }
+
+    function deleteConverterRow(rowIndex) {
+      state.converter.rows.splice(rowIndex, 1);
+      renderConverterTable();
+      scheduleSaveWorkspace(['converter']);
+      showToast('Baris dihapus dari hasil konversi.');
+    }
+
+    function clearConverterData() {
+      state.converter.fileNames = [];
+      state.converter.rows = [];
+      document.getElementById('conv-file-status').textContent = 'Unggah file PDF di atas untuk melihat hasil konversi otomatis. Setiap sel dapat diklik & diedit langsung.';
+      renderConverterTable();
+      scheduleSaveWorkspace(['converter']);
+      showToast('Data konverter PDF telah dikosongkan.');
+    }
+
+    function addEmptyConverterRow() {
+      const nextNo = String(state.converter.rows.length + 1);
+      state.converter.rows.push({
+        no: nextNo,
+        noSbg: '',
+        noSbgSiscadu: '',
+        rubrik: state.converter.targetType === 'emas' ? 'GTE' : 'KT',
+        nama: '',
+        alamat: '',
+        telp: '',
+        tglKredit: '',
+        tglJatuhTempo: '',
+        barangJaminan: state.converter.targetType === 'emas' ? 'TABUNGAN EMAS' : '',
+        taksiran: '0',
+        uangPinjaman: '0',
+        sm: '0',
+        batasAkhirOverride: ''
+      });
+      renderConverterTable();
+      scheduleSaveWorkspace(['converter']);
+    }
+
+    function buildConverterExportMatrix() {
+      const headers = getConverterHeaders();
+      const hasBatas = state.converter.targetType !== 'emas';
+
+      const matrix = [headers];
+      state.converter.rows.forEach((r, idx) => {
+        const computedBatas = computeConverterRowBatasAkhir(r);
+        const phones = extractPhoneNumbers(r.telp);
+        const primaryPhone = phones.find(p => p.isMobile) || phones[0];
+        const statusLabel = primaryPhone && primaryPhone.isMobile ? 'Siap Kirim' : 'Bukan No. HP';
+
+        const baseRow = [
+          idx + 1,
+          r.noSbg,
+          r.noSbgSiscadu,
+          r.rubrik,
+          r.nama,
+          r.alamat,
+          r.telp,
+          r.tglKredit,
+          r.tglJatuhTempo,
+          r.barangJaminan,
+          parseRupiahNumber(r.taksiran),
+          parseRupiahNumber(r.uangPinjaman),
+          parseRupiahNumber(r.sm),
+          statusLabel
+        ];
+
+        if (hasBatas) {
+          matrix.push([...baseRow, computedBatas, '', 'Tidak', '']);
+        } else {
+          matrix.push([...baseRow, '', 'Tidak', '']);
+        }
+      });
+
+      return matrix;
+    }
+
+    function downloadConverterExcel() {
+      if (state.converter.rows.length === 0) {
+        showToast('Belum ada data PDF untuk diunduh.', 'warning');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const matrix = buildConverterExportMatrix();
+      const ws = XLSX.utils.aoa_to_sheet(matrix);
+      const wb = XLSX.utils.book_new();
+      const label = PRESET_CONFIGS[state.converter.targetType].label;
+      XLSX.utils.book_append_sheet(wb, ws, label);
+      const todayTag = formatDateID(new Date());
+      XLSX.writeFile(wb, `Data_Jatuh_Tempo_${state.converter.targetType.toUpperCase()}_${todayTag}.xlsx`);
+      showToast('File Excel (.xlsx) berhasil diunduh!');
+    }
+
+    function downloadConverterCSV() {
+      if (state.converter.rows.length === 0) {
+        showToast('Belum ada data PDF untuk diunduh.', 'warning');
+        return;
+      }
+      const matrix = buildConverterExportMatrix();
+      const csvLines = matrix.map(row =>
+        row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+      );
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Data_Jatuh_Tempo_${state.converter.targetType.toUpperCase()}_${formatDateID(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh!');
+    }
+
+    function transferConverterToSender() {
+      if (state.converter.rows.length === 0) {
+        showToast('Unggah file PDF terlebih dahulu sebelum memuat ke Pengirim WA.', 'warning');
+        return;
+      }
+
+      const matrix = buildConverterExportMatrix();
+      const incomingRows = matrix.slice(1);
+      const targetPreset = state.converter.targetType;
+
+      // Pastikan seluruh baris memakai skema standar 18 kolom agar data lama & baru selaras
+      const standardHeaders18 = [
+        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
+        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
+        'Uang Pinjaman', 'SM', 'Status', 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
+      ];
+
+      const normalizedIncoming = incomingRows.map(r => {
+        if (targetPreset === 'emas' && r.length === 17) {
+          return [...r.slice(0, 14), '', ...r.slice(14)];
+        }
+        return r;
+      });
+
+      const isUntouchedDemo =
+        state.sourceLabel === 'Data Contoh Simulasi' &&
+        Object.keys(state.sentStatusMap).length === 0 &&
+        Object.keys(state.phoneChoiceMap).length === 0 &&
+        Object.keys(state.batasOverrideMap).length === 0;
+
+      const incomingLabel = state.converter.fileNames.length > 0
+        ? state.converter.fileNames.join(', ')
+        : `Konversi PDF (${PRESET_CONFIGS[targetPreset].label})`;
+
+      let addedCount = 0;
+      let skippedDuplicateCount = 0;
+
+      if (state.rawRows.length === 0 || isUntouchedDemo) {
+        state.rawHeaders = standardHeaders18;
+        state.rawRows = normalizedIncoming;
+        state.sourceLabel = `PDF: ${incomingLabel}`;
+        state.detectedPreset = targetPreset;
+        state.phoneChoiceMap = {};
+        state.batasOverrideMap = {};
+        state.sentStatusMap = {};
+        addedCount = normalizedIncoming.length;
+
+        selectPreset(targetPreset, false);
+        if (targetPreset !== 'emas') {
+          const convMode = document.getElementById('conv-batas-mode')?.value || 'default_days';
+          const convDays = document.getElementById('conv-batas-days')?.value || '3';
+          const convDate = document.getElementById('conv-batas-date')?.value || '';
+
+          if (convMode === 'fixed_date') {
+            document.getElementById('setting-batas-mode').value = 'fixed_date';
+            document.getElementById('setting-batas-date').value = convDate;
+          } else if (convMode === 'plus_days') {
+            document.getElementById('setting-batas-mode').value = 'plus_days';
+            document.getElementById('setting-batas-days').value = convDays;
+          } else {
+            document.getElementById('setting-batas-mode').value = 'from_file';
+            document.getElementById('setting-batas-days').value = convDays;
+          }
+          handleBatasModeChange(true);
+        }
+        autoDetectColumnMapping(standardHeaders18);
+      } else {
+        // Gabungkan (append) ke data yang sudah ada tanpa menghapus progres/checklist sebelumnya
+        const existingNormalized = normalizeExistingRowsTo18(state.rawHeaders, state.rawRows);
+        const existingKeys = new Set(
+          existingNormalized.map(r => `${String(r[1] ?? '').trim()}|${String(r[8] ?? '').trim()}`)
+        );
+
+        normalizedIncoming.forEach(row => {
+          const dupKey = `${String(row[1] ?? '').trim()}|${String(row[8] ?? '').trim()}`;
+          if (row[1] && existingKeys.has(dupKey)) {
+            skippedDuplicateCount++;
+          } else {
+            existingNormalized.push(row);
+            if (row[1]) existingKeys.add(dupKey);
+            addedCount++;
+          }
+        });
+
+        existingNormalized.forEach((r, idx) => {
+          r[0] = idx + 1;
+        });
+
+        state.rawHeaders = standardHeaders18;
+        state.rawRows = existingNormalized;
+        if (!state.sourceLabel.includes(incomingLabel)) {
+          state.sourceLabel = `${state.sourceLabel} + ${incomingLabel}`;
+        }
+        autoDetectColumnMapping(standardHeaders18);
+      }
+
+      populateColumnMapperDropdowns();
+
+      const badge = document.getElementById('file-info-badge');
+      const nameDisp = document.getElementById('file-name-display');
+      badge.classList.remove('hidden');
+      nameDisp.textContent = `${state.sourceLabel} (Total ${state.rawRows.length} baris)`;
+
+      recomputeAndRender();
+      switchMainTab('sender');
+      scheduleSaveWorkspace(['main', 'dataset']);
+
+      if (skippedDuplicateCount > 0) {
+        showToast(`Ditambahkan ${addedCount} baris baru (${skippedDuplicateCount} duplikat dilewati). Total: ${state.rawRows.length} baris.`, 'success');
+      } else {
+        showToast(`Ditambahkan ${addedCount} data baru! Total sekarang: ${state.rawRows.length} baris.`, 'success');
+      }
+    }
+
+    function normalizeExistingRowsTo18(headers, rows) {
+      const m = state.mapping;
+      return rows.map((r, idx) => {
+        if (headers.length === 18 && headers[14] === 'Batas Akhir') {
+          return [...r];
+        }
+        return [
+          idx + 1,
+          m.noSbg >= 0 ? (r[m.noSbg] ?? '') : '',
+          r[2] ?? '',
+          r[3] ?? '',
+          m.nama >= 0 ? (r[m.nama] ?? '') : '',
+          m.alamat >= 0 ? (r[m.alamat] ?? '') : '',
+          m.telp >= 0 ? (r[m.telp] ?? '') : '',
+          r[7] ?? '',
+          m.jatuhTempo >= 0 ? (r[m.jatuhTempo] ?? '') : '',
+          r[9] ?? '',
+          r[10] ?? 0,
+          m.pinjaman >= 0 ? (r[m.pinjaman] ?? 0) : 0,
+          r[12] ?? 0,
+          r[13] ?? 'Siap Kirim',
+          m.batasAkhir >= 0 ? (r[m.batasAkhir] ?? '') : '',
+          '',
+          m.pakaiHp2 >= 0 ? (r[m.pakaiHp2] ?? 'Tidak') : 'Tidak',
+          m.checklist >= 0 ? (r[m.checklist] ?? '') : ''
+        ];
+      });
+    }
+
+    // ==================== TAB B: PRESET & TEMPLATE EDITOR ====================
+    function updatePresetUI(presetKey) {
+      ['kca', 'fleksi', 'emas'].forEach(k => {
+        const btn = document.getElementById(`preset-btn-${k}`);
+        if (!btn) return;
+        if (k === presetKey) {
+          btn.className = 'text-left p-2.5 rounded-xl border-2 border-pegadaian-600 bg-pegadaian-50/70 transition cursor-pointer';
+        } else {
+          btn.className = 'text-left p-2.5 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer';
+        }
+      });
+
+      const cfg = PRESET_CONFIGS[presetKey];
+      const chipBatas = document.getElementById('chip-batas-akhir');
+      const senderBatas = document.getElementById('sender-batas-container');
+      if (cfg && !cfg.hasBatasAkhir) {
+        if (chipBatas) chipBatas.classList.add('hidden');
+        if (senderBatas) senderBatas.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        if (chipBatas) chipBatas.classList.remove('hidden');
+        if (senderBatas) senderBatas.classList.remove('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    function selectPreset(presetKey, overwriteEditor = true) {
+      if (!PRESET_CONFIGS[presetKey]) return;
+      state.activePreset = presetKey;
+      updatePresetUI(presetKey);
+
+      const cfg = PRESET_CONFIGS[presetKey];
+      if (overwriteEditor) {
+        document.getElementById('template-editor').value = cfg.template;
+      }
+      if (cfg.hasBatasAkhir) {
+        document.getElementById('setting-batas-days').value = cfg.defaultBatasDays;
+      }
+
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function insertVariable(varTag) {
+      const editor = document.getElementById('template-editor');
+      const start = editor.selectionStart || 0;
+      const end = editor.selectionEnd || 0;
+      const text = editor.value;
+      editor.value = text.substring(0, start) + varTag + text.substring(end);
+      editor.focus();
+      editor.selectionStart = editor.selectionEnd = start + varTag.length;
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function copyTemplateCode() {
+      const payload = {
+        cabang: document.getElementById('input-cabang').value,
+        activePreset: state.activePreset,
+        template: document.getElementById('template-editor').value,
+        sapaan: document.getElementById('setting-sapaan').value,
+        batasMode: document.getElementById('setting-batas-mode').value,
+        batasDays: document.getElementById('setting-batas-days').value
+      };
+      copyTextToClipboard(JSON.stringify(payload, null, 2), 'Kode konfigurasi template disalin ke clipboard!');
+    }
+
+    function exportTemplateJSON() {
+      const payload = {
+        cabang: document.getElementById('input-cabang').value,
+        activePreset: state.activePreset,
+        template: document.getElementById('template-editor').value,
+        sapaan: document.getElementById('setting-sapaan').value,
+        batasMode: document.getElementById('setting-batas-mode').value,
+        batasDays: document.getElementById('setting-batas-days').value
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Template_WA_Pegadaian_${state.activePreset.toUpperCase()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File konfigurasi template (.json) diunduh!');
+    }
+
+    function handleImportTemplateJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.cabang) document.getElementById('input-cabang').value = data.cabang;
+          if (data.activePreset && PRESET_CONFIGS[data.activePreset]) {
+            state.activePreset = data.activePreset;
+            updatePresetUI(data.activePreset);
+          }
+          if (data.template) document.getElementById('template-editor').value = data.template;
+          if (data.sapaan) document.getElementById('setting-sapaan').value = data.sapaan;
+          if (data.batasMode) {
+            document.getElementById('setting-batas-mode').value = data.batasMode;
+            handleBatasModeChange(true);
+          }
+          if (data.batasDays !== undefined) document.getElementById('setting-batas-days').value = data.batasDays;
+
+          recomputeAndRender();
+          scheduleSaveWorkspace(['main']);
+          showToast('Konfigurasi template .JSON berhasil dimuat!');
+        } catch (err) {
+          showToast('File .JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // ==================== TAB B: IMPORT EXCEL / CSV / PDF / PASTE / DEMO ====================
+    async function handleUploadedFile(file) {
+      const name = file.name.toLowerCase();
+      try {
+        if (name.endsWith('.pdf')) {
+          const pdfRows = await parsePegadaianDatabasePdf(file);
+          if (pdfRows.length === 0) {
+            showToast('Tidak ditemukan baris nasabah pada file PDF tersebut.', 'warning');
+            return;
+          }
+          state.converter.fileNames = [file.name];
+          state.converter.rows = pdfRows;
+          renderConverterTable();
+          transferConverterToSender();
+          return;
+        }
+
+        if (typeof XLSX === 'undefined') {
+          showToast('Library pembaca Excel belum termuat.', 'error');
+          return;
+        }
+
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+
+        // Cari baris header (mengandung 'Nama' dan ('Surat' / 'SBG' / 'Jatuh Tempo' / 'Telp'))
+        let headerRowIdx = 0;
+        for (let i = 0; i < Math.min(10, matrix.length); i++) {
+          const joined = matrix[i].map(c => String(c).toLowerCase()).join(' ');
+          if (joined.includes('nama') && (joined.includes('surat') || joined.includes('sbg') || joined.includes('tempo') || joined.includes('telp'))) {
+            headerRowIdx = i;
+            break;
+          }
+        }
+
+        const headers = matrix[headerRowIdx].map((h, i) => String(h || `Kolom ${i + 1}`).trim());
+        const rows = matrix.slice(headerRowIdx + 1).filter(r => r.some(cell => String(cell ?? '').trim() !== ''));
+
+        if (rows.length === 0) {
+          showToast('File Excel/CSV kosong atau tidak memiliki baris data.', 'warning');
+          return;
+        }
+
+        loadRawDataset(headers, rows, file.name);
+        showToast(`Berhasil memuat ${rows.length} baris dari ${file.name}!`);
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal memproses file: ${err.message || err}`, 'error');
+      } finally {
+        document.getElementById('file-input').value = '';
+      }
+    }
+
+    function processPastedText() {
+      const raw = document.getElementById('paste-textarea').value.trim();
+      if (!raw) {
+        showToast('Tempel data tabel terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (lines.length < 2) {
+        showToast('Minimal harus ada 1 baris header dan 1 baris data.', 'warning');
+        return;
+      }
+
+      const delimiter = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
+      const matrix = lines.map(line => line.split(delimiter).map(c => c.trim().replace(/^"|"$/g, '')));
+      const headers = matrix[0];
+      const rows = matrix.slice(1);
+
+      loadRawDataset(headers, rows, 'Data Tempelan (Copy-Paste)');
+      showToast(`Berhasil memuat ${rows.length} baris dari teks tempelan!`);
+    }
+
+    function loadRawDataset(headers, rows, sourceLabel) {
+      state.rawHeaders = headers;
+      state.rawRows = rows;
+      state.sourceLabel = sourceLabel;
+      state.phoneChoiceMap = {};
+      state.batasOverrideMap = {};
+      state.sentStatusMap = {};
+
+      const lowerHeaders = headers.map(h => h.toLowerCase());
+      const lowerName = sourceLabel.toLowerCase();
+      const hasBatasCol = lowerHeaders.some(h => h.includes('batas akhir'));
+
+      let detected = 'kca';
+      if (lowerName.includes('emas') || lowerName.includes('gte') || !hasBatasCol) {
+        detected = 'emas';
+      } else if (lowerName.includes('fleksi')) {
+        detected = 'fleksi';
+      }
+
+      state.detectedPreset = detected;
+      selectPreset(detected, true);
+
+      autoDetectColumnMapping(headers);
+      populateColumnMapperDropdowns();
+
+      if (state.mapping.checklist >= 0) {
+        rows.forEach((r) => {
+          const chkVal = String(r[state.mapping.checklist] ?? '').trim().toLowerCase();
+          if (chkVal && chkVal !== 'belum' && chkVal !== 'false' && chkVal !== '0' && chkVal !== 'tidak') {
+            const nama = String(r[state.mapping.nama] ?? '').trim().toUpperCase();
+            const jt = formatDateID(parseFlexibleDate(r[state.mapping.jatuhTempo])) || String(r[state.mapping.jatuhTempo] ?? '').trim();
+            const phones = extractPhoneNumbers(r[state.mapping.telp]);
+            const pKey = phones[0]?.wa || 'NO_PHONE';
+            const gKey = `${nama}|${pKey}|${jt}`;
+            state.sentStatusMap[gKey] = chkVal.includes(':') ? chkVal : 'Terkirim';
+          }
+        });
+      }
+
+      const badge = document.getElementById('file-info-badge');
+      const nameDisp = document.getElementById('file-name-display');
+      badge.classList.remove('hidden');
+      nameDisp.textContent = `${sourceLabel} (${rows.length} baris • ${PRESET_CONFIGS[detected].label})`;
+
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main', 'dataset']);
+    }
+
+    function autoDetectColumnMapping(headers) {
+      const findIdx = (patterns) => {
+        for (const pat of patterns) {
+          const idx = headers.findIndex(h => pat.test(h.toLowerCase().trim()));
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      state.mapping = {
+        noSbg: findIdx([/^no\.?\s*surat$/, /^no\.?\s*sbg$/, /surat/, /sbg/]),
+        nama: findIdx([/^nama/, /nasabah/]),
+        alamat: findIdx([/alamat/]),
+        telp: findIdx([/telp/, /hp/, /telepon/, /nomor\s*wa/]),
+        jatuhTempo: findIdx([/jatuh\s*tempo/, /tgl\.?\s*jt/, /^jt$/]),
+        pinjaman: findIdx([/uang\s*pinjaman/, /pokok\s*pinjaman/, /nominal\s*pinjaman/, /pinjaman/, /\bup\b/]),
+        batasAkhir: findIdx([/batas\s*akhir/, /batas/]),
+        pakaiHp2: findIdx([/hp\s*kedua/, /hp\s*ke-?2/, /kedua/]),
+        checklist: findIdx([/checklist/, /status\s*kirim/])
+      };
+    }
+
+    function populateColumnMapperDropdowns() {
+      const mapFields = [
+        ['map-no-sbg', 'noSbg'],
+        ['map-nama', 'nama'],
+        ['map-alamat', 'alamat'],
+        ['map-telp', 'telp'],
+        ['map-jt', 'jatuhTempo'],
+        ['map-pinjaman', 'pinjaman'],
+        ['map-batas', 'batasAkhir'],
+        ['map-hp2', 'pakaiHp2'],
+        ['map-checklist', 'checklist']
+      ];
+
+      const optionsHtml = `<option value="-1">-- Tidak Ada --</option>` +
+        state.rawHeaders.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join('');
+
+      mapFields.forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = optionsHtml;
+        el.value = String(state.mapping[key] ?? -1);
+      });
+    }
+
+    function applyColumnMapping() {
+      state.mapping = {
+        noSbg: parseInt(document.getElementById('map-no-sbg').value, 10),
+        nama: parseInt(document.getElementById('map-nama').value, 10),
+        alamat: parseInt(document.getElementById('map-alamat').value, 10),
+        telp: parseInt(document.getElementById('map-telp').value, 10),
+        jatuhTempo: parseInt(document.getElementById('map-jt').value, 10),
+        pinjaman: parseInt(document.getElementById('map-pinjaman').value, 10),
+        batasAkhir: parseInt(document.getElementById('map-batas').value, 10),
+        pakaiHp2: parseInt(document.getElementById('map-hp2').value, 10),
+        checklist: parseInt(document.getElementById('map-checklist').value, 10)
+      };
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function clearAllData() {
+      state.rawHeaders = [];
+      state.rawRows = [];
+      state.sourceLabel = '';
+      state.detectedPreset = null;
+      state.groupedItems = [];
+      state.phoneChoiceMap = {};
+      state.batasOverrideMap = {};
+      state.sentStatusMap = {};
+      state.selectedGroupKey = null;
+
+      document.getElementById('file-info-badge').classList.add('hidden');
+      document.getElementById('file-name-display').textContent = '';
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main', 'dataset']);
+      showToast('Data nasabah telah dihapus.');
+    }
+
+    function loadDemoData(isSilent = false) {
+      const today = new Date();
+      const fmtOffset = (offsetDays) => {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offsetDays);
+        return formatDateID(d);
+      };
+
+      const headers = [
+        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
+        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
+        'Uang Pinjaman', 'SM', 'Status', 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
+      ];
+
+      const rows = [
+        [1, '1000126010000001', '9900000001', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH A', 6000000, 5000000, 60000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
+        [2, '1000126010000002', '9900000002', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH B', 9000000, 7500000, 90000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
+        [3, '1000126120000003', '9900000003', 'KF', 'NASABAH SIMULASI B', 'JL. CONTOH SIMULASI NO. 02', '081300000003', fmtOffset(-122), fmtOffset(-2), '1 BARANG JAMINAN CONTOH C', 4000000, 3500000, 42000, 'Siap Kirim', fmtOffset(13), '', 'Tidak', ''],
+        [4, '1000126320000004', '9900000004', 'GTE', 'NASABAH SIMULASI C', 'JL. CONTOH SIMULASI NO. 03', '087800000004', fmtOffset(-118), fmtOffset(2), 'SALDO TABUNGAN EMAS', 5000000, 4000000, 48000, 'Siap Kirim', '', '', 'Tidak', ''],
+        [5, '1000126010000005', '9900000005', 'KT', 'NASABAH SIMULASI D', 'JL. CONTOH SIMULASI NO. 04', '021-0000000', fmtOffset(-119), fmtOffset(1), '1 BARANG JAMINAN CONTOH E', 2500000, 2000000, 24000, 'Siap Kirim', fmtOffset(4), '', 'Tidak', '']
+      ];
+
+      loadRawDataset(headers, rows, 'Data Contoh Simulasi');
+      if (!isSilent) {
+        showToast('Data contoh simulasi anonim berhasil dimuat!');
+      }
+    }
+
+    function downloadBlankTemplateFix() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const headers18 = [
+        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
+        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
+        'Uang Pinjaman', 'SM', 'Status', 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
+      ];
+      const headers17 = [
+        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
+        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
+        'Uang Pinjaman', 'SM', 'Status', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
+      ];
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers18]), 'Gadai KCA');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers18]), 'Gadai Fleksi');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers17]), 'Gadai Tabungan Emas');
+
+      XLSX.writeFile(wb, 'Template_Pegadaian_3_Produk.xlsx');
+      showToast('Template kosong 3 produk berhasil diunduh!');
+    }
+
+    // ==================== CORE GROUPING, MESSAGE RENDERING & SORTING ====================
+    function isDefaultPresetTemplate(tplText) {
+      const normalized = String(tplText || '').trim();
+      return Object.values(PRESET_CONFIGS).some(cfg => cfg.template.trim() === normalized);
+    }
+
+    function recomputeAndRender() {
+      const m = state.mapping;
+      const shouldMerge = document.getElementById('setting-merge-credits')?.checked ?? true;
+      const presetCfg = PRESET_CONFIGS[state.activePreset] || PRESET_CONFIGS.kca;
+      const cabang = document.getElementById('input-cabang')?.value.trim() || 'Pegadaian';
+      const templateStr = document.getElementById('template-editor')?.value || presetCfg.template;
+      const sapaan = getAutoSapaan();
+
+      const batasMode = document.getElementById('setting-batas-mode')?.value || 'from_file';
+      const batasDays = parseInt(document.getElementById('setting-batas-days')?.value || String(presetCfg.defaultBatasDays), 10) || 0;
+      const fixedDateRaw = document.getElementById('setting-batas-date')?.value || '';
+      const fixedDateFormatted = fixedDateRaw ? formatDateID(parseFlexibleDate(fixedDateRaw)) : '';
+
+      const today = new Date();
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+
+      const groups = [];
+      const groupMap = new Map();
+
+      state.rawRows.forEach((row, rowIdx) => {
+        const namaRaw = m.nama >= 0 ? String(row[m.nama] ?? '').trim() : '';
+        if (!namaRaw) return;
+
+        const noSbg = m.noSbg >= 0 ? String(row[m.noSbg] ?? '').trim() : '-';
+        const alamat = m.alamat >= 0 ? String(row[m.alamat] ?? '').trim() : '';
+        const telpRaw = m.telp >= 0 ? String(row[m.telp] ?? '').trim() : '';
+        const jtRaw = m.jatuhTempo >= 0 ? row[m.jatuhTempo] : '';
+        const jtDate = parseFlexibleDate(jtRaw);
+        const jtFormatted = jtDate ? formatDateID(jtDate) : String(jtRaw ?? '').trim();
+        const pinjamanVal = m.pinjaman >= 0 ? parseRupiahNumber(row[m.pinjaman]) : 0;
+        const batasFileRaw = m.batasAkhir >= 0 ? row[m.batasAkhir] : '';
+        const batasFileDate = parseFlexibleDate(batasFileRaw);
+        const batasFileFormatted = batasFileDate ? formatDateID(batasFileDate) : String(batasFileRaw ?? '').trim();
+
+        const phones = extractPhoneNumbers(telpRaw);
+        const primaryWa = phones[0]?.wa || 'NO_PHONE';
+        const normNama = namaRaw.toUpperCase().replace(/\s+/g, ' ');
+        const creditInfo = parseCreditNumberInfo(noSbg);
+        const prodTag = creditInfo.productKey !== 'unknown' ? creditInfo.productKey : state.activePreset;
+
+        const gKey = shouldMerge
+          ? `${normNama}|${primaryWa}|${jtFormatted}|${prodTag}`
+          : `ROW_${rowIdx}|${normNama}|${noSbg}`;
+
+        if (!groupMap.has(gKey)) {
+          if (state.phoneChoiceMap[gKey] === undefined && m.pakaiHp2 >= 0) {
+            const hp2Flag = String(row[m.pakaiHp2] ?? '').trim().toLowerCase();
+            if (hp2Flag === 'ya' || hp2Flag === 'yes' || hp2Flag === 'true' || hp2Flag === '1') {
+              state.phoneChoiceMap[gKey] = 1;
+            }
+          }
+
+          const newGroup = {
+            key: gKey,
+            originalIndex: groups.length,
+            nama: namaRaw,
+            alamat,
+            telpRaw,
+            phones,
+            jtDate,
+            jtTime: jtDate ? jtDate.getTime() : Number.MAX_SAFE_INTEGER,
+            jtFormatted,
+            batasFileFormatted,
+            productKey: creditInfo.productKey,
+            productCode: creditInfo.productCode,
+            productLabel: creditInfo.productLabel,
+            credits: [],
+            totalPinjaman: 0
+          };
+          groupMap.set(gKey, newGroup);
+          groups.push(newGroup);
+        }
+
+        const grp = groupMap.get(gKey);
+        grp.credits.push({
+          noSbg,
+          pinjaman: pinjamanVal,
+          creditInfo
+        });
+        grp.totalPinjaman += pinjamanVal;
+      });
+
+      groups.forEach((grp) => {
+        const choiceIdx = state.phoneChoiceMap[grp.key] === 1 && grp.phones.length > 1 ? 1 : 0;
+        const activePhoneObj = grp.phones[choiceIdx] || grp.phones[0] || null;
+        grp.activePhone = activePhoneObj;
+        grp.isValidMobile = Boolean(activePhoneObj && activePhoneObj.isMobile);
+
+        let diffDays = null;
+        let statusJtText = 'akan jatuh tempo pada tanggal';
+        if (grp.jtDate) {
+          diffDays = Math.round((grp.jtTime - todayMidnight) / 86400000);
+          if (diffDays < 0) {
+            statusJtText = 'telah jatuh tempo pada tanggal';
+          } else if (diffDays === 0) {
+            statusJtText = 'jatuh tempo hari ini tanggal';
+          } else {
+            statusJtText = 'akan jatuh tempo pada tanggal';
+          }
+        }
+        grp.diffDays = diffDays;
+
+        let batasAkhirStr = '';
+        if (state.batasOverrideMap[grp.key]) {
+          batasAkhirStr = state.batasOverrideMap[grp.key];
+        } else if (batasMode === 'fixed_date' && fixedDateFormatted) {
+          batasAkhirStr = fixedDateFormatted;
+        } else if (batasMode === 'plus_days') {
+          batasAkhirStr = addDaysToDateStr(grp.jtFormatted, batasDays);
+        } else {
+          batasAkhirStr = grp.batasFileFormatted || addDaysToDateStr(grp.jtFormatted, batasDays);
+        }
+        grp.batasAkhir = batasAkhirStr;
+
+        // Susun {DaftarKredit} dengan label No. Surat tanpa menotalkan Uang Pinjaman
+        let daftarKreditStr = '';
+        if (grp.credits.length === 1) {
+          const c = grp.credits[0];
+          daftarKreditStr = `• No. Surat: *${c.noSbg}* — Uang Pinjaman: *${formatRupiah(c.pinjaman)}*`;
+        } else {
+          daftarKreditStr = grp.credits
+            .map((c, idx) => `${idx + 1}. No. Surat: *${c.noSbg}* — Uang Pinjaman: *${formatRupiah(c.pinjaman)}*`)
+            .join('\n');
+        }
+
+        const grpPresetCfg = (grp.productKey && PRESET_CONFIGS[grp.productKey])
+          ? PRESET_CONFIGS[grp.productKey]
+          : presetCfg;
+        const effectiveTemplate = (grp.productKey && PRESET_CONFIGS[grp.productKey] && isDefaultPresetTemplate(templateStr))
+          ? PRESET_CONFIGS[grp.productKey].template
+          : templateStr;
+
+        const finalMessage = effectiveTemplate
+          .replace(/\{Sapaan\}/gi, sapaan)
+          .replace(/\{Nama\}/gi, grp.nama)
+          .replace(/\{Unit\}/gi, cabang)
+          .replace(/\{Produk\}/gi, grpPresetCfg.productText)
+          .replace(/\{StatusJT\}/gi, statusJtText)
+          .replace(/\{JatuhTempo\}/gi, grp.jtFormatted || '-')
+          .replace(/\{BatasAkhir\}/gi, batasAkhirStr || '-')
+          .replace(/\{DaftarKredit\}/gi, daftarKreditStr);
+
+        grp.message = finalMessage;
+        grp.waUrl = grp.isValidMobile
+          ? `https://wa.me/${activePhoneObj.wa}?text=${encodeURIComponent(finalMessage)}`
+          : '#';
+      });
+
+      state.groupedItems = groups;
+
+      if (groups.length === 0) {
+        state.selectedGroupKey = null;
+      } else if (!state.selectedGroupKey || !groups.some(g => g.key === state.selectedGroupKey)) {
+        state.selectedGroupKey = groups[0].key;
+      }
+
+      updateSummaryStats();
+      renderTable();
+      renderPreview();
+    }
+
+    function updateSummaryStats() {
+      const total = state.groupedItems.length;
+      let sentCount = 0;
+      let invalidCount = 0;
+      let readyCount = 0;
+
+      state.groupedItems.forEach(g => {
+        if (!g.isValidMobile) {
+          invalidCount++;
+        } else if (state.sentStatusMap[g.key]) {
+          sentCount++;
+        } else {
+          readyCount++;
+        }
+      });
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-ready').textContent = readyCount;
+      document.getElementById('stat-sent').textContent = sentCount;
+      document.getElementById('stat-invalid').textContent = invalidCount;
+      document.getElementById('nav-badge-count').textContent = total;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('nasabah-tbody');
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('filter-status')?.value || 'all';
+      const produkFilter = document.getElementById('filter-produk')?.value || 'all';
+      const sortMode = document.getElementById('sort-jatuh-tempo')?.value || 'default';
+      const hasBatas = PRESET_CONFIGS[state.activePreset]?.hasBatasAkhir ?? true;
+
+      const sortIcon = document.getElementById('jt-sort-icon');
+      if (sortIcon) {
+        if (sortMode === 'jt_asc') {
+          sortIcon.textContent = '↑';
+          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
+        } else if (sortMode === 'jt_desc') {
+          sortIcon.textContent = '↓';
+          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
+        } else if (sortMode === 'jt_nearest_today') {
+          sortIcon.textContent = '◎';
+          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
+        } else {
+          sortIcon.textContent = '⇅';
+          sortIcon.className = 'text-[10px] text-slate-400';
+        }
+      }
+
+      let filtered = state.groupedItems.filter(g => {
+        const isSent = Boolean(state.sentStatusMap[g.key]);
+        if (statusFilter === 'ready' && (isSent || !g.isValidMobile)) return false;
+        if (statusFilter === 'sent' && !isSent) return false;
+        if (statusFilter === 'merged' && g.credits.length <= 1) return false;
+        if (statusFilter === 'invalid' && g.isValidMobile) return false;
+
+        if (produkFilter !== 'all') {
+          const matchesProduct = g.productKey === produkFilter ||
+            g.credits.some(c => c.creditInfo && c.creditInfo.productKey === produkFilter);
+          if (!matchesProduct) return false;
+        }
+
+        if (query) {
+          const sbgAll = g.credits.map(c => c.noSbg).join(' ').toLowerCase();
+          const phoneAll = g.phones.map(p => p.display + ' ' + p.wa).join(' ').toLowerCase();
+          const match = g.nama.toLowerCase().includes(query) ||
+            sbgAll.includes(query) ||
+            phoneAll.includes(query) ||
+            g.jtFormatted.toLowerCase().includes(query);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'jt_asc') {
+        filtered = [...filtered].sort((a, b) => a.jtTime - b.jtTime || a.originalIndex - b.originalIndex);
+      } else if (sortMode === 'jt_desc') {
+        filtered = [...filtered].sort((a, b) => {
+          const aVal = a.jtTime === Number.MAX_SAFE_INTEGER ? -Number.MAX_SAFE_INTEGER : a.jtTime;
+          const bVal = b.jtTime === Number.MAX_SAFE_INTEGER ? -Number.MAX_SAFE_INTEGER : b.jtTime;
+          return bVal - aVal || a.originalIndex - b.originalIndex;
+        });
+      } else if (sortMode === 'jt_nearest_today') {
+        filtered = [...filtered].sort((a, b) => {
+          const distA = a.diffDays === null ? 999999 : Math.abs(a.diffDays);
+          const distB = b.diffDays === null ? 999999 : Math.abs(b.diffDays);
+          if (distA !== distB) return distA - distB;
+          const prefA = (a.diffDays !== null && a.diffDays >= 0) ? 0 : 1;
+          const prefB = (b.diffDays !== null && b.diffDays >= 0) ? 0 : 1;
+          return prefA - prefB || a.originalIndex - b.originalIndex;
+        });
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 px-4 text-center text-slate-400 text-xs">
+              Tidak ada data nasabah yang sesuai dengan filter saat ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(g => {
+        const isSelected = g.key === state.selectedGroupKey;
+        const sentTime = state.sentStatusMap[g.key];
+        const isSent = Boolean(sentTime);
+        const hasSecondPhone = g.phones.length > 1;
+        const usingSecond = state.phoneChoiceMap[g.key] === 1 && hasSecondPhone;
+
+        let rowBg = 'hover:bg-slate-50';
+        if (isSelected) rowBg = 'bg-pegadaian-50/80';
+        else if (isSent) rowBg = 'bg-blue-50/30 hover:bg-blue-50/50';
+
+        let jtBadgeHtml = '';
+        if (g.diffDays !== null) {
+          if (g.diffDays < 0) {
+            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Lewat ${Math.abs(g.diffDays)} hari</span>`;
+          } else if (g.diffDays === 0) {
+            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Hari ini</span>`;
+          } else {
+            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">H-${g.diffDays}</span>`;
+          }
+        }
+
+        const formatProductPill = (info) => {
+          if (!info || !info.productCode) return '';
+          let colorCls = 'bg-slate-100 text-slate-600 border-slate-200';
+          if (info.productKey === 'kca') colorCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          if (info.productKey === 'fleksi') colorCls = 'bg-sky-50 text-sky-700 border-sky-200';
+          if (info.productKey === 'emas') colorCls = 'bg-amber-50 text-amber-800 border-amber-200';
+          return `<span class="inline-block font-sans text-[10px] font-semibold px-1.5 py-0.2 rounded border ${colorCls}">${escapeHtml(info.productLabel)} (${escapeHtml(info.productCode)})</span>`;
+        };
+
+        const creditLinesHtml = g.credits.length > 1
+          ? g.credits.map(c => `
+              <div class="text-[11px] text-slate-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
+                <span>No. Surat: ${escapeHtml(c.noSbg)}</span>
+                ${formatProductPill(c.creditInfo)}
+                <span class="font-sans font-semibold text-pegadaian-700">• Uang Pinjaman: ${formatRupiah(c.pinjaman)}</span>
+              </div>
+            `).join('')
+          : `
+              <div class="text-[11px] text-slate-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
+                <span>No. Surat: ${escapeHtml(g.credits[0]?.noSbg || '-')}</span>
+                ${formatProductPill(g.credits[0]?.creditInfo)}
+              </div>
+              <div class="text-[11px] font-semibold text-pegadaian-700 mt-0.5">
+                Uang Pinjaman: ${formatRupiah(g.credits[0]?.pinjaman || 0)}
+              </div>
+            `;
+
+        const showRowBatas = g.productKey === 'emas' ? false : (g.productKey === 'kca' || g.productKey === 'fleksi' ? true : hasBatas);
+
+        return `
+          <tr onclick="selectNasabah('${escapeHtml(g.key)}')" class="${rowBg} transition cursor-pointer">
+            <!-- Checklist -->
+            <td class="py-3 px-3 text-center align-top" onclick="event.stopPropagation()">
+              <input
+                type="checkbox"
+                ${isSent ? 'checked' : ''}
+                onchange="toggleChecklist('${escapeHtml(g.key)}', this.checked)"
+                class="w-4 h-4 text-pegadaian-600 rounded border-slate-300 focus:ring-pegadaian-500 cursor-pointer mt-0.5"
+              />
+              ${isSent ? `<div class="text-[9px] text-blue-600 font-semibold mt-0.5 leading-tight">${escapeHtml(sentTime)}</div>` : ''}
+            </td>
+
+            <!-- Nasabah & Kredit -->
+            <td class="py-3 px-3 align-top">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-slate-800 ${isSent ? 'line-through text-slate-500' : ''}">${escapeHtml(g.nama)}</span>
+                ${g.credits.length > 1 ? `
+                  <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded-full">
+                    ${g.credits.length} Kredit Digabung
+                  </span>
+                ` : ''}
+              </div>
+              ${creditLinesHtml}
+            </td>
+
+            <!-- Nomor WA -->
+            <td class="py-3 px-3 align-top" onclick="event.stopPropagation()">
+              ${g.activePhone ? `
+                <div class="font-mono text-xs font-semibold ${g.isValidMobile ? 'text-slate-700' : 'text-amber-700'}">
+                  ${escapeHtml(g.activePhone.display)}
+                </div>
+                ${!g.isValidMobile ? `<div class="text-[10px] text-amber-600 font-medium">Bukan nomor HP WA</div>` : ''}
+                ${hasSecondPhone ? `
+                  <label class="inline-flex items-center gap-1 mt-1 text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      ${usingSecond ? 'checked' : ''}
+                      onchange="toggleSecondPhone('${escapeHtml(g.key)}', this.checked)"
+                      class="w-3 h-3 text-pegadaian-600 rounded"
+                    />
+                    <span>Pakai HP ke-2</span>
+                  </label>
+                ` : ''}
+              ` : `<span class="text-[11px] text-rose-500 font-medium">Kosong</span>`}
+            </td>
+
+            <!-- Jatuh Tempo & Batas Akhir -->
+            <td class="py-3 px-3 align-top whitespace-nowrap" onclick="event.stopPropagation()">
+              <div class="font-semibold text-slate-800">${escapeHtml(g.jtFormatted || '-')}</div>
+              <div class="mt-0.5">${jtBadgeHtml}</div>
+              ${showRowBatas ? `
+                <div class="mt-1.5 flex items-center gap-1">
+                  <span class="text-[10px] text-slate-400">Batas:</span>
+                  <input
+                    type="text"
+                    value="${escapeHtml(g.batasAkhir)}"
+                    onchange="updateRowBatasAkhir('${escapeHtml(g.key)}', this.value)"
+                    class="w-20 text-[10px] font-semibold text-rose-700 bg-rose-50/60 border border-rose-200 rounded px-1 py-0.5 focus:bg-white focus:border-pegadaian-500"
+                  />
+                </div>
+              ` : ''}
+            </td>
+
+            <!-- Aksi Kirim -->
+            <td class="py-3 px-4 text-right align-top whitespace-nowrap" onclick="event.stopPropagation()">
+              <div class="inline-flex flex-col sm:flex-row items-end sm:items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="copyMessageByKey('${escapeHtml(g.key)}')"
+                  class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                >
+                  Salin
+                </button>
+                ${g.isValidMobile ? `
+                  <a
+                    href="${escapeHtml(g.waUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onclick="markSentOnSendClick('${escapeHtml(g.key)}')"
+                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-white ${isSent ? 'bg-blue-600 hover:bg-blue-700' : 'bg-pegadaian-600 hover:bg-pegadaian-700'} px-3 py-1.5 rounded-lg shadow-xs transition"
+                  >
+                    <span>${isSent ? 'Kirim Ulang' : 'Kirim WA'}</span>
+                  </a>
+                ` : `
+                  <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2.5 py-1.5 rounded-lg">No. Tidak Valid</span>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function formatWhatsAppBubbleHtml(rawText) {
+      let safe = escapeHtml(rawText);
+      safe = safe.replace(/\*([^*]+)\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/_([^_]+)_/g, '<em>$1</em>');
+      safe = safe.replace(/\n/g, '<br />');
+      return safe;
+    }
+
+    function renderPreview() {
+      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey) || null;
+      const avatarEl = document.getElementById('preview-avatar');
+      const nameEl = document.getElementById('preview-recipient-name');
+      const phoneEl = document.getElementById('preview-recipient-phone');
+      const bubbleEl = document.getElementById('preview-bubble-text');
+      const timeEl = document.getElementById('preview-time');
+      const sendBtn = document.getElementById('preview-btn-send');
+
+      const now = new Date();
+      timeEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ✓✓`;
+
+      if (!grp) {
+        avatarEl.textContent = 'PG';
+        nameEl.textContent = 'Pratinjau Pesan WhatsApp';
+        phoneEl.textContent = 'Belum ada nasabah terpilih';
+        bubbleEl.innerHTML = 'Silakan unggah file (.xlsx/.csv/.pdf) atau klik <strong>"Muat Contoh"</strong> untuk melihat tampilan pesan WhatsApp.';
+        sendBtn.href = '#';
+        sendBtn.classList.add('opacity-50', 'pointer-events-none');
+        return;
+      }
+
+      const initials = grp.nama
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('') || 'PG';
+
+      avatarEl.textContent = initials;
+      nameEl.textContent = grp.nama;
+      phoneEl.textContent = grp.activePhone
+        ? `${grp.activePhone.display}${grp.isValidMobile ? '' : ' (Bukan No. HP)'}`
+        : 'Nomor telepon kosong';
+
+      bubbleEl.innerHTML = formatWhatsAppBubbleHtml(grp.message);
+
+      if (grp.isValidMobile) {
+        sendBtn.href = grp.waUrl;
+        sendBtn.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        sendBtn.href = '#';
+        sendBtn.classList.add('opacity-50', 'pointer-events-none');
+      }
+    }
+
+    // ==================== USER INTERACTIONS TAB B ====================
+    function handleProdukFilterChange() {
+      const val = document.getElementById('filter-produk')?.value || 'all';
+      if (val !== 'all' && PRESET_CONFIGS[val]) {
+        const editorText = document.getElementById('template-editor')?.value || '';
+        selectPreset(val, isDefaultPresetTemplate(editorText));
+      } else {
+        renderTable();
+      }
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function toggleJatuhTempoSort() {
+      const select = document.getElementById('sort-jatuh-tempo');
+      if (!select) return;
+      if (select.value === 'jt_asc') {
+        select.value = 'jt_desc';
+      } else if (select.value === 'jt_desc') {
+        select.value = 'default';
+      } else {
+        select.value = 'jt_asc';
+      }
+      renderTable();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function selectNasabah(key) {
+      state.selectedGroupKey = key;
+      renderTable();
+      renderPreview();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function toggleSecondPhone(key, useSecond) {
+      state.phoneChoiceMap[key] = useSecond ? 1 : 0;
+      state.selectedGroupKey = key;
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+      showToast(useSecond ? 'Beralih ke Nomor HP ke-2.' : 'Menggunakan Nomor HP ke-1.');
+    }
+
+    function updateRowBatasAkhir(key, newVal) {
+      state.batasOverrideMap[key] = newVal.trim();
+      state.selectedGroupKey = key;
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function toggleChecklist(key, isChecked) {
+      if (isChecked) {
+        const now = new Date();
+        state.sentStatusMap[key] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      } else {
+        delete state.sentStatusMap[key];
+      }
+      updateSummaryStats();
+      renderTable();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function markSentOnSendClick(key) {
+      const now = new Date();
+      state.sentStatusMap[key] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.selectedGroupKey = key;
+      updateSummaryStats();
+      renderTable();
+      renderPreview();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function resetSentHistory() {
+      state.sentStatusMap = {};
+      updateSummaryStats();
+      renderTable();
+      scheduleSaveWorkspace(['main']);
+      showToast('Semua tanda Checklist telah direset.');
+    }
+
+    function copyMessageByKey(key) {
+      const grp = state.groupedItems.find(g => g.key === key);
+      if (!grp) return;
+      copyTextToClipboard(grp.message, `Pesan untuk ${grp.nama} berhasil disalin!`);
+    }
+
+    function copySelectedMessage() {
+      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey);
+      if (!grp) {
+        showToast('Pilih nasabah terlebih dahulu.', 'warning');
+        return;
+      }
+      copyTextToClipboard(grp.message, `Pesan untuk ${grp.nama} berhasil disalin!`);
+    }
+
+    function handlePreviewSendClick(e) {
+      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey);
+      if (!grp || !grp.isValidMobile) {
+        e.preventDefault();
+        showToast('Nomor HP nasabah tidak valid untuk WhatsApp.', 'warning');
+        return;
+      }
+      markSentOnSendClick(grp.key);
+    }
+
+    function exportExcelBlast() {
+      if (state.groupedItems.length === 0) {
+        showToast('Belum ada data nasabah untuk diekspor.', 'warning');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+
+      const headers = [
+        'No', 'Nama Nasabah', 'No. Surat', 'Uang Pinjaman', 'Nomor WA Aktif',
+        'Tgl. Jatuh Tempo', 'Batas Akhir', 'Status Nomor', 'Checklist Terkirim',
+        'Pesan WhatsApp', 'Link Direct WA'
+      ];
+
+      const matrix = [headers];
+      state.groupedItems.forEach((g, idx) => {
+        const upExport = g.credits.length === 1
+          ? (g.credits[0]?.pinjaman || 0)
+          : g.credits.map(c => formatRupiah(c.pinjaman)).join(', ');
+
+        matrix.push([
+          idx + 1,
+          g.nama,
+          g.credits.map(c => c.noSbg).join(', '),
+          upExport,
+          g.activePhone ? g.activePhone.display : '',
+          g.jtFormatted,
+          g.batasAkhir || '-',
+          g.isValidMobile ? 'Siap Kirim' : 'Bukan No. HP',
+          state.sentStatusMap[g.key] ? `Sudah (${state.sentStatusMap[g.key]})` : 'Belum',
+          g.message,
+          g.isValidMobile ? g.waUrl : ''
+        ]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(matrix);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan WA Blast');
+      XLSX.writeFile(wb, `Laporan_WA_Pegadaian_${formatDateID(new Date())}.xlsx`);
+      showToast('Laporan Excel (.xlsx) berhasil diekspor!');
+    }
+  </script>
+</body>
+</html>
