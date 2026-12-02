@@ -2,8 +2,21 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Pegadaian WA Reminder &amp; Konverter PDF</title>
+
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="application-name" content="Pegadaian WA" />
+  <meta name="description" content="Aplikasi Pengingat Jatuh Tempo WhatsApp & Konverter PDF ke Excel Pegadaian (100% Lokal di Browser)" />
+  <meta name="theme-color" content="#116947" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pegadaian WA" />
+  <link rel="manifest" id="pwa-manifest-link" href="./manifest.json" />
+  <link rel="icon" type="image/png" id="favicon-link" href="" />
+  <link rel="apple-touch-icon" id="apple-touch-icon-link" href="" />
+
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -65,6 +78,11 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+    /* Dukungan area aman (notch/status bar) saat dibuka sebagai aplikasi mobile standalone */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -86,9 +104,19 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-base sm:text-lg font-bold tracking-tight">Pegadaian WA Reminder &amp; Konverter PDF</h1>
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-emerald-950/60 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+              <span
+                tabindex="0"
+                title="Data yang diupload hanya diproses secara offline di browser Anda, tidak dikirim ke web dan tidak disimpan di database cloud."
+                class="group relative inline-flex items-center gap-1.5 text-[11px] font-medium bg-emerald-950/60 hover:bg-emerald-950/80 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30 cursor-help focus:outline-none focus:ring-2 focus:ring-emerald-300/60"
+              >
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                100% Lokal di Browser
+                <span>100% Lokal di Browser</span>
+                <span
+                  role="tooltip"
+                  class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-all duration-150 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 top-full mt-2 w-72 sm:w-80 p-2.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-normal leading-relaxed shadow-xl border border-slate-700 z-50 text-left"
+                >
+                  Data yang diupload hanya diproses secara offline di browser Anda, tidak dikirim ke web dan tidak disimpan di database cloud.
+                </span>
               </span>
               <span id="save-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-white/15 text-white px-2.5 py-0.5 rounded-full border border-white/25">
                 <span id="save-status-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
@@ -100,19 +128,33 @@
           </div>
         </div>
 
-        <!-- Input Cepat Nama Unit / Cabang -->
-        <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20 self-start lg:self-auto">
-          <svg class="w-4 h-4 text-pegadaian-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-          <label for="input-cabang" class="text-xs font-medium text-pegadaian-100 whitespace-nowrap">Nama Unit:</label>
-          <input
-            type="text"
-            id="input-cabang"
-            value="Pegadaian Unit Contoh"
-            placeholder="Nama Cabang / Unit"
-            class="bg-white text-slate-800 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg border-0 focus:ring-2 focus:ring-pegadaian-300 w-44 sm:w-48"
-          />
+        <!-- Kontrol Kanan Header: Nama Unit & Tombol Install HP -->
+        <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20">
+            <svg class="w-4 h-4 text-pegadaian-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+            <label for="input-cabang" class="text-xs font-medium text-pegadaian-100 whitespace-nowrap">Nama Unit:</label>
+            <input
+              type="text"
+              id="input-cabang"
+              value="Pegadaian Unit Contoh"
+              placeholder="Nama Cabang / Unit"
+              class="bg-white text-slate-800 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg border-0 focus:ring-2 focus:ring-pegadaian-300 w-40 sm:w-48"
+            />
+          </div>
+
+          <button
+            type="button"
+            id="btn-open-install-modal"
+            onclick="openInstallModal()"
+            class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-pegadaian-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <span>Install di HP</span>
+          </button>
         </div>
       </div>
 
@@ -346,11 +388,11 @@
         <div class="overflow-x-auto max-h-[520px]">
           <table class="w-full text-left border-collapse text-xs">
             <thead id="conv-thead" class="bg-pegadaian-800 text-white text-[11px] uppercase tracking-wider sticky top-0 z-10">
-              <!-- Diisi dinamis sesuai 17 / 18 kolom -->
+              <!-- Diisi dinamis sesuai kolom tabel pratinjau -->
             </thead>
             <tbody id="conv-tbody" class="divide-y divide-slate-100">
               <tr>
-                <td colspan="18" class="py-12 px-4 text-center text-slate-400">
+                <td colspan="15" class="py-12 px-4 text-center text-slate-400">
                   Belum ada file PDF yang dikonversi. Silakan unggah file PDF laporan jatuh tempo di atas.
                 </td>
               </tr>
@@ -582,14 +624,14 @@
             <!-- Variabel Chips -->
             <div class="flex flex-wrap items-center gap-1.5 mb-2">
               <span class="text-[11px] font-medium text-slate-500 mr-0.5">Variabel:</span>
-              <button type="button" onclick="insertVariable('{Sapaan}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Sapaan}</button>
-              <button type="button" onclick="insertVariable('{Nama}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Nama}</button>
-              <button type="button" onclick="insertVariable('{Unit}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Unit}</button>
-              <button type="button" onclick="insertVariable('{Produk}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Produk}</button>
-              <button type="button" onclick="insertVariable('{StatusJT}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{StatusJT}</button>
-              <button type="button" onclick="insertVariable('{JatuhTempo}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{JatuhTempo}</button>
-              <button type="button" id="chip-batas-akhir" onclick="insertVariable('{BatasAkhir}')" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{BatasAkhir}</button>
-              <button type="button" onclick="insertVariable('{DaftarKredit}')" class="text-[11px] font-mono bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-md border border-emerald-200 cursor-pointer">{DaftarKredit}</button>
+              <button type="button" onclick="insertVariable('{Sapaan}')" title="Sapaan waktu (pagi / siang / sore)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Sapaan}</button>
+              <button type="button" onclick="insertVariable('{Nama}')" title="Nama lengkap nasabah" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Nama}</button>
+              <button type="button" onclick="insertVariable('{Unit}')" title="Nama Unit / Cabang Pegadaian" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Unit}</button>
+              <button type="button" onclick="insertVariable('{Produk}')" title="Nama produk (Gadai KCA / Gadai Fleksi / Gadai Tabungan Emas)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Produk}</button>
+              <button type="button" onclick="insertVariable('{StatusJT}')" title="Status jatuh tempo (akan / hari ini / telah jatuh tempo pada tanggal)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{StatusJT}</button>
+              <button type="button" onclick="insertVariable('{JatuhTempo}')" title="Tanggal jatuh tempo format lengkap (contoh: 2 Desember 2026)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{JatuhTempo}</button>
+              <button type="button" id="chip-batas-akhir" onclick="insertVariable('{BatasAkhir}')" title="Tanggal batas akhir pembayaran online (contoh: 05-12-2026)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{BatasAkhir}</button>
+              <button type="button" onclick="insertVariable('{DaftarKredit}')" title="Rincian nomor surat dan uang pinjaman nasabah" class="text-[11px] font-mono bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-md border border-emerald-200 cursor-pointer">{DaftarKredit}</button>
             </div>
 
             <!-- Textarea Editor Template -->
@@ -847,11 +889,389 @@
   </main>
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-[11px] text-slate-400">
-    Pegadaian WA Reminder &amp; Konverter PDF • Berjalan 100% Lokal di Browser
+    Pegadaian WA Reminder &amp; Konverter PDF • PWA Mobile Ready • Berjalan 100% Lokal di Browser
   </footer>
+
+  <!-- MODAL INSTALL DI HP & TUTORIAL CHROME / SAFARI -->
+  <div
+    id="install-pwa-modal"
+    onclick="if (event.target === this) closeInstallModal()"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-pegadaian-900 to-pegadaian-700 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold leading-snug">Install Aplikasi ke Layar Utama HP</h3>
+            <p class="text-[11px] text-pegadaian-100">Panduan pemasangan di Android (Chrome) &amp; iPhone (Safari)</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeInstallModal()"
+          aria-label="Tutup panduan"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold transition cursor-pointer shrink-0"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4 text-xs text-slate-700">
+        <!-- Banner Status / Tombol Install Otomatis -->
+        <div id="pwa-install-banner" class="bg-pegadaian-50 border border-pegadaian-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-0.5">
+            <div id="pwa-banner-title" class="font-bold text-pegadaian-900">Pasang Seperti Aplikasi Asli</div>
+            <p id="pwa-banner-desc" class="text-[11px] text-pegadaian-700 leading-relaxed">
+              Aplikasi akan muncul di layar utama HP Anda tanpa bilah alamat browser.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="btn-trigger-native-install"
+            onclick="triggerNativePwaInstall()"
+            class="hidden shrink-0 inline-flex items-center justify-center gap-1.5 bg-pegadaian-600 hover:bg-pegadaian-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Install Sekarang</span>
+          </button>
+        </div>
+
+        <!-- Tab Switcher Browser -->
+        <div class="flex bg-slate-100 p-1 rounded-xl">
+          <button
+            type="button"
+            id="guide-tab-chrome"
+            onclick="switchInstallGuideTab('chrome')"
+            class="flex-1 py-2 px-3 text-xs font-bold rounded-lg bg-white text-pegadaian-800 shadow-sm transition cursor-pointer"
+          >
+            Android (Google Chrome)
+          </button>
+          <button
+            type="button"
+            id="guide-tab-safari"
+            onclick="switchInstallGuideTab('safari')"
+            class="flex-1 py-2 px-3 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            iPhone / iPad (Safari)
+          </button>
+        </div>
+
+        <!-- Panduan 1: Google Chrome (Android) -->
+        <div id="guide-panel-chrome" class="space-y-2.5">
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <div class="font-bold text-slate-800">Buka halaman ini di Google Chrome</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Pastikan link dibuka langsung melalui aplikasi browser <strong>Chrome</strong> di HP Android Anda.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <div class="font-bold text-slate-800">Ketuk ikon Titik Tiga (<span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded">⋮</span>)</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Terletak di pojok kanan atas layar Chrome di sebelah kolom alamat web.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <div>
+              <div class="font-bold text-slate-800">Pilih "Tambahkan ke Layar Utama" atau "Install aplikasi"</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Menu ini muncul di bagian bawah daftar opsi Chrome (<em>Add to Home screen</em> / <em>Install app</em>).</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <div>
+              <div class="font-bold text-slate-800">Konfirmasi dengan menekan "Install" / "Tambah"</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Ikon aplikasi <strong>Pegadaian WA</strong> akan otomatis terpasang di layar utama HP Anda.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panduan 2: Apple Safari (iPhone / iPad) -->
+        <div id="guide-panel-safari" class="hidden space-y-2.5">
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <div class="font-bold text-slate-800">Buka halaman ini menggunakan browser Safari</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Pada iPhone/iPad, instalasi layar utama hanya tersedia melalui browser bawaan <strong>Safari</strong>.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <div class="font-bold text-slate-800">Ketuk ikon Bagikan / Share (<span class="font-mono bg-slate-200 px-1.5 py-0.5 rounded">□↑</span>)</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Ikon kotak dengan panah ke atas berada di tengah bar menu bagian bawah Safari (atau kanan atas pada iPad).</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <div>
+              <div class="font-bold text-slate-800">Geser ke bawah &amp; pilih "Tambahkan ke Layar Utama"</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Ketuk opsi <strong>Tambahkan ke Layar Utama</strong> (<em>Add to Home Screen</em>) dengan ikon tanda tambah (<span class="font-mono bg-slate-200 px-1 rounded">+</span>).</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <span class="w-6 h-6 rounded-full bg-pegadaian-700 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <div>
+              <div class="font-bold text-slate-800">Ketuk "Tambah" (Add) di pojok kanan atas</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">Aplikasi <strong>Pegadaian WA</strong> langsung muncul di Home Screen iPhone/iPad Anda.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catatan Penting jika dibuka dari dalam WhatsApp -->
+        <div class="bg-amber-50 border border-amber-200/90 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed">
+          <strong>Tips:</strong> Jika Anda membuka tautan ini langsung dari dalam chat WhatsApp, ketuk menu titik tiga di pojok kanan atas lalu pilih <strong>"Buka di Chrome"</strong> atau <strong>"Buka di Safari"</strong> terlebih dahulu agar tombol instalasi muncul.
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex justify-end">
+        <button
+          type="button"
+          onclick="closeInstallModal()"
+          class="px-4 py-2 bg-pegadaian-800 hover:bg-pegadaian-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
+        >
+          Mengerti
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- JAVASCRIPT APPLICATION LOGIC -->
   <script>
+    // ==================== DUKUNGAN PWA & MODAL INSTALL HP ====================
+    let deferredInstallPrompt = null;
+    const pwaIconCache = {
+      192: '',
+      512: ''
+    };
+
+    function generatePwaPngDataUrl(size) {
+      if (pwaIconCache[size]) return pwaIconCache[size];
+
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const radius = Math.round(size * 0.22);
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#143326');
+      grad.addColorStop(0.55, '#116947');
+      grad.addColorStop(1, '#22a46d');
+
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(size - radius, 0);
+      ctx.quadraticCurveTo(size, 0, size, radius);
+      ctx.lineTo(size, size - radius);
+      ctx.quadraticCurveTo(size, size, size - radius, size);
+      ctx.lineTo(radius, size);
+      ctx.quadraticCurveTo(0, size, 0, size - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(size * 0.82, size * 0.18, size * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fill();
+      ctx.restore();
+
+      const bx = size * 0.18;
+      const by = size * 0.21;
+      const bw = size * 0.64;
+      const bh = size * 0.50;
+      const br = size * 0.12;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+      ctx.shadowBlur = size * 0.05;
+      ctx.shadowOffsetY = size * 0.025;
+
+      ctx.beginPath();
+      ctx.moveTo(bx + br, by);
+      ctx.lineTo(bx + bw - br, by);
+      ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + br);
+      ctx.lineTo(bx + bw, by + bh - br);
+      ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - br, by + bh);
+      ctx.lineTo(bx + size * 0.22, by + bh);
+      ctx.lineTo(bx + size * 0.08, by + bh + size * 0.11);
+      ctx.lineTo(bx + size * 0.11, by + bh);
+      ctx.lineTo(bx + br, by + bh);
+      ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - br);
+      ctx.lineTo(bx, by + br);
+      ctx.quadraticCurveTo(bx, by, bx + br, by);
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#116947';
+      ctx.font = `700 ${Math.round(size * 0.23)}px Inter, Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PG', size * 0.47, by + bh * 0.52);
+
+      const cx = size * 0.74;
+      const cy = size * 0.68;
+      const cr = size * 0.13;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, size * 0.02);
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - cr * 0.42, cy + cr * 0.04);
+      ctx.lineTo(cx - cr * 0.1, cy + cr * 0.36);
+      ctx.lineTo(cx + cr * 0.48, cy - cr * 0.32);
+      ctx.lineWidth = Math.max(2.5, size * 0.026);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#143326';
+      ctx.stroke();
+
+      const dataUrl = canvas.toDataURL('image/png');
+      pwaIconCache[size] = dataUrl;
+      return dataUrl;
+    }
+
+    async function initPwaSupport() {
+      const icon192Url = generatePwaPngDataUrl(192);
+      const favEl = document.getElementById('favicon-link');
+      const appleEl = document.getElementById('apple-touch-icon-link');
+      if (favEl) favEl.href = icon192Url;
+      if (appleEl) appleEl.href = icon192Url;
+
+      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      if (isHttp && 'serviceWorker' in navigator) {
+        try {
+          const swCheck = await fetch('./sw.js', { method: 'HEAD' });
+          if (swCheck.ok) {
+            await navigator.serviceWorker.register('./sw.js');
+          }
+        } catch (err) {
+          // Abaikan jika sw.js belum ditambahkan di repository
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        refreshInstallBannerState();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        refreshInstallBannerState();
+        showToast('Aplikasi berhasil terpasang di layar utama perangkat Anda!', 'success');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeInstallModal();
+        }
+      });
+
+      // Otomatis pilih tab Safari jika dibuka dari iPhone / iPad
+      const ua = navigator.userAgent || '';
+      if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+        switchInstallGuideTab('safari');
+      }
+      refreshInstallBannerState();
+    }
+
+    function refreshInstallBannerState() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const nativeBtn = document.getElementById('btn-trigger-native-install');
+      const titleEl = document.getElementById('pwa-banner-title');
+      const descEl = document.getElementById('pwa-banner-desc');
+      if (!nativeBtn || !titleEl || !descEl) return;
+
+      if (isStandalone) {
+        nativeBtn.classList.add('hidden');
+        titleEl.textContent = 'Aplikasi Sudah Terpasang';
+        descEl.textContent = 'Anda sedang menjalankan aplikasi dalam mode layar utama (Standalone).';
+      } else if (deferredInstallPrompt) {
+        nativeBtn.classList.remove('hidden');
+        titleEl.textContent = 'Instalasi Otomatis Tersedia!';
+        descEl.textContent = 'Browser Anda mendukung pemasangan langsung 1-klik ke layar utama.';
+      } else {
+        nativeBtn.classList.add('hidden');
+        titleEl.textContent = 'Pasang Seperti Aplikasi Asli';
+        descEl.textContent = 'Ikuti panduan singkat di bawah sesuai browser HP Anda (Chrome atau Safari).';
+      }
+    }
+
+    function openInstallModal() {
+      refreshInstallBannerState();
+      const modal = document.getElementById('install-pwa-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('install-pwa-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function switchInstallGuideTab(browser) {
+      const tabChrome = document.getElementById('guide-tab-chrome');
+      const tabSafari = document.getElementById('guide-tab-safari');
+      const panelChrome = document.getElementById('guide-panel-chrome');
+      const panelSafari = document.getElementById('guide-panel-safari');
+      if (!tabChrome || !tabSafari || !panelChrome || !panelSafari) return;
+
+      if (browser === 'safari') {
+        tabSafari.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-lg bg-white text-pegadaian-800 shadow-sm transition cursor-pointer';
+        tabChrome.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        panelSafari.classList.remove('hidden');
+        panelChrome.classList.add('hidden');
+      } else {
+        tabChrome.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-lg bg-white text-pegadaian-800 shadow-sm transition cursor-pointer';
+        tabSafari.className = 'flex-1 py-2 px-3 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        panelChrome.classList.remove('hidden');
+        panelSafari.classList.add('hidden');
+      }
+    }
+
+    async function triggerNativePwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('Gunakan menu browser (Chrome/Safari) sesuai panduan di bawah.', 'info');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choiceResult = await deferredInstallPrompt.userChoice;
+      if (choiceResult && choiceResult.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        refreshInstallBannerState();
+        closeInstallModal();
+      }
+    }
+
     // ==================== PENYIMPANAN LOKAL (INDEXEDDB) ====================
     const IDB_NAME = 'PegadaianWATrackerDB';
     const IDB_STORE = 'sessions';
@@ -1074,6 +1494,11 @@ _Abaikan jika sudah melakukan pembayaran_`
     }
 
     // ==================== UTILITY FORMATTING & DATE HELPERS ====================
+    const BULAN_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -1163,6 +1588,18 @@ _Abaikan jika sudah melakukan pembayaran_`
         if (!isNaN(d.getTime())) return d;
       }
 
+      // Format "2 Desember 2026"
+      const textMonth = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})$/);
+      if (textMonth) {
+        const day = parseInt(textMonth[1], 10);
+        const mIdx = BULAN_ID.findIndex(b => b.toLowerCase() === textMonth[2].toLowerCase());
+        const year = parseInt(textMonth[3], 10);
+        if (mIdx !== -1) {
+          const d = new Date(year, mIdx, day);
+          if (!isNaN(d.getTime())) return d;
+        }
+      }
+
       return null;
     }
 
@@ -1172,6 +1609,20 @@ _Abaikan jika sudah melakukan pembayaran_`
       const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
       const yyyy = dateObj.getFullYear();
       return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function formatDateLongID(val) {
+      if (!val) return '';
+      const dateObj = (val instanceof Date && !isNaN(val.getTime()))
+        ? val
+        : parseFlexibleDate(val);
+      if (!dateObj || isNaN(dateObj.getTime())) {
+        return String(val).trim();
+      }
+      const day = dateObj.getDate();
+      const monthName = BULAN_ID[dateObj.getMonth()] || '';
+      const year = dateObj.getFullYear();
+      return `${day} ${monthName} ${year}`;
     }
 
     function addDaysToDateStr(dateStr, daysToAdd) {
@@ -1369,6 +1820,7 @@ _Abaikan jika sudah melakukan pembayaran_`
 
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
+      initPwaSupport();
       setupEventListeners();
       initializeWorkspaceFromStorage();
     });
@@ -1963,10 +2415,32 @@ _Abaikan jika sudah melakukan pembayaran_`
       return [...base, 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'];
     }
 
+    function getVisibleConverterHeaders() {
+      const base = [
+        'No',
+        'No. Surat',
+        'Rubrik',
+        'Nama',
+        'Alamat',
+        'Telp/HP.',
+        'Tgl. Kredit',
+        'Tgl. Jatuh Tempo',
+        'Barang Jaminan',
+        'Taksiran',
+        'Uang Pinjaman',
+        'SM',
+        'Status'
+      ];
+      if (state.converter.targetType === 'emas') {
+        return base;
+      }
+      return [...base, 'Batas Akhir'];
+    }
+
     function renderConverterTable() {
       const thead = document.getElementById('conv-thead');
       const tbody = document.getElementById('conv-tbody');
-      const headers = getConverterHeaders();
+      const headers = getVisibleConverterHeaders();
       const hasBatas = state.converter.targetType !== 'emas';
 
       thead.innerHTML = `
@@ -2014,7 +2488,6 @@ _Abaikan jika sudah melakukan pembayaran_`
           <tr class="hover:bg-slate-50/90 transition">
             <td class="py-2 px-2.5 font-semibold text-slate-500">${idx + 1}</td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.noSbg)}" onchange="updateConvCell(${idx}, 'noSbg', this.value)" class="w-36 text-xs font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
-            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.noSbgSiscadu)}" onchange="updateConvCell(${idx}, 'noSbgSiscadu', this.value)" class="w-32 text-xs font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.rubrik)}" onchange="updateConvCell(${idx}, 'rubrik', this.value)" class="w-16 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.nama)}" onchange="updateConvCell(${idx}, 'nama', this.value)" class="w-40 text-xs font-semibold bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.alamat)}" onchange="updateConvCell(${idx}, 'alamat', this.value)" class="w-48 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
@@ -2035,9 +2508,6 @@ _Abaikan jika sudah melakukan pembayaran_`
                 <input type="text" value="${escapeHtml(computedBatas)}" onchange="updateConvCell(${idx}, 'batasAkhirOverride', this.value)" class="w-24 text-xs font-semibold text-rose-700 bg-rose-50/50 hover:bg-white focus:bg-white border border-rose-200 focus:border-pegadaian-500 rounded px-1.5 py-1" />
               </td>
             ` : ''}
-            <td class="py-2 px-2.5 text-slate-400 whitespace-nowrap">Kirim WA</td>
-            <td class="py-2 px-2.5 text-center text-slate-500">Tidak</td>
-            <td class="py-2 px-2.5 text-center text-slate-400">Belum</td>
             <td class="py-2 px-2.5 text-center">
               <button type="button" onclick="deleteConverterRow(${idx})" title="Hapus baris" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50 cursor-pointer">✕</button>
             </td>
@@ -2802,6 +3272,11 @@ _Abaikan jika sudah melakukan pembayaran_`
         }
         grp.batasAkhir = batasAkhirStr;
 
+        const jtLongFormatted = formatDateLongID(grp.jtDate || grp.jtFormatted);
+        const batasDmyFormatted = batasAkhirStr
+          ? (formatDateID(parseFlexibleDate(batasAkhirStr)) || batasAkhirStr)
+          : '';
+
         // Susun {DaftarKredit} dengan label No. Surat tanpa menotalkan Uang Pinjaman
         let daftarKreditStr = '';
         if (grp.credits.length === 1) {
@@ -2826,254 +3301,250 @@ _Abaikan jika sudah melakukan pembayaran_`
           .replace(/\{Unit\}/gi, cabang)
           .replace(/\{Produk\}/gi, grpPresetCfg.productText)
           .replace(/\{StatusJT\}/gi, statusJtText)
-          .replace(/\{JatuhTempo\}/gi, grp.jtFormatted || '-')
-          .replace(/\{BatasAkhir\}/gi, batasAkhirStr || '-')
+          .replace(/\{JatuhTempo\}/gi, jtLongFormatted || '-')
+          .replace(/\{BatasAkhir\}/gi, batasDmyFormatted || '-')
           .replace(/\{DaftarKredit\}/gi, daftarKreditStr);
 
         grp.message = finalMessage;
         grp.waUrl = grp.isValidMobile
-          ? `https://wa.me/${activePhoneObj.wa}?text=${encodeURIComponent(finalMessage)}`
-          : '#';
+          ? `https://wa.me/${grp.activePhone.wa}?text=${encodeURIComponent(finalMessage)}`
+          : '';
       });
 
       state.groupedItems = groups;
 
-      if (groups.length === 0) {
-        state.selectedGroupKey = null;
-      } else if (!state.selectedGroupKey || !groups.some(g => g.key === state.selectedGroupKey)) {
-        state.selectedGroupKey = groups[0].key;
+      // Perbarui badge jumlah & kartu statistik
+      const navBadge = document.getElementById('nav-badge-count');
+      if (navBadge) navBadge.textContent = String(groups.length);
+
+      const readyCount = groups.filter(g => g.isValidMobile && !state.sentStatusMap[g.key]).length;
+      const sentCount = groups.filter(g => Boolean(state.sentStatusMap[g.key])).length;
+      const invalidCount = groups.filter(g => !g.isValidMobile).length;
+
+      const statTotal = document.getElementById('stat-total');
+      const statReady = document.getElementById('stat-ready');
+      const statSent = document.getElementById('stat-sent');
+      const statInvalid = document.getElementById('stat-invalid');
+      if (statTotal) statTotal.textContent = String(groups.length);
+      if (statReady) statReady.textContent = String(readyCount);
+      if (statSent) statSent.textContent = String(sentCount);
+      if (statInvalid) statInvalid.textContent = String(invalidCount);
+
+      if (!state.selectedGroupKey || !groups.some(g => g.key === state.selectedGroupKey)) {
+        state.selectedGroupKey = groups.length > 0 ? groups[0].key : null;
       }
 
-      updateSummaryStats();
       renderTable();
-      renderPreview();
+      updatePreviewPanel();
     }
 
-    function updateSummaryStats() {
-      const total = state.groupedItems.length;
-      let sentCount = 0;
-      let invalidCount = 0;
-      let readyCount = 0;
-
-      state.groupedItems.forEach(g => {
-        if (!g.isValidMobile) {
-          invalidCount++;
-        } else if (state.sentStatusMap[g.key]) {
-          sentCount++;
-        } else {
-          readyCount++;
-        }
-      });
-
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-ready').textContent = readyCount;
-      document.getElementById('stat-sent').textContent = sentCount;
-      document.getElementById('stat-invalid').textContent = invalidCount;
-      document.getElementById('nav-badge-count').textContent = total;
+    function handleProdukFilterChange() {
+      renderTable();
+      scheduleSaveWorkspace(['main']);
     }
 
-    function renderTable() {
-      const tbody = document.getElementById('nasabah-tbody');
-      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    function toggleJatuhTempoSort() {
+      const sortEl = document.getElementById('sort-jatuh-tempo');
+      if (!sortEl) return;
+      const order = ['default', 'jt_asc', 'jt_nearest_today', 'jt_desc'];
+      const nextIdx = (order.indexOf(sortEl.value) + 1) % order.length;
+      sortEl.value = order[nextIdx];
+      renderTable();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function getFilteredAndSortedGroups() {
+      const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('filter-status')?.value || 'all';
       const produkFilter = document.getElementById('filter-produk')?.value || 'all';
       const sortMode = document.getElementById('sort-jatuh-tempo')?.value || 'default';
-      const hasBatas = PRESET_CONFIGS[state.activePreset]?.hasBatasAkhir ?? true;
 
       const sortIcon = document.getElementById('jt-sort-icon');
       if (sortIcon) {
-        if (sortMode === 'jt_asc') {
-          sortIcon.textContent = '↑';
-          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
-        } else if (sortMode === 'jt_desc') {
-          sortIcon.textContent = '↓';
-          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
-        } else if (sortMode === 'jt_nearest_today') {
-          sortIcon.textContent = '◎';
-          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
-        } else {
-          sortIcon.textContent = '⇅';
-          sortIcon.className = 'text-[10px] text-slate-400';
-        }
+        if (sortMode === 'jt_asc') sortIcon.textContent = '↑';
+        else if (sortMode === 'jt_desc') sortIcon.textContent = '↓';
+        else if (sortMode === 'jt_nearest_today') sortIcon.textContent = '★';
+        else sortIcon.textContent = '⇅';
       }
 
-      let filtered = state.groupedItems.filter(g => {
+      const filtered = state.groupedItems.filter((g) => {
         const isSent = Boolean(state.sentStatusMap[g.key]);
-        if (statusFilter === 'ready' && (isSent || !g.isValidMobile)) return false;
+        if (statusFilter === 'ready' && (!g.isValidMobile || isSent)) return false;
         if (statusFilter === 'sent' && !isSent) return false;
         if (statusFilter === 'merged' && g.credits.length <= 1) return false;
         if (statusFilter === 'invalid' && g.isValidMobile) return false;
 
         if (produkFilter !== 'all') {
-          const matchesProduct = g.productKey === produkFilter ||
-            g.credits.some(c => c.creditInfo && c.creditInfo.productKey === produkFilter);
-          if (!matchesProduct) return false;
+          const effectiveProd = g.productKey !== 'unknown' ? g.productKey : state.activePreset;
+          if (effectiveProd !== produkFilter) return false;
         }
 
-        if (query) {
-          const sbgAll = g.credits.map(c => c.noSbg).join(' ').toLowerCase();
-          const phoneAll = g.phones.map(p => p.display + ' ' + p.wa).join(' ').toLowerCase();
-          const match = g.nama.toLowerCase().includes(query) ||
-            sbgAll.includes(query) ||
-            phoneAll.includes(query) ||
-            g.jtFormatted.toLowerCase().includes(query);
-          if (!match) return false;
+        if (searchQuery) {
+          const haystacks = [
+            g.nama,
+            g.alamat,
+            g.telpRaw,
+            g.activePhone?.display || '',
+            ...g.credits.map(c => c.noSbg)
+          ].join(' ').toLowerCase();
+          if (!haystacks.includes(searchQuery)) return false;
         }
+
         return true;
       });
 
-      if (sortMode === 'jt_asc') {
-        filtered = [...filtered].sort((a, b) => a.jtTime - b.jtTime || a.originalIndex - b.originalIndex);
-      } else if (sortMode === 'jt_desc') {
-        filtered = [...filtered].sort((a, b) => {
+      const today = new Date();
+      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+
+      return filtered.sort((a, b) => {
+        if (sortMode === 'jt_asc') {
+          if (a.jtTime !== b.jtTime) return a.jtTime - b.jtTime;
+          return a.originalIndex - b.originalIndex;
+        }
+        if (sortMode === 'jt_desc') {
           const aVal = a.jtTime === Number.MAX_SAFE_INTEGER ? -Number.MAX_SAFE_INTEGER : a.jtTime;
           const bVal = b.jtTime === Number.MAX_SAFE_INTEGER ? -Number.MAX_SAFE_INTEGER : b.jtTime;
-          return bVal - aVal || a.originalIndex - b.originalIndex;
-        });
-      } else if (sortMode === 'jt_nearest_today') {
-        filtered = [...filtered].sort((a, b) => {
-          const distA = a.diffDays === null ? 999999 : Math.abs(a.diffDays);
-          const distB = b.diffDays === null ? 999999 : Math.abs(b.diffDays);
-          if (distA !== distB) return distA - distB;
-          const prefA = (a.diffDays !== null && a.diffDays >= 0) ? 0 : 1;
-          const prefB = (b.diffDays !== null && b.diffDays >= 0) ? 0 : 1;
-          return prefA - prefB || a.originalIndex - b.originalIndex;
-        });
-      }
+          if (aVal !== bVal) return bVal - aVal;
+          return a.originalIndex - b.originalIndex;
+        }
+        if (sortMode === 'jt_nearest_today') {
+          const aDist = a.jtTime === Number.MAX_SAFE_INTEGER ? Number.MAX_SAFE_INTEGER : Math.abs(a.jtTime - todayMidnight);
+          const bDist = b.jtTime === Number.MAX_SAFE_INTEGER ? Number.MAX_SAFE_INTEGER : Math.abs(b.jtTime - todayMidnight);
+          if (aDist !== bDist) return aDist - bDist;
+          return a.originalIndex - b.originalIndex;
+        }
+        return a.originalIndex - b.originalIndex;
+      });
+    }
 
-      if (filtered.length === 0) {
+    function renderTable() {
+      const tbody = document.getElementById('nasabah-tbody');
+      if (!tbody) return;
+
+      const items = getFilteredAndSortedGroups();
+      if (items.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="5" class="py-10 px-4 text-center text-slate-400 text-xs">
-              Tidak ada data nasabah yang sesuai dengan filter saat ini.
+              Tidak ada data nasabah yang sesuai dengan filter atau belum ada data yang dimuat.
             </td>
           </tr>
         `;
         return;
       }
 
-      tbody.innerHTML = filtered.map(g => {
+      tbody.innerHTML = items.map((g) => {
         const isSelected = g.key === state.selectedGroupKey;
         const sentTime = state.sentStatusMap[g.key];
         const isSent = Boolean(sentTime);
-        const hasSecondPhone = g.phones.length > 1;
-        const usingSecond = state.phoneChoiceMap[g.key] === 1 && hasSecondPhone;
+        const safeKey = escapeHtml(g.key);
 
-        let rowBg = 'hover:bg-slate-50';
-        if (isSelected) rowBg = 'bg-pegadaian-50/80';
-        else if (isSent) rowBg = 'bg-blue-50/30 hover:bg-blue-50/50';
-
-        let jtBadgeHtml = '';
+        let relativeBadge = '';
         if (g.diffDays !== null) {
           if (g.diffDays < 0) {
-            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Lewat ${Math.abs(g.diffDays)} hari</span>`;
+            relativeBadge = `<span class="inline-block text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded-md">Lewat ${Math.abs(g.diffDays)} hr</span>`;
           } else if (g.diffDays === 0) {
-            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Hari ini</span>`;
+            relativeBadge = `<span class="inline-block text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded-md">Hari Ini</span>`;
           } else {
-            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">H-${g.diffDays}</span>`;
+            relativeBadge = `<span class="inline-block text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-md">H-${g.diffDays}</span>`;
           }
         }
 
-        const formatProductPill = (info) => {
-          if (!info || !info.productCode) return '';
-          let colorCls = 'bg-slate-100 text-slate-600 border-slate-200';
-          if (info.productKey === 'kca') colorCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-          if (info.productKey === 'fleksi') colorCls = 'bg-sky-50 text-sky-700 border-sky-200';
-          if (info.productKey === 'emas') colorCls = 'bg-amber-50 text-amber-800 border-amber-200';
-          return `<span class="inline-block font-sans text-[10px] font-semibold px-1.5 py-0.2 rounded border ${colorCls}">${escapeHtml(info.productLabel)} (${escapeHtml(info.productCode)})</span>`;
-        };
-
-        const creditLinesHtml = g.credits.length > 1
-          ? g.credits.map(c => `
-              <div class="text-[11px] text-slate-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
-                <span>No. Surat: ${escapeHtml(c.noSbg)}</span>
-                ${formatProductPill(c.creditInfo)}
-                <span class="font-sans font-semibold text-pegadaian-700">• Uang Pinjaman: ${formatRupiah(c.pinjaman)}</span>
-              </div>
-            `).join('')
-          : `
-              <div class="text-[11px] text-slate-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
-                <span>No. Surat: ${escapeHtml(g.credits[0]?.noSbg || '-')}</span>
-                ${formatProductPill(g.credits[0]?.creditInfo)}
-              </div>
-              <div class="text-[11px] font-semibold text-pegadaian-700 mt-0.5">
-                Uang Pinjaman: ${formatRupiah(g.credits[0]?.pinjaman || 0)}
-              </div>
-            `;
-
-        const showRowBatas = g.productKey === 'emas' ? false : (g.productKey === 'kca' || g.productKey === 'fleksi' ? true : hasBatas);
+        const effectiveProdKey = g.productKey !== 'unknown' ? g.productKey : state.activePreset;
+        const showBatasInput = effectiveProdKey !== 'emas' || Boolean(g.batasAkhir);
+        const phoneChoiceIdx = state.phoneChoiceMap[g.key] === 1 && g.phones.length > 1 ? 1 : 0;
 
         return `
-          <tr onclick="selectNasabah('${escapeHtml(g.key)}')" class="${rowBg} transition cursor-pointer">
-            <!-- Checklist -->
+          <tr
+            data-gkey="${safeKey}"
+            onclick="selectGroupByKey(this.getAttribute('data-gkey'))"
+            class="transition cursor-pointer ${isSelected ? 'bg-pegadaian-50/80' : 'hover:bg-slate-50'} ${isSent ? 'opacity-75' : ''}"
+          >
+            <!-- Kolom Checklist -->
             <td class="py-3 px-3 text-center align-top" onclick="event.stopPropagation()">
               <input
                 type="checkbox"
                 ${isSent ? 'checked' : ''}
-                onchange="toggleChecklist('${escapeHtml(g.key)}', this.checked)"
+                data-gkey="${safeKey}"
+                onchange="toggleSentStatus(this.getAttribute('data-gkey'))"
+                title="${isSent ? 'Terkirim: ' + escapeHtml(sentTime) : 'Tandai sudah terkirim'}"
                 class="w-4 h-4 text-pegadaian-600 rounded border-slate-300 focus:ring-pegadaian-500 cursor-pointer mt-0.5"
               />
-              ${isSent ? `<div class="text-[9px] text-blue-600 font-semibold mt-0.5 leading-tight">${escapeHtml(sentTime)}</div>` : ''}
+              ${isSent ? `<div class="text-[9px] font-semibold text-blue-600 mt-0.5">${escapeHtml(sentTime)}</div>` : ''}
             </td>
 
-            <!-- Nasabah & Kredit -->
+            <!-- Kolom Nasabah & Rincian Kredit -->
             <td class="py-3 px-3 align-top">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-slate-800 ${isSent ? 'line-through text-slate-500' : ''}">${escapeHtml(g.nama)}</span>
-                ${g.credits.length > 1 ? `
-                  <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded-full">
-                    ${g.credits.length} Kredit Digabung
-                  </span>
-                ` : ''}
+                <span class="font-bold text-slate-800 text-xs sm:text-[13px]">${escapeHtml(g.nama)}</span>
+                ${g.credits.length > 1 ? `<span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded-full">${g.credits.length} Kredit Digabung</span>` : ''}
+                ${g.productLabel ? `<span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">${escapeHtml(g.productLabel)}</span>` : ''}
               </div>
-              ${creditLinesHtml}
-            </td>
-
-            <!-- Nomor WA -->
-            <td class="py-3 px-3 align-top" onclick="event.stopPropagation()">
-              ${g.activePhone ? `
-                <div class="font-mono text-xs font-semibold ${g.isValidMobile ? 'text-slate-700' : 'text-amber-700'}">
-                  ${escapeHtml(g.activePhone.display)}
-                </div>
-                ${!g.isValidMobile ? `<div class="text-[10px] text-amber-600 font-medium">Bukan nomor HP WA</div>` : ''}
-                ${hasSecondPhone ? `
-                  <label class="inline-flex items-center gap-1 mt-1 text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      ${usingSecond ? 'checked' : ''}
-                      onchange="toggleSecondPhone('${escapeHtml(g.key)}', this.checked)"
-                      class="w-3 h-3 text-pegadaian-600 rounded"
-                    />
-                    <span>Pakai HP ke-2</span>
-                  </label>
-                ` : ''}
-              ` : `<span class="text-[11px] text-rose-500 font-medium">Kosong</span>`}
-            </td>
-
-            <!-- Jatuh Tempo & Batas Akhir -->
-            <td class="py-3 px-3 align-top whitespace-nowrap" onclick="event.stopPropagation()">
-              <div class="font-semibold text-slate-800">${escapeHtml(g.jtFormatted || '-')}</div>
-              <div class="mt-0.5">${jtBadgeHtml}</div>
-              ${showRowBatas ? `
-                <div class="mt-1.5 flex items-center gap-1">
-                  <span class="text-[10px] text-slate-400">Batas:</span>
+              <div class="mt-1 space-y-0.5 text-[11px] text-slate-600">
+                ${g.credits.map(c => `
+                  <div class="font-mono text-[11px]">
+                    <span class="text-slate-500">No. Surat:</span> <span class="font-semibold text-slate-700">${escapeHtml(c.noSbg)}</span>
+                    <span class="text-slate-400">•</span>
+                    <span class="font-semibold text-pegadaian-800">${formatRupiah(c.pinjaman)}</span>
+                  </div>
+                `).join('')}
+              </div>
+              ${showBatasInput ? `
+                <div class="mt-1.5 flex items-center gap-1.5" onclick="event.stopPropagation()">
+                  <span class="text-[10px] font-medium text-slate-500">Batas Akhir:</span>
                   <input
                     type="text"
                     value="${escapeHtml(g.batasAkhir)}"
-                    onchange="updateRowBatasAkhir('${escapeHtml(g.key)}', this.value)"
-                    class="w-20 text-[10px] font-semibold text-rose-700 bg-rose-50/60 border border-rose-200 rounded px-1 py-0.5 focus:bg-white focus:border-pegadaian-500"
+                    data-gkey="${safeKey}"
+                    onchange="updateGroupBatasAkhir(this.getAttribute('data-gkey'), this.value)"
+                    placeholder="dd-mm-yyyy"
+                    class="w-24 text-[11px] font-semibold text-rose-700 bg-rose-50/60 hover:bg-white focus:bg-white border border-rose-200 focus:border-pegadaian-500 rounded px-1.5 py-0.5"
                   />
                 </div>
               ` : ''}
             </td>
 
-            <!-- Aksi Kirim -->
-            <td class="py-3 px-4 text-right align-top whitespace-nowrap" onclick="event.stopPropagation()">
-              <div class="inline-flex flex-col sm:flex-row items-end sm:items-center gap-1.5">
+            <!-- Kolom Nomor WA -->
+            <td class="py-3 px-3 align-top whitespace-nowrap" onclick="event.stopPropagation()">
+              ${g.activePhone ? `
+                <div class="font-mono font-semibold text-xs ${g.isValidMobile ? 'text-slate-800' : 'text-amber-700'}">
+                  ${escapeHtml(g.activePhone.display)}
+                </div>
+              ` : `
+                <div class="text-xs italic text-slate-400">Tidak ada nomor</div>
+              `}
+              ${!g.isValidMobile ? `<span class="inline-block mt-1 text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded-md">Bukan No. HP</span>` : ''}
+              ${g.phones.length > 1 ? `
+                <label class="mt-1.5 inline-flex items-center gap-1.5 text-[10px] font-semibold text-pegadaian-700 bg-pegadaian-50 border border-pegadaian-200 px-2 py-0.5 rounded-md cursor-pointer">
+                  <input
+                    type="checkbox"
+                    ${phoneChoiceIdx === 1 ? 'checked' : ''}
+                    data-gkey="${safeKey}"
+                    onchange="togglePhoneChoice(this.getAttribute('data-gkey'))"
+                    class="w-3 h-3 text-pegadaian-600 rounded"
+                  />
+                  <span>Pakai HP ke-2</span>
+                </label>
+              ` : ''}
+            </td>
+
+            <!-- Kolom Jatuh Tempo -->
+            <td class="py-3 px-3 align-top whitespace-nowrap">
+              <div class="font-semibold text-slate-800 text-xs">
+                ${escapeHtml(formatDateLongID(g.jtDate || g.jtFormatted) || '-')}
+              </div>
+              <div class="mt-1">${relativeBadge}</div>
+            </td>
+
+            <!-- Kolom Aksi Kirim -->
+            <td class="py-3 px-4 align-top text-right whitespace-nowrap" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center gap-1.5">
                 <button
                   type="button"
-                  onclick="copyMessageByKey('${escapeHtml(g.key)}')"
-                  class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                  data-gkey="${safeKey}"
+                  onclick="copyGroupMessage(this.getAttribute('data-gkey'))"
+                  title="Salin teks pesan WA"
+                  class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
                 >
                   Salin
                 </button>
@@ -3082,13 +3553,16 @@ _Abaikan jika sudah melakukan pembayaran_`
                     href="${escapeHtml(g.waUrl)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    onclick="markSentOnSendClick('${escapeHtml(g.key)}')"
-                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-white ${isSent ? 'bg-blue-600 hover:bg-blue-700' : 'bg-pegadaian-600 hover:bg-pegadaian-700'} px-3 py-1.5 rounded-lg shadow-xs transition"
+                    data-gkey="${safeKey}"
+                    onclick="markGroupAsSent(this.getAttribute('data-gkey'))"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-white ${isSent ? 'bg-blue-600 hover:bg-blue-700' : 'bg-pegadaian-600 hover:bg-pegadaian-700'} rounded-lg shadow-xs transition"
                   >
                     <span>${isSent ? 'Kirim Ulang' : 'Kirim WA'}</span>
                   </a>
                 ` : `
-                  <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2.5 py-1.5 rounded-lg">No. Tidak Valid</span>
+                  <span class="px-2.5 py-1.5 text-[11px] font-medium text-slate-400 bg-slate-100 rounded-lg cursor-not-allowed">
+                    No. Invalid
+                  </span>
                 `}
               </div>
             </td>
@@ -3098,160 +3572,139 @@ _Abaikan jika sudah melakukan pembayaran_`
     }
 
     function formatWhatsAppBubbleHtml(rawText) {
-      let safe = escapeHtml(rawText);
-      safe = safe.replace(/\*([^*]+)\*/g, '<strong>$1</strong>');
-      safe = safe.replace(/_([^_]+)_/g, '<em>$1</em>');
-      safe = safe.replace(/\n/g, '<br />');
-      return safe;
+      const escaped = escapeHtml(rawText || '');
+      return escaped
+        .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')
+        .replace(/_([^_\n]+)_/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
     }
 
-    function renderPreview() {
-      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey) || null;
+    function updatePreviewPanel() {
       const avatarEl = document.getElementById('preview-avatar');
       const nameEl = document.getElementById('preview-recipient-name');
       const phoneEl = document.getElementById('preview-recipient-phone');
       const bubbleEl = document.getElementById('preview-bubble-text');
       const timeEl = document.getElementById('preview-time');
+      const copyBtn = document.getElementById('preview-btn-copy');
       const sendBtn = document.getElementById('preview-btn-send');
 
+      const g = state.groupedItems.find(item => item.key === state.selectedGroupKey);
       const now = new Date();
-      timeEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ✓✓`;
+      const timeNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (timeEl) timeEl.textContent = `${timeNow} ✓✓`;
 
-      if (!grp) {
-        avatarEl.textContent = 'PG';
-        nameEl.textContent = 'Pratinjau Pesan WhatsApp';
-        phoneEl.textContent = 'Belum ada nasabah terpilih';
-        bubbleEl.innerHTML = 'Silakan unggah file (.xlsx/.csv/.pdf) atau klik <strong>"Muat Contoh"</strong> untuk melihat tampilan pesan WhatsApp.';
-        sendBtn.href = '#';
-        sendBtn.classList.add('opacity-50', 'pointer-events-none');
+      if (!g) {
+        if (avatarEl) avatarEl.textContent = 'PG';
+        if (nameEl) nameEl.textContent = 'Pratinjau Pesan WhatsApp';
+        if (phoneEl) phoneEl.textContent = 'Belum ada nasabah terpilih';
+        if (bubbleEl) {
+          bubbleEl.innerHTML = 'Silakan unggah file (.xlsx/.csv/.pdf) atau klik <strong>"Muat Contoh"</strong> untuk melihat tampilan pesan WhatsApp.';
+        }
+        if (copyBtn) copyBtn.disabled = true;
+        if (sendBtn) {
+          sendBtn.href = '#';
+          sendBtn.classList.add('opacity-50', 'pointer-events-none');
+        }
         return;
       }
 
-      const initials = grp.nama
-        .split(' ')
+      const initials = g.nama
+        .split(/\s+/)
         .filter(Boolean)
         .slice(0, 2)
         .map(w => w[0].toUpperCase())
         .join('') || 'PG';
 
-      avatarEl.textContent = initials;
-      nameEl.textContent = grp.nama;
-      phoneEl.textContent = grp.activePhone
-        ? `${grp.activePhone.display}${grp.isValidMobile ? '' : ' (Bukan No. HP)'}`
-        : 'Nomor telepon kosong';
+      if (avatarEl) avatarEl.textContent = initials;
+      if (nameEl) nameEl.textContent = g.nama;
+      if (phoneEl) {
+        phoneEl.textContent = g.activePhone
+          ? `${g.activePhone.display} • ${g.isValidMobile ? 'WhatsApp Aktif' : 'Bukan Nomor HP'}`
+          : 'Tidak ada nomor telepon';
+      }
+      if (bubbleEl) bubbleEl.innerHTML = formatWhatsAppBubbleHtml(g.message);
+      if (copyBtn) copyBtn.disabled = false;
 
-      bubbleEl.innerHTML = formatWhatsAppBubbleHtml(grp.message);
-
-      if (grp.isValidMobile) {
-        sendBtn.href = grp.waUrl;
-        sendBtn.classList.remove('opacity-50', 'pointer-events-none');
-      } else {
-        sendBtn.href = '#';
-        sendBtn.classList.add('opacity-50', 'pointer-events-none');
+      if (sendBtn) {
+        if (g.isValidMobile) {
+          sendBtn.href = g.waUrl;
+          sendBtn.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+          sendBtn.href = '#';
+          sendBtn.classList.add('opacity-50', 'pointer-events-none');
+        }
       }
     }
 
-    // ==================== USER INTERACTIONS TAB B ====================
-    function handleProdukFilterChange() {
-      const val = document.getElementById('filter-produk')?.value || 'all';
-      if (val !== 'all' && PRESET_CONFIGS[val]) {
-        const editorText = document.getElementById('template-editor')?.value || '';
-        selectPreset(val, isDefaultPresetTemplate(editorText));
-      } else {
-        renderTable();
-      }
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function toggleJatuhTempoSort() {
-      const select = document.getElementById('sort-jatuh-tempo');
-      if (!select) return;
-      if (select.value === 'jt_asc') {
-        select.value = 'jt_desc';
-      } else if (select.value === 'jt_desc') {
-        select.value = 'default';
-      } else {
-        select.value = 'jt_asc';
-      }
+    function selectGroupByKey(gKey) {
+      state.selectedGroupKey = gKey;
       renderTable();
+      updatePreviewPanel();
       scheduleSaveWorkspace(['main']);
     }
 
-    function selectNasabah(key) {
-      state.selectedGroupKey = key;
-      renderTable();
-      renderPreview();
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function toggleSecondPhone(key, useSecond) {
-      state.phoneChoiceMap[key] = useSecond ? 1 : 0;
-      state.selectedGroupKey = key;
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main']);
-      showToast(useSecond ? 'Beralih ke Nomor HP ke-2.' : 'Menggunakan Nomor HP ke-1.');
-    }
-
-    function updateRowBatasAkhir(key, newVal) {
-      state.batasOverrideMap[key] = newVal.trim();
-      state.selectedGroupKey = key;
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function toggleChecklist(key, isChecked) {
-      if (isChecked) {
+    function toggleSentStatus(gKey) {
+      if (state.sentStatusMap[gKey]) {
+        delete state.sentStatusMap[gKey];
+      } else {
         const now = new Date();
-        state.sentStatusMap[key] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      } else {
-        delete state.sentStatusMap[key];
+        state.sentStatusMap[gKey] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       }
-      updateSummaryStats();
-      renderTable();
+      recomputeAndRender();
       scheduleSaveWorkspace(['main']);
     }
 
-    function markSentOnSendClick(key) {
+    function markGroupAsSent(gKey) {
       const now = new Date();
-      state.sentStatusMap[key] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      state.selectedGroupKey = key;
-      updateSummaryStats();
-      renderTable();
-      renderPreview();
+      state.sentStatusMap[gKey] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.selectedGroupKey = gKey;
+      recomputeAndRender();
       scheduleSaveWorkspace(['main']);
+    }
+
+    function togglePhoneChoice(gKey) {
+      state.phoneChoiceMap[gKey] = state.phoneChoiceMap[gKey] === 1 ? 0 : 1;
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function updateGroupBatasAkhir(gKey, val) {
+      const trimmed = String(val || '').trim();
+      if (trimmed) {
+        state.batasOverrideMap[gKey] = trimmed;
+      } else {
+        delete state.batasOverrideMap[gKey];
+      }
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function copyGroupMessage(gKey) {
+      const g = state.groupedItems.find(item => item.key === gKey);
+      if (!g) return;
+      copyTextToClipboard(g.message, `Pesan untuk ${g.nama} berhasil disalin!`);
+    }
+
+    function copySelectedMessage() {
+      if (!state.selectedGroupKey) return;
+      copyGroupMessage(state.selectedGroupKey);
+    }
+
+    function handlePreviewSendClick(event) {
+      const g = state.groupedItems.find(item => item.key === state.selectedGroupKey);
+      if (!g || !g.isValidMobile) {
+        event.preventDefault();
+        showToast('Nomor nasabah ini bukan nomor HP WhatsApp yang valid.', 'warning');
+        return;
+      }
+      markGroupAsSent(g.key);
     }
 
     function resetSentHistory() {
       state.sentStatusMap = {};
-      updateSummaryStats();
-      renderTable();
+      recomputeAndRender();
       scheduleSaveWorkspace(['main']);
-      showToast('Semua tanda Checklist telah direset.');
-    }
-
-    function copyMessageByKey(key) {
-      const grp = state.groupedItems.find(g => g.key === key);
-      if (!grp) return;
-      copyTextToClipboard(grp.message, `Pesan untuk ${grp.nama} berhasil disalin!`);
-    }
-
-    function copySelectedMessage() {
-      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey);
-      if (!grp) {
-        showToast('Pilih nasabah terlebih dahulu.', 'warning');
-        return;
-      }
-      copyTextToClipboard(grp.message, `Pesan untuk ${grp.nama} berhasil disalin!`);
-    }
-
-    function handlePreviewSendClick(e) {
-      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey);
-      if (!grp || !grp.isValidMobile) {
-        e.preventDefault();
-        showToast('Nomor HP nasabah tidak valid untuk WhatsApp.', 'warning');
-        return;
-      }
-      markSentOnSendClick(grp.key);
+      showToast('Semua tanda Checklist terkirim telah direset.');
     }
 
     function exportExcelBlast() {
@@ -3264,26 +3717,30 @@ _Abaikan jika sudah melakukan pembayaran_`
         return;
       }
 
-      const headers = [
-        'No', 'Nama Nasabah', 'No. Surat', 'Uang Pinjaman', 'Nomor WA Aktif',
-        'Tgl. Jatuh Tempo', 'Batas Akhir', 'Status Nomor', 'Checklist Terkirim',
-        'Pesan WhatsApp', 'Link Direct WA'
-      ];
+      const matrix = [[
+        'No',
+        'Nama Nasabah',
+        'No. Surat',
+        'Total Uang Pinjaman',
+        'Nomor WA',
+        'Jatuh Tempo',
+        'Batas Akhir',
+        'Status Nomor',
+        'Checklist Terkirim',
+        'Isi Pesan WA',
+        'Link WhatsApp'
+      ]];
 
-      const matrix = [headers];
       state.groupedItems.forEach((g, idx) => {
-        const upExport = g.credits.length === 1
-          ? (g.credits[0]?.pinjaman || 0)
-          : g.credits.map(c => formatRupiah(c.pinjaman)).join(', ');
-
+        const upExport = g.totalPinjaman;
         matrix.push([
           idx + 1,
           g.nama,
           g.credits.map(c => c.noSbg).join(', '),
           upExport,
           g.activePhone ? g.activePhone.display : '',
-          g.jtFormatted,
-          g.batasAkhir || '-',
+          formatDateLongID(g.jtDate || g.jtFormatted),
+          g.batasAkhir ? (formatDateID(parseFlexibleDate(g.batasAkhir)) || g.batasAkhir) : '-',
           g.isValidMobile ? 'Siap Kirim' : 'Bukan No. HP',
           state.sentStatusMap[g.key] ? `Sudah (${state.sentStatusMap[g.key]})` : 'Belum',
           g.message,
@@ -3294,8 +3751,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       const ws = XLSX.utils.aoa_to_sheet(matrix);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Laporan WA Blast');
-      XLSX.writeFile(wb, `Laporan_WA_Pegadaian_${formatDateID(new Date())}.xlsx`);
-      showToast('Laporan Excel (.xlsx) berhasil diekspor!');
+      XLSX.writeFile(wb, `Laporan_WA_Reminder_Pegadaian_${formatDateID(new Date())}.xlsx`);
+      showToast('Laporan Excel (.xlsx) berhasil diunduh!');
     }
   </script>
 </body>
