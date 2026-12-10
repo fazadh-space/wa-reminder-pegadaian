@@ -90,15 +90,62 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- HEADER & NAVIGASI UTAMA (Menggulung alami saat di-scroll) -->
+  <!-- HEADER & NAVIGASI UTAMA -->
   <header class="bg-gradient-to-r from-pegadaian-900 via-pegadaian-800 to-pegadaian-700 text-white shadow-md relative z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <!-- Brand & Title -->
         <div class="flex items-center gap-3">
-          <div class="bg-white/15 backdrop-blur-sm p-2.5 rounded-xl border border-white/20 shrink-0">
-            <svg class="w-7 h-7 text-pegadaian-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          <!-- Logo Pojok Kiri Atas -->
+          <div class="w-12 h-12 rounded-xl overflow-hidden shadow-md border border-white/25 shrink-0 bg-[#0d4d30]">
+            <svg viewBox="0 0 100 100" class="w-full h-full block" role="img" aria-label="Logo Pegadaian WA">
+              <defs>
+                <linearGradient id="pg-header-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#156f46" />
+                  <stop offset="55%" stop-color="#0f5435" />
+                  <stop offset="100%" stop-color="#083821" />
+                </linearGradient>
+                <linearGradient id="pg-header-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffd92e" />
+                  <stop offset="100%" stop-color="#f7b500" />
+                </linearGradient>
+              </defs>
+
+              <!-- Background Emerald -->
+              <rect x="0" y="0" width="100" height="100" fill="url(#pg-header-bg)" />
+
+              <!-- Tiga Kelopak Oval Pegadaian (Hijau Tua -> Hijau Daun -> Kuning Emas) -->
+              <ellipse cx="41.0" cy="44.5" rx="23.0" ry="13.5" transform="rotate(-58 41.0 44.5)" fill="#12a64a" />
+              <ellipse cx="47.5" cy="49.5" rx="24.0" ry="13.8" transform="rotate(-48 47.5 49.5)" fill="#79c142" />
+              <ellipse cx="54.0" cy="55.0" rx="24.5" ry="13.5" transform="rotate(-38 54.0 55.0)" fill="#ffc40c" />
+
+              <!-- Aksen Garis Hijau Muda di Sisi Dalam Chat Bubble -->
+              <path
+                d="M 73.5 67.4 A 29.5 29.5 0 1 0 24.4 63.7 L 19.2 80.2 L 33.8 73.8 A 29.5 29.5 0 0 0 61.5 76.2"
+                fill="none"
+                stroke="#79c142"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <!-- Outline Chat Bubble Putih dengan Ekor Kiri Bawah & Celah Kanan Bawah -->
+              <path
+                d="M 76.0 69.3 A 33.0 33.0 0 1 0 21.4 65.5 L 15.5 84.5 L 32.0 76.7 A 33.0 33.0 0 0 0 62.9 79.4"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="5.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+
+              <!-- Double Checkmark Kuning Emas di Kanan Bawah -->
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 64.2 76.8 L 68.8 81.8 L 78.0 70.5" stroke="#083821" stroke-width="6.6" />
+                <path d="M 71.8 76.8 L 76.4 81.8 L 85.6 70.5" stroke="#083821" stroke-width="6.6" />
+                <path d="M 64.2 76.8 L 68.8 81.8 L 78.0 70.5" stroke="url(#pg-header-gold)" stroke-width="4.2" />
+                <path d="M 71.8 76.8 L 76.4 81.8 L 85.6 70.5" stroke="url(#pg-header-gold)" stroke-width="4.2" />
+              </g>
             </svg>
           </div>
           <div>
@@ -169,7 +216,8 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <span>1. Konverter PDF → Excel</span>
+          <span>1. Sumber Data Nasabah</span>
+          <span id="nav-source-badge-count" class="text-[11px] bg-pegadaian-100 text-pegadaian-800 px-2 py-0.5 rounded-full font-bold">0</span>
         </button>
 
         <button
@@ -181,7 +229,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
           </svg>
-          <span>2. Pengirim &amp; Generator Pesan WA</span>
+          <span>2. Generator &amp; Pengirim Pesan WA</span>
           <span id="nav-badge-count" class="text-[11px] bg-pegadaian-100 text-pegadaian-800 px-2 py-0.5 rounded-full font-bold">0</span>
         </button>
       </nav>
@@ -192,19 +240,42 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- ===================================================================== -->
-    <!-- TAB A: KONVERTER PDF -> EXCEL                                         -->
+    <!-- HALAMAN 1: SUMBER DATA NASABAH (KONVERTER PDF / EXCEL / COPY-PASTE)   -->
     <!-- ===================================================================== -->
     <div id="main-panel-converter" class="space-y-6">
 
-      <!-- Pengaturan Konverter & Upload PDF -->
+      <!-- Pengaturan Sumber Data, Produk & Upload -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
-          <div class="flex-1 space-y-4">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-800">Konverter Laporan PDF Database ke Excel</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Menggunakan pembacaan koordinat tabel PDF presisi (mendukung pemilihan <strong>1 atau beberapa file PDF sekaligus</strong> tanpa instalasi Python).</p>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">1</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">Sumber Data Nasabah &amp; Konverter PDF</h2>
             </div>
+            <p class="text-xs text-slate-500 mt-1">Unggah laporan PDF Pegadaian (<strong>1 atau beberapa file sekaligus</strong>), file Excel/CSV, atau tempel data langsung dari spreadsheet.</p>
+          </div>
 
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="downloadBlankTemplateFix()"
+              class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              Unduh Template Kosong
+            </button>
+            <button
+              type="button"
+              id="btn-load-demo"
+              class="text-xs font-semibold text-pegadaian-700 bg-pegadaian-50 hover:bg-pegadaian-100 border border-pegadaian-200 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              Muat Contoh
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Kiri (7 Kolom): Jenis Produk, Batas Akhir & Pemetaan Kolom -->
+          <div class="lg:col-span-7 space-y-4">
             <!-- Pilihan 3 Target Produk -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-2">Jenis Produk:</label>
@@ -250,7 +321,7 @@
               </div>
             </div>
 
-            <!-- Pengaturan Batas Akhir Pembayaran Online (Dropdown 3 Pilihan) -->
+            <!-- Pengaturan Batas Akhir Pembayaran Online -->
             <div id="conv-batas-wrapper" class="flex flex-wrap items-center gap-2.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
               <label for="conv-batas-mode" class="text-xs font-semibold text-slate-700 whitespace-nowrap">Batas Akhir Pembayaran Online:</label>
               <select
@@ -286,29 +357,177 @@
 
               <span class="text-[11px] text-slate-400">(Dapat diubah manual per baris di tabel pratinjau)</span>
             </div>
+
+            <!-- Pemetaan Kolom Otomatis / Manual (Untuk Excel/CSV/Tempelan) -->
+            <div>
+              <button
+                type="button"
+                onclick="toggleColumnMapper()"
+                class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-pegadaian-700 bg-slate-50 hover:bg-slate-100/80 px-3.5 py-2.5 rounded-xl border border-slate-200/70 transition cursor-pointer"
+              >
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                  Pemetaan Kolom Excel / CSV / Tempelan (Otomatis Terdeteksi)
+                </span>
+                <span id="mapper-chevron" class="text-slate-400">▼</span>
+              </button>
+
+              <div id="column-mapper-panel" class="hidden mt-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">No. Surat (No. SBG)</label>
+                  <select id="map-no-sbg" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Nama Nasabah</label>
+                  <select id="map-nama" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Alamat</label>
+                  <select id="map-alamat" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Telp/HP.</label>
+                  <select id="map-telp" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Tgl. Kredit</label>
+                  <select id="map-tgl-kredit" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Tgl Jatuh Tempo</label>
+                  <select id="map-jt" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Rubrik</label>
+                  <select id="map-rubrik" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Barang Jaminan</label>
+                  <select id="map-bj" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Taksiran</label>
+                  <select id="map-taksiran" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Uang Pinjaman</label>
+                  <select id="map-pinjaman" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Sewa Modal (SM)</label>
+                  <select id="map-sm" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Batas Akhir (Jika Ada)</label>
+                  <select id="map-batas" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Pakai No HP Kedua?</label>
+                  <select id="map-hp2" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Checklist Status Kirim</label>
+                  <select id="map-checklist" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Area Upload PDF (Multi-File) -->
-          <div class="lg:w-96 shrink-0">
-            <label
-              id="pdf-drop-zone"
-              for="pdf-file-input"
-              class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group h-full min-h-[195px]"
-            >
-              <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <p class="text-sm font-bold text-slate-700">Klik atau Seret File PDF ke Sini</p>
-              <p class="text-xs text-slate-500 mt-1">Bisa memilih <strong>1 atau beberapa file .pdf</strong> sekaligus (format <code class="bg-slate-200/70 px-1 rounded">RPT_rptDaftarJatuhTempo_*.pdf</code>)</p>
-              <input type="file" id="pdf-file-input" accept=".pdf" multiple class="hidden" />
-            </label>
+          <!-- Kanan (5 Kolom): 3 Metode Input Sumber Data (PDF / Excel-CSV / Copy-Paste) -->
+          <div class="lg:col-span-5 flex flex-col">
+            <!-- Tab Switcher Sumber Data -->
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-3">
+              <button
+                type="button"
+                id="source-tab-btn-pdf"
+                onclick="switchSourceInputTab('pdf')"
+                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer"
+              >
+                Unggah PDF
+              </button>
+              <button
+                type="button"
+                id="source-tab-btn-excel"
+                onclick="switchSourceInputTab('excel')"
+                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
+              >
+                Excel / CSV
+              </button>
+              <button
+                type="button"
+                id="source-tab-btn-paste"
+                onclick="switchSourceInputTab('paste')"
+                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
+              >
+                Tempel Data
+              </button>
+            </div>
+
+            <!-- Panel 1: Upload PDF (Multi-File) -->
+            <div id="source-panel-pdf">
+              <label
+                id="pdf-drop-zone"
+                for="pdf-file-input"
+                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group min-h-[195px]"
+              >
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-slate-700">Klik atau Seret File PDF ke Sini</p>
+                <p class="text-xs text-slate-500 mt-1">Bisa memilih <strong>1 atau beberapa file .pdf</strong> sekaligus (format <code class="bg-slate-200/70 px-1 rounded">RPT_rptDaftarJatuhTempo_*.pdf</code>)</p>
+                <input type="file" id="pdf-file-input" accept=".pdf" multiple class="hidden" />
+              </label>
+            </div>
+
+            <!-- Panel 2: Upload Excel / CSV -->
+            <div id="source-panel-excel" class="hidden">
+              <label
+                id="drop-zone"
+                for="file-input"
+                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group min-h-[195px]"
+              >
+                <div class="w-12 h-12 rounded-full bg-pegadaian-100 text-pegadaian-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-slate-700">Klik atau Seret File Excel / CSV ke Sini</p>
+                <p class="text-xs text-slate-500 mt-1">Mendukung <strong>.xlsx, .xls, dan .csv</strong> (KCA, Fleksi, maupun Tabungan Emas)</p>
+                <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Panel 3: Tempel Data (Copy-Paste) -->
+            <div id="source-panel-paste" class="hidden space-y-2.5">
+              <textarea
+                id="paste-textarea"
+                rows="6"
+                placeholder="Salin tabel beserta baris header dari Excel atau Google Sheets, lalu tempel (Ctrl+V) di sini..."
+                class="w-full text-xs border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 font-mono"
+              ></textarea>
+              <button
+                type="button"
+                onclick="processPastedText()"
+                class="w-full py-2.5 bg-pegadaian-600 hover:bg-pegadaian-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
+              >
+                Proses Data yang Ditempel
+              </button>
+            </div>
+
+            <!-- Badge Info Sumber Data Aktif -->
+            <div id="file-info-badge" class="hidden mt-3 px-3.5 py-2 bg-pegadaian-50 border border-pegadaian-200 rounded-xl flex items-center justify-between text-xs">
+              <span id="file-name-display" class="font-medium text-pegadaian-800 truncate"></span>
+              <button type="button" onclick="clearConverterData()" class="text-rose-600 hover:underline font-semibold ml-2 shrink-0 cursor-pointer">Hapus</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Kartu Ringkasan Total Nominal PDF -->
+      <!-- Kartu Ringkasan Total Nominal Data Pratinjau -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
           <div class="text-xs font-semibold text-slate-500">Total Nasabah / Surat</div>
@@ -328,7 +547,7 @@
         </div>
       </section>
 
-      <!-- Tabel Hasil Konversi PDF yang Dapat Diedit -->
+      <!-- Tabel Hasil Ekstraksi & Pratinjau yang Dapat Diedit -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
@@ -336,17 +555,17 @@
               <h3 class="text-base font-bold text-slate-800">Hasil Ekstraksi &amp; Pratinjau Tabel</h3>
               <span id="conv-row-badge" class="text-xs font-bold bg-pegadaian-100 text-pegadaian-800 px-2.5 py-0.5 rounded-full">0 baris</span>
             </div>
-            <p id="conv-file-status" class="text-xs text-slate-500 mt-0.5">Unggah file PDF di atas untuk melihat hasil konversi otomatis. Setiap sel dapat diklik &amp; diedit langsung.</p>
+            <p id="conv-file-status" class="text-xs text-slate-500 mt-0.5">Unggah file PDF/Excel/CSV atau tempel data di atas. Klik "Lanjut ke Generator &amp; Pengirim WA" untuk memindahkan data ke Halaman 2.</p>
           </div>
 
-          <!-- Tombol Aksi Hasil Konversi -->
+          <!-- Tombol Aksi Hasil Ekstraksi -->
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onclick="clearConverterData()"
               class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer"
             >
-              Hapus Data PDF
+              Hapus Data
             </button>
             <button
               type="button"
@@ -377,7 +596,7 @@
               onclick="transferConverterToSender()"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-pegadaian-800 hover:bg-pegadaian-700 px-4 py-2 rounded-xl shadow-sm transition cursor-pointer"
             >
-              <span>Muat Langsung ke Pengirim WA</span>
+              <span>Lanjut ke Generator &amp; Pengirim WA</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
@@ -393,7 +612,7 @@
             <tbody id="conv-tbody" class="divide-y divide-slate-100">
               <tr>
                 <td colspan="15" class="py-12 px-4 text-center text-slate-400">
-                  Belum ada file PDF yang dikonversi. Silakan unggah file PDF laporan jatuh tempo di atas.
+                  Belum ada data nasabah. Silakan unggah file PDF/Excel/CSV atau tempel data di atas.
                 </td>
               </tr>
             </tbody>
@@ -403,298 +622,154 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB B: PENGIRIM & GENERATOR PESAN WHATSAPP                            -->
+    <!-- HALAMAN 2: GENERATOR & PENGIRIM PESAN WHATSAPP                        -->
     <!-- ===================================================================== -->
     <div id="main-panel-sender" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- KIRI: UPLOAD / PASTE DATA NASABAH (5 KOLOM) -->
-        <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">1</span>
-                <h2 class="text-base font-bold text-slate-800">Sumber Data Nasabah</h2>
-              </div>
 
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="downloadBlankTemplateFix()"
-                  class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
-                >
-                  Unduh Template Kosong
-                </button>
-                <button
-                  type="button"
-                  id="btn-load-demo"
-                  class="text-xs font-semibold text-pegadaian-700 bg-pegadaian-50 hover:bg-pegadaian-100 border border-pegadaian-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
-                >
-                  Muat Contoh
-                </button>
-              </div>
-            </div>
-
-            <!-- Tab Switcher: Upload File vs Paste Text -->
-            <div class="flex bg-slate-100 p-1 rounded-xl mb-4">
-              <button
-                type="button"
-                id="tab-btn-file"
-                onclick="switchImportTab('file')"
-                class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer"
-              >
-                Unggah Excel / CSV / PDF
-              </button>
-              <button
-                type="button"
-                id="tab-btn-paste"
-                onclick="switchImportTab('paste')"
-                class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
-              >
-                Tempel Data (Copy-Paste)
-              </button>
-            </div>
-
-            <!-- Tab Panel 1: Drag & Drop File -->
-            <div id="tab-panel-file">
-              <label
-                id="drop-zone"
-                for="file-input"
-                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition group"
-              >
-                <div class="w-11 h-11 rounded-full bg-pegadaian-100 text-pegadaian-600 flex items-center justify-center mb-2.5 group-hover:scale-105 transition">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                </div>
-                <p class="text-sm font-semibold text-slate-700">Tarik &amp; lepas file di sini, atau <span class="text-pegadaian-600 underline">pilih file</span></p>
-                <p class="text-xs text-slate-500 mt-1">Mendukung <strong>.xlsx, .xls, .csv</strong> (KCA/Fleksi/Tabungan Emas) maupun <strong>.pdf</strong> database</p>
-                <input type="file" id="file-input" accept=".xlsx,.xls,.csv,.pdf" class="hidden" />
-              </label>
-              <div id="file-info-badge" class="hidden mt-3 px-3 py-2 bg-pegadaian-50 border border-pegadaian-200 rounded-xl flex items-center justify-between text-xs">
-                <span id="file-name-display" class="font-medium text-pegadaian-800 truncate"></span>
-                <button type="button" onclick="clearAllData()" class="text-rose-600 hover:underline font-semibold ml-2 shrink-0 cursor-pointer">Hapus</button>
-              </div>
-            </div>
-
-            <!-- Tab Panel 2: Copy-Paste -->
-            <div id="tab-panel-paste" class="hidden space-y-2.5">
-              <textarea
-                id="paste-textarea"
-                rows="5"
-                placeholder="Salin tabel beserta baris header dari Excel atau Google Sheets, lalu tempel (Ctrl+V) di sini..."
-                class="w-full text-xs border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 font-mono"
-              ></textarea>
-              <button
-                type="button"
-                onclick="processPastedText()"
-                class="w-full py-2 bg-pegadaian-600 hover:bg-pegadaian-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
-              >
-                Proses Data yang Ditempel
-              </button>
+      <!-- SECTION 1: EDITOR TEMPLATE PESAN & PENGATURAN (FULL WIDTH) -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">1</span>
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Template Pesan &amp; Pengaturan Generator WA</h2>
+              <p class="text-[11px] text-slate-500">Tambah data nasabah baru melalui Halaman 1 (<button type="button" onclick="switchMainTab('converter')" class="text-pegadaian-700 font-semibold hover:underline cursor-pointer">1. Sumber Data Nasabah</button>)</p>
             </div>
           </div>
 
-          <!-- Pemetaan Kolom Otomatis / Manual -->
-          <div class="mt-4 pt-3.5 border-t border-slate-100">
+          <!-- Tombol Berbagi Template (.json & Salin Kode) -->
+          <div class="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onclick="toggleColumnMapper()"
-              class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-pegadaian-700 cursor-pointer"
+              onclick="copyTemplateCode()"
+              title="Salin konfigurasi template ke clipboard untuk dibagikan ke rekan kerja"
+              class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
             >
-              <span class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                </svg>
-                Pemetaan Kolom (Otomatis Terdeteksi)
-              </span>
-              <span id="mapper-chevron" class="text-slate-400">▼</span>
+              Salin Kode
             </button>
-
-            <div id="column-mapper-panel" class="hidden mt-3 grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">No. Surat (No. SBG)</label>
-                <select id="map-no-sbg" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Nama Nasabah</label>
-                <select id="map-nama" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Alamat</label>
-                <select id="map-alamat" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Telp/HP.</label>
-                <select id="map-telp" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Tgl Jatuh Tempo</label>
-                <select id="map-jt" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Uang Pinjaman</label>
-                <select id="map-pinjaman" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Batas Akhir (Jika Ada)</label>
-                <select id="map-batas" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Pakai No HP Kedua?</label>
-                <select id="map-hp2" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-              <div class="col-span-2">
-                <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Checklist Status Kirim</label>
-                <select id="map-checklist" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
-              </div>
-            </div>
+            <button
+              type="button"
+              onclick="exportTemplateJSON()"
+              title="Unduh file konfigurasi template (.json)"
+              class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+            >
+              Ekspor .JSON
+            </button>
+            <label
+              title="Muat konfigurasi template (.json) dari rekan kerja"
+              class="text-xs font-medium text-pegadaian-700 bg-pegadaian-50 hover:bg-pegadaian-100 border border-pegadaian-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+            >
+              Impor .JSON
+              <input type="file" id="import-template-input" accept=".json" class="hidden" />
+            </label>
           </div>
-        </section>
+        </div>
 
-        <!-- KANAN: EDITOR TEMPLATE PESAN SESUAI 3 PRODUK (7 KOLOM) -->
-        <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between">
+        <!-- 3 Preset Template Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+          <button
+            type="button"
+            id="preset-btn-kca"
+            onclick="selectPreset('kca', true)"
+            class="text-left p-2.5 rounded-xl border-2 border-pegadaian-600 bg-pegadaian-50/70 transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-pegadaian-800">Gadai KCA</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Dengan Batas Akhir (+3 hr) &amp; info lelang barang</div>
+          </button>
+
+          <button
+            type="button"
+            id="preset-btn-fleksi"
+            onclick="selectPreset('fleksi', true)"
+            class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-slate-800">Gadai Fleksi</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Dengan Batas Akhir (+15 hr) &amp; info lelang barang</div>
+          </button>
+
+          <button
+            type="button"
+            id="preset-btn-emas"
+            onclick="selectPreset('emas', true)"
+            class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-slate-800">Tabungan Emas</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Tanpa Batas Akhir &amp; info lelang saldo emas</div>
+          </button>
+        </div>
+
+        <!-- Variabel Chips -->
+        <div class="flex flex-wrap items-center gap-1.5 mb-2">
+          <span class="text-[11px] font-medium text-slate-500 mr-0.5">Variabel:</span>
+          <button type="button" onclick="insertVariable('{Sapaan}')" title="Sapaan waktu (pagi / siang / sore)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Sapaan}</button>
+          <button type="button" onclick="insertVariable('{Nama}')" title="Nama lengkap nasabah" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Nama}</button>
+          <button type="button" onclick="insertVariable('{Unit}')" title="Nama Unit / Cabang Pegadaian" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Unit}</button>
+          <button type="button" onclick="insertVariable('{Produk}')" title="Nama produk (Gadai KCA / Gadai Fleksi / Gadai Tabungan Emas)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Produk}</button>
+          <button type="button" onclick="insertVariable('{StatusJT}')" title="Status jatuh tempo (akan / hari ini / telah jatuh tempo pada tanggal)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{StatusJT}</button>
+          <button type="button" onclick="insertVariable('{JatuhTempo}')" title="Tanggal jatuh tempo format lengkap (contoh: 2 Desember 2026)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{JatuhTempo}</button>
+          <button type="button" id="chip-batas-akhir" onclick="insertVariable('{BatasAkhir}')" title="Tanggal batas akhir pembayaran online (contoh: 05-12-2026)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{BatasAkhir}</button>
+          <button type="button" onclick="insertVariable('{DaftarKredit}')" title="Rincian nomor surat dan uang pinjaman nasabah" class="text-[11px] font-mono bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-md border border-emerald-200 cursor-pointer">{DaftarKredit}</button>
+        </div>
+
+        <!-- Textarea Editor Template -->
+        <textarea
+          id="template-editor"
+          rows="5"
+          class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 leading-relaxed"
+        ></textarea>
+
+        <!-- Pengaturan Cerdas Otomatis -->
+        <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Sapaan Waktu -->
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">2</span>
-                <h2 class="text-base font-bold text-slate-800">Template Pesan &amp; Pengaturan</h2>
-              </div>
-
-              <!-- Tombol Berbagi Template (.json & Salin Kode) -->
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="copyTemplateCode()"
-                  title="Salin konfigurasi template ke clipboard untuk dibagikan ke rekan kerja"
-                  class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
-                >
-                  Salin Kode
-                </button>
-                <button
-                  type="button"
-                  onclick="exportTemplateJSON()"
-                  title="Unduh file konfigurasi template (.json)"
-                  class="text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
-                >
-                  Ekspor .JSON
-                </button>
-                <label
-                  title="Muat konfigurasi template (.json) dari rekan kerja"
-                  class="text-xs font-medium text-pegadaian-700 bg-pegadaian-50 hover:bg-pegadaian-100 border border-pegadaian-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
-                >
-                  Impor .JSON
-                  <input type="file" id="import-template-input" accept=".json" class="hidden" />
-                </label>
-              </div>
-            </div>
-
-            <!-- 3 Preset Template Selector -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
-              <button
-                type="button"
-                id="preset-btn-kca"
-                onclick="selectPreset('kca', true)"
-                class="text-left p-2.5 rounded-xl border-2 border-pegadaian-600 bg-pegadaian-50/70 transition cursor-pointer"
-              >
-                <div class="text-xs font-bold text-pegadaian-800">Gadai KCA</div>
-                <div class="text-[11px] text-slate-600 mt-0.5">Dengan Batas Akhir (+3 hr) &amp; info lelang barang</div>
-              </button>
-
-              <button
-                type="button"
-                id="preset-btn-fleksi"
-                onclick="selectPreset('fleksi', true)"
-                class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
-              >
-                <div class="text-xs font-bold text-slate-800">Gadai Fleksi</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Dengan Batas Akhir (+15 hr) &amp; info lelang barang</div>
-              </button>
-
-              <button
-                type="button"
-                id="preset-btn-emas"
-                onclick="selectPreset('emas', true)"
-                class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-pegadaian-400 bg-white transition cursor-pointer"
-              >
-                <div class="text-xs font-bold text-slate-800">Tabungan Emas</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Tanpa Batas Akhir &amp; info lelang saldo emas</div>
-              </button>
-            </div>
-
-            <!-- Variabel Chips -->
-            <div class="flex flex-wrap items-center gap-1.5 mb-2">
-              <span class="text-[11px] font-medium text-slate-500 mr-0.5">Variabel:</span>
-              <button type="button" onclick="insertVariable('{Sapaan}')" title="Sapaan waktu (pagi / siang / sore)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Sapaan}</button>
-              <button type="button" onclick="insertVariable('{Nama}')" title="Nama lengkap nasabah" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Nama}</button>
-              <button type="button" onclick="insertVariable('{Unit}')" title="Nama Unit / Cabang Pegadaian" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Unit}</button>
-              <button type="button" onclick="insertVariable('{Produk}')" title="Nama produk (Gadai KCA / Gadai Fleksi / Gadai Tabungan Emas)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{Produk}</button>
-              <button type="button" onclick="insertVariable('{StatusJT}')" title="Status jatuh tempo (akan / hari ini / telah jatuh tempo pada tanggal)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{StatusJT}</button>
-              <button type="button" onclick="insertVariable('{JatuhTempo}')" title="Tanggal jatuh tempo format lengkap (contoh: 2 Desember 2026)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{JatuhTempo}</button>
-              <button type="button" id="chip-batas-akhir" onclick="insertVariable('{BatasAkhir}')" title="Tanggal batas akhir pembayaran online (contoh: 05-12-2026)" class="text-[11px] font-mono bg-slate-100 hover:bg-pegadaian-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer">{BatasAkhir}</button>
-              <button type="button" onclick="insertVariable('{DaftarKredit}')" title="Rincian nomor surat dan uang pinjaman nasabah" class="text-[11px] font-mono bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-md border border-emerald-200 cursor-pointer">{DaftarKredit}</button>
-            </div>
-
-            <!-- Textarea Editor Template -->
-            <textarea
-              id="template-editor"
-              rows="6"
-              class="w-full text-xs sm:text-sm border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 leading-relaxed"
-            ></textarea>
+            <label for="setting-sapaan" class="block text-[11px] font-semibold text-slate-600 mb-1">Sapaan Waktu</label>
+            <select id="setting-sapaan" onchange="recomputeAndRender(); saveSettingsToStorage();" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
+              <option value="auto">Otomatis (Sesuai Jam)</option>
+              <option value="pagi">Selalu "pagi"</option>
+              <option value="siang">Selalu "siang"</option>
+              <option value="sore">Selalu "sore"</option>
+            </select>
           </div>
 
-          <!-- Pengaturan Cerdas Otomatis -->
-          <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <!-- Sapaan Waktu -->
-            <div>
-              <label for="setting-sapaan" class="block text-[11px] font-semibold text-slate-600 mb-1">Sapaan Waktu</label>
-              <select id="setting-sapaan" onchange="recomputeAndRender(); saveSettingsToStorage();" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
-                <option value="auto">Otomatis (Sesuai Jam)</option>
-                <option value="pagi">Selalu "pagi"</option>
-                <option value="siang">Selalu "siang"</option>
-                <option value="sore">Selalu "sore"</option>
+          <!-- Batas Akhir Pembayaran Online -->
+          <div id="sender-batas-container">
+            <label for="setting-batas-mode" class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir Online</label>
+            <div class="flex gap-1.5">
+              <select id="setting-batas-mode" onchange="handleBatasModeChange()" class="w-3/5 text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
+                <option value="from_file">Dari File / +Hari</option>
+                <option value="plus_days">Paksa +N Hari</option>
+                <option value="fixed_date">Tgl Tetap</option>
               </select>
-            </div>
-
-            <!-- Batas Akhir Pembayaran Online -->
-            <div id="sender-batas-container">
-              <label for="setting-batas-mode" class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir Online</label>
-              <div class="flex gap-1.5">
-                <select id="setting-batas-mode" onchange="handleBatasModeChange()" class="w-3/5 text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
-                  <option value="from_file">Dari File / +Hari</option>
-                  <option value="plus_days">Paksa +N Hari</option>
-                  <option value="fixed_date">Tgl Tetap</option>
-                </select>
-                <input
-                  type="number"
-                  id="setting-batas-days"
-                  value="3"
-                  min="0"
-                  max="90"
-                  onchange="recomputeAndRender(); saveSettingsToStorage();"
-                  oninput="recomputeAndRender(); saveSettingsToStorage();"
-                  class="w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-2 font-semibold text-center"
-                  title="Selisih hari setelah jatuh tempo jika kolom Batas Akhir di file kosong"
-                />
-                <input
-                  type="date"
-                  id="setting-batas-date"
-                  onchange="recomputeAndRender(); saveSettingsToStorage();"
-                  class="hidden w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-1.5 font-medium"
-                />
-              </div>
-            </div>
-
-            <!-- Toggle Gabung Multi-Kredit -->
-            <div class="flex flex-col justify-center">
-              <span class="block text-[11px] font-semibold text-slate-600 mb-1">Gabung Multi-Kredit</span>
-              <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
-                <input type="checkbox" id="setting-merge-credits" checked onchange="recomputeAndRender(); saveSettingsToStorage();" class="w-4 h-4 text-pegadaian-600 rounded focus:ring-pegadaian-500" />
-                <span class="text-xs font-medium text-slate-700">Gabung jika data sama</span>
-              </label>
+              <input
+                type="number"
+                id="setting-batas-days"
+                value="3"
+                min="0"
+                max="90"
+                onchange="recomputeAndRender(); saveSettingsToStorage();"
+                oninput="recomputeAndRender(); saveSettingsToStorage();"
+                class="w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-2 font-semibold text-center"
+                title="Selisih hari setelah jatuh tempo jika kolom Batas Akhir di file kosong"
+              />
+              <input
+                type="date"
+                id="setting-batas-date"
+                onchange="recomputeAndRender(); saveSettingsToStorage();"
+                class="hidden w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-1.5 font-medium"
+              />
             </div>
           </div>
-        </section>
-      </div>
+
+          <!-- Toggle Gabung Multi-Kredit -->
+          <div class="flex flex-col justify-center">
+            <span class="block text-[11px] font-semibold text-slate-600 mb-1">Gabung Multi-Kredit</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5">
+              <input type="checkbox" id="setting-merge-credits" checked onchange="recomputeAndRender(); saveSettingsToStorage();" class="w-4 h-4 text-pegadaian-600 rounded focus:ring-pegadaian-500" />
+              <span class="text-xs font-medium text-slate-700">Gabung jika data sama</span>
+            </label>
+          </div>
+        </div>
+      </section>
 
       <!-- SECTION 2: STATISTIK RINGKAS & TOOLBAR AKSI -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
@@ -765,6 +840,16 @@
 
             <button
               type="button"
+              id="btn-clear-sender-data"
+              onclick="clearAllData()"
+              title="Kosongkan seluruh daftar nasabah di halaman Generator WA ini"
+              class="text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer"
+            >
+              Kosongkan Daftar
+            </button>
+
+            <button
+              type="button"
               onclick="exportExcelBlast()"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-pegadaian-600 hover:bg-pegadaian-700 px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
             >
@@ -784,7 +869,7 @@
         <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
           <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">3</span>
+              <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">2</span>
               <div>
                 <h2 class="text-base font-bold text-slate-800">Daftar Nasabah &amp; Aksi Pengiriman</h2>
                 <p class="text-[11px] text-slate-500">Klik baris untuk pratinjau pesan • Centang Checklist menandai selesai</p>
@@ -853,7 +938,7 @@
           <div class="wa-wallpaper p-4 min-h-[300px] max-h-[420px] overflow-y-auto flex flex-col justify-end">
             <div class="bg-wa-bubble text-slate-800 rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-sm border border-emerald-200/70 max-w-full ml-4">
               <div id="preview-bubble-text" class="text-xs sm:text-[13px] leading-relaxed break-words">
-                Silakan unggah file (.xlsx/.csv/.pdf) atau klik <strong>"Muat Contoh"</strong> untuk melihat tampilan pesan WhatsApp.
+                Silakan masukkan data nasabah di Halaman 1 (<strong>1. Sumber Data Nasabah</strong>) lalu klik <strong>"Lanjut ke Generator &amp; Pengirim WA"</strong>.
               </div>
               <div id="preview-time" class="text-[10px] text-slate-500 text-right mt-1.5 font-medium">
                 12:00 ✓✓
@@ -1418,22 +1503,30 @@ _Abaikan jika sudah melakukan pembayaran_`
     // ==================== APPLICATION STATE ====================
     let state = {
       activeMainTab: 'converter',
+      activeSourceSubTab: 'pdf',
       converter: {
         targetType: 'kca', // 'kca' | 'fleksi' | 'emas'
         fileNames: [],
         rows: []
       },
+      importedSheetHeaders: [],
+      importedSheetRows: [],
       sourceLabel: '',
       detectedPreset: null,
       rawHeaders: [],
       rawRows: [],
       mapping: {
         noSbg: -1,
+        rubrik: -1,
         nama: -1,
         alamat: -1,
         telp: -1,
+        tglKredit: -1,
         jatuhTempo: -1,
+        barangJaminan: -1,
+        taksiran: -1,
         pinjaman: -1,
+        sm: -1,
         batasAkhir: -1,
         pakaiHp2: -1,
         checklist: -1
@@ -1449,6 +1542,8 @@ _Abaikan jika sudah melakukan pembayaran_`
     let saveTimer = null;
     let pendingSections = new Set();
     let appBootstrapped = false;
+    let clearSenderConfirmPending = false;
+    let clearSenderConfirmTimer = null;
 
     // ==================== TOAST & CLIPBOARD HELPERS ====================
     function showToast(message, type = 'success') {
@@ -1789,12 +1884,15 @@ _Abaikan jika sudah melakukan pembayaran_`
 
           if (toSave.includes('converter')) {
             const converterPayload = {
+              activeSourceSubTab: state.activeSourceSubTab,
               targetType: state.converter.targetType,
               fileNames: state.converter.fileNames,
               batasMode: document.getElementById('conv-batas-mode')?.value || 'default_days',
               batasDays: document.getElementById('conv-batas-days')?.value || '3',
               batasDate: document.getElementById('conv-batas-date')?.value || '',
               rowsJson: JSON.stringify(state.converter.rows),
+              importedHeadersJson: JSON.stringify(state.importedSheetHeaders),
+              importedRowsJson: JSON.stringify(state.importedSheetRows),
               updatedAt: Date.now()
             };
             await AppStorage.saveSection('converter', converterPayload);
@@ -1868,11 +1966,17 @@ _Abaikan jika sudah melakukan pembayaran_`
           document.getElementById('template-editor').value = PRESET_CONFIGS.kca.template;
         }
 
-        // 2. Pulihkan hasil konverter PDF jika ada
+        // 2. Pulihkan pratinjau Sumber Data Nasabah (Halaman 1) jika masih ada yang belum dipindahkan
         if (converter) {
           state.converter.targetType = converter.targetType || 'kca';
           state.converter.fileNames = converter.fileNames || [];
           state.converter.rows = converter.rowsJson ? JSON.parse(converter.rowsJson) : [];
+          state.importedSheetHeaders = converter.importedHeadersJson ? JSON.parse(converter.importedHeadersJson) : [];
+          state.importedSheetRows = converter.importedRowsJson ? JSON.parse(converter.importedRowsJson) : [];
+
+          if (converter.activeSourceSubTab) {
+            switchSourceInputTab(converter.activeSourceSubTab, true);
+          }
 
           if (converter.batasMode && document.getElementById('conv-batas-mode')) {
             document.getElementById('conv-batas-mode').value = converter.batasMode;
@@ -1885,17 +1989,23 @@ _Abaikan jika sudah melakukan pembayaran_`
             document.getElementById('conv-batas-date').value = converter.batasDate;
           }
 
+          if (state.importedSheetHeaders.length > 0) {
+            populateColumnMapperDropdowns();
+          }
+
           selectConverterTarget(state.converter.targetType, true);
 
-          if (state.converter.rows.length > 0 && state.converter.fileNames.length > 0) {
+          if (state.converter.rows.length > 0) {
+            const labelTxt = state.converter.fileNames.join(', ') || 'Data Pratinjau';
+            updateActiveSourceBadge(labelTxt, state.converter.rows.length);
             document.getElementById('conv-file-status').textContent =
-              `Dipulihkan ${state.converter.rows.length} baris dari ${state.converter.fileNames.join(', ')} • Klik sel mana saja untuk mengedit.`;
+              `Dipulihkan ${state.converter.rows.length} baris dari ${labelTxt} • Klik "Lanjut ke Generator & Pengirim WA" untuk memindahkannya ke Halaman 2.`;
           }
         } else {
           renderConverterTable();
         }
 
-        // 3. Pulihkan dataset nasabah di Tab Pengirim WA jika ada
+        // 3. Pulihkan daftar aktif Generator & Pengirim WA (Halaman 2) jika ada
         let restoredDataset = false;
         if (dataset && dataset.hasDataset && dataset.rawRowsJson) {
           const headers = JSON.parse(dataset.rawHeadersJson || '[]');
@@ -1904,18 +2014,11 @@ _Abaikan jika sudah melakukan pembayaran_`
             state.rawHeaders = headers;
             state.rawRows = rows;
 
-            const badge = document.getElementById('file-info-badge');
-            const nameDisp = document.getElementById('file-name-display');
-            badge.classList.remove('hidden');
-            const labelTxt = state.sourceLabel || 'Data Tersimpan';
-            nameDisp.textContent = `${labelTxt} (${rows.length} baris)`;
-
             if (main && main.mapping && main.mapping.nama >= 0) {
               state.mapping = main.mapping;
             } else {
               autoDetectColumnMapping(headers);
             }
-            populateColumnMapperDropdowns();
             recomputeAndRender();
             restoredDataset = true;
           }
@@ -1923,8 +2026,11 @@ _Abaikan jika sudah melakukan pembayaran_`
 
         appBootstrapped = true;
 
-        if (!restoredDataset) {
+        // Jika sesi baru pertama kali (belum ada dataset maupun converter tersimpan), muat contoh simulasi ke Halaman 2
+        if (!restoredDataset && (!dataset || dataset.hasDataset === undefined) && state.converter.rows.length === 0) {
           loadDemoData(true);
+        } else if (!restoredDataset) {
+          recomputeAndRender();
         }
 
         if (main && main.activeMainTab && (main.activeMainTab === 'converter' || main.activeMainTab === 'sender')) {
@@ -1961,7 +2067,7 @@ _Abaikan jika sudah melakukan pembayaran_`
 
       document.getElementById('btn-load-demo').addEventListener('click', () => loadDemoData(false));
 
-      // Tab B File Input & Drag-Drop
+      // Halaman 1: Excel / CSV File Input & Drag-Drop
       const fileInput = document.getElementById('file-input');
       const dropZone = document.getElementById('drop-zone');
 
@@ -1988,7 +2094,7 @@ _Abaikan jika sudah melakukan pembayaran_`
         }
       });
 
-      // Tab A PDF Converter Input & Drag-Drop (Mendukung Multiple PDF)
+      // Halaman 1: PDF Input & Drag-Drop (Mendukung Multiple PDF)
       const pdfInput = document.getElementById('pdf-file-input');
       const pdfDropZone = document.getElementById('pdf-drop-zone');
 
@@ -2037,26 +2143,40 @@ _Abaikan jika sudah melakukan pembayaran_`
         btnConv.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-pegadaian-100 hover:bg-white/20';
         panelSend.classList.remove('hidden');
         panelConv.classList.add('hidden');
+        renderTable();
+        renderPreview();
       }
       if (!skipSave) scheduleSaveWorkspace(['main']);
     }
 
-    function switchImportTab(tab) {
-      const btnFile = document.getElementById('tab-btn-file');
-      const btnPaste = document.getElementById('tab-btn-paste');
-      const panelFile = document.getElementById('tab-panel-file');
-      const panelPaste = document.getElementById('tab-panel-paste');
+    function switchSourceInputTab(tabName, skipSave = false) {
+      state.activeSourceSubTab = tabName;
+      ['pdf', 'excel', 'paste'].forEach(t => {
+        const panel = document.getElementById(`source-panel-${t}`);
+        const btn = document.getElementById(`source-tab-btn-${t}`);
+        if (!panel || !btn) return;
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer';
+        }
+      });
+      if (!skipSave) scheduleSaveWorkspace(['converter']);
+    }
 
-      if (tab === 'file') {
-        btnFile.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer';
-        btnPaste.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer';
-        panelFile.classList.remove('hidden');
-        panelPaste.classList.add('hidden');
+    function updateActiveSourceBadge(labelText, rowCount) {
+      const badge = document.getElementById('file-info-badge');
+      const disp = document.getElementById('file-name-display');
+      if (!badge || !disp) return;
+
+      if (!labelText || rowCount <= 0) {
+        badge.classList.add('hidden');
+        disp.textContent = '';
       } else {
-        btnPaste.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer';
-        btnFile.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer';
-        panelPaste.classList.remove('hidden');
-        panelFile.classList.add('hidden');
+        badge.classList.remove('hidden');
+        disp.textContent = `${labelText} (${rowCount} baris)`;
       }
     }
 
@@ -2094,7 +2214,7 @@ _Abaikan jika sudah melakukan pembayaran_`
       }
     }
 
-    // ==================== TAB A: PDF -> EXCEL CONVERTER ====================
+    // ==================== HALAMAN 1: SUMBER DATA NASABAH & PDF CONVERTER ====================
     function handleConvBatasModeChange(skipSave = false) {
       const mode = document.getElementById('conv-batas-mode').value;
       const daysGroup = document.getElementById('conv-batas-days-group');
@@ -2130,7 +2250,6 @@ _Abaikan jika sudah melakukan pembayaran_`
       if (mode === 'plus_days') {
         return addDaysToDateStr(row.tglJatuhTempo, defaultDays);
       }
-      // 'default_days': gunakan hasil edit manual baris jika ada, jika tidak hitung +Hari default
       return row.batasAkhirOverride || addDaysToDateStr(row.tglJatuhTempo, defaultDays);
     }
 
@@ -2191,15 +2310,35 @@ _Abaikan jika sudah melakukan pembayaran_`
           r.no = String(idx + 1);
         });
 
+        state.importedSheetHeaders = [];
+        state.importedSheetRows = [];
         state.converter.fileNames = loadedNames;
         state.converter.rows = combinedRows;
 
+        // Deteksi otomatis jenis produk dari nama file PDF atau kode produk pada No. SBG
+        const joinedNamesLower = loadedNames.join(' ').toLowerCase();
+        if (joinedNamesLower.includes('flexy') || joinedNamesLower.includes('fleksi')) {
+          selectConverterTarget('fleksi', true);
+        } else if (joinedNamesLower.includes('emas') || joinedNamesLower.includes('gte')) {
+          selectConverterTarget('emas', true);
+        } else if (joinedNamesLower.includes('kca')) {
+          selectConverterTarget('kca', true);
+        } else if (combinedRows.length > 0) {
+          const firstInfo = parseCreditNumberInfo(combinedRows[0].noSbg);
+          if (firstInfo.productKey !== 'unknown') {
+            selectConverterTarget(firstInfo.productKey, true);
+          }
+        }
+
         if (combinedRows.length === 0) {
+          updateActiveSourceBadge('', 0);
           statusEl.textContent = `Selesai membaca ${loadedNames.join(', ')}, namun tidak ditemukan baris tabel nasabah.`;
           showToast('Tidak ditemukan baris data nasabah di dalam PDF tersebut.', 'warning');
         } else {
-          statusEl.textContent = `Berhasil mengekstrak ${combinedRows.length} baris dari ${loadedNames.length} file PDF (${loadedNames.join(', ')}) • Klik sel mana saja untuk mengedit.`;
-          showToast(`Berhasil mengekstrak ${combinedRows.length} data dari PDF!`, 'success');
+          const labelTxt = loadedNames.join(', ');
+          updateActiveSourceBadge(labelTxt, combinedRows.length);
+          statusEl.textContent = `Berhasil mengekstrak ${combinedRows.length} baris dari ${loadedNames.length} file PDF (${labelTxt}) • Klik "Lanjut ke Generator & Pengirim WA" untuk memindahkan ke Halaman 2.`;
+          showToast(`Berhasil mengekstrak ${combinedRows.length} data dari PDF ke pratinjau!`, 'success');
         }
 
         renderConverterTable();
@@ -2213,7 +2352,7 @@ _Abaikan jika sudah melakukan pembayaran_`
       }
     }
 
-    // Mesin Pembaca Koordinat PDF Presisi Tinggi (Tanpa Python)
+    // Mesin Pembaca Koordinat PDF Presisi Tinggi (Sesuai struktur RPT_rptDaftarJatuhTempo_*.pdf)
     async function parsePegadaianDatabasePdf(file) {
       if (typeof pdfjsLib === 'undefined') {
         throw new Error('Library PDF.js belum termuat. Periksa koneksi internet Anda.');
@@ -2233,145 +2372,145 @@ _Abaikan jika sudah melakukan pembayaran_`
         const viewport = page.getViewport({ scale: 1.0 });
         const textContent = await page.getTextContent();
 
-        const items = [];
+        // Kumpulkan seluruh fragmen teks beserta koordinat (x, y) dalam satuan PDF point
+        const parts = [];
         for (const item of textContent.items) {
-          if (!item.str || !item.str.trim()) continue;
+          if (!item.str) continue;
+          const t = item.str.trim();
+          if (!t) continue;
           const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-          const x = tx[4];
-          const yFromBottom = viewport.height - tx[5];
-          items.push({
-            str: item.str.trim(),
-            x: x,
-            y: yFromBottom,
-            w: item.width || 0
-          });
+          const x = Math.round(tx[4] * 10) / 10;
+          const y = Math.round((viewport.height - tx[5]) * 10) / 10;
+          parts.push({ y, x, t });
         }
 
-        if (items.length === 0) continue;
+        if (parts.length === 0) continue;
 
-        const anchors = items
-          .filter(it => it.x < 42 && /^\d{1,4}$/.test(it.str))
+        // Deteksi jangkar nomor urut baris di sisi kiri tabel (x < 35)
+        const rawAnchors = parts
+          .filter(p => p.x < 35 && p.y >= 50 && p.y <= 520 && /^\d+$/.test(p.t))
+          .filter(anc => {
+            // Pastikan sejajar dengan kolom No. SBG agar tidak tertukar dengan angka footer
+            return parts.some(p => p.x >= 35 && p.x < 130 && Math.abs(anc.y - p.y) <= 12 && /\d{8,}/.test(p.t));
+          })
           .sort((a, b) => b.y - a.y);
 
-        const validAnchors = anchors.filter(anc => {
-          const nearby = items.filter(it => Math.abs(anc.y - it.y) <= 28 && it.x >= 35);
-          const hasSbgOrDate = nearby.some(it => /^\d{10,20}$/.test(it.str) || /\d{2}[-/]\d{2}[-/]\d{4}/.test(it.str));
-          return hasSbgOrDate;
-        });
+        const rowAnchors = [];
+        for (const anc of rawAnchors) {
+          if (!rowAnchors.some(existing => Math.abs(existing.y - anc.y) < 8)) {
+            rowAnchors.push(anc);
+          }
+        }
 
-        for (let i = 0; i < validAnchors.length; i++) {
-          const currentAnc = validAnchors[i];
-          const nextAnc = validAnchors[i + 1];
+        for (let idx = 0; idx < rowAnchors.length; idx++) {
+          const yStart = rowAnchors[idx].y;
+          const rowNo = parseInt(rowAnchors[idx].t, 10);
+          const nextAnchor = rowAnchors[idx + 1];
 
-          const yTop = currentAnc.y + 8;
-          const yBottom = nextAnc ? Math.max(nextAnc.y + 5, currentAnc.y - 48) : (currentAnc.y - 48);
+          const yTop = yStart + 3.0;
+          const yBot = nextAnchor
+            ? Math.max(yStart - 33.0, nextAnchor.y + 3.2)
+            : (yStart - 33.0);
 
-          const rowTokens = items.filter(it => it.y <= yTop && it.y >= yBottom);
+          const rowItems = parts
+            .filter(p => p.y >= yBot && p.y <= yTop)
+            .sort((a, b) => (b.y !== a.y ? b.y - a.y : a.x - b.x));
 
-          const colSbgTokens = [];
-          const colRubrikTokens = [];
-          const colNamaAlamatTokens = [];
-          const colTelpTokens = [];
-          const colTanggalTokens = [];
-          const colBarangTokens = [];
-          const colNominalTokens = [];
+          const noSbgParts = [];
+          const noSbgSiscaduParts = [];
+          const rubrikParts = [];
+          const namaParts = [];
+          const alamatParts = [];
+          const telpTopParts = [];
+          const telpBotParts = [];
+          const tglKreditParts = [];
+          const tglJtParts = [];
+          const bjParts = [];
+          let taksiranRaw = '';
+          let uangPinjamanRaw = '';
+          let smRaw = '';
 
-          for (const tk of rowTokens) {
-            if (tk.x < 35) continue;
-            if (tk.x >= 35 && tk.x < 130) {
-              colSbgTokens.push(tk);
-            } else if (tk.x >= 130 && tk.x < 175) {
-              colRubrikTokens.push(tk);
-            } else if (tk.x >= 175 && tk.x < 275) {
-              colNamaAlamatTokens.push(tk);
-            } else if (tk.x >= 275 && tk.x < 355) {
-              colTelpTokens.push(tk);
-            } else if (tk.x >= 355 && tk.x < 428) {
-              colTanggalTokens.push(tk);
-            } else if (tk.x >= 428 && tk.x < 625) {
-              colBarangTokens.push(tk);
-            } else if (tk.x >= 625) {
-              colNominalTokens.push(tk);
+          for (const item of rowItems) {
+            const { y, x, t } = item;
+            const dy = Math.round((yStart - y) * 10) / 10;
+
+            if (x < 35) {
+              continue;
+            } else if (x >= 35 && x < 130) {
+              if (dy < 10) {
+                noSbgParts.push({ x, t });
+              } else {
+                noSbgSiscaduParts.push({ x, t });
+              }
+            } else if (x >= 130 && x < 175) {
+              rubrikParts.push({ dy, x, t });
+            } else if (x >= 175 && x < 275) {
+              // Dalam laporan Pegadaian, Nama berada pada dy < 15 dan Alamat pada dy >= 15
+              if (dy < 15) {
+                namaParts.push({ dy, x, t });
+              } else {
+                alamatParts.push({ dy, x, t });
+              }
+            } else if (x >= 275 && x < 355) {
+              if (dy < 10) {
+                telpTopParts.push({ x, t });
+              } else {
+                telpBotParts.push({ x, t });
+              }
+            } else if (x >= 355 && x < 425) {
+              if (dy < 10) {
+                tglKreditParts.push({ x, t });
+              } else {
+                tglJtParts.push({ x, t });
+              }
+            } else if (x >= 425 && x < 635) {
+              bjParts.push({ dy, x, t });
+            } else if (x >= 635 && x < 710) {
+              taksiranRaw = t;
+            } else if (x >= 710 && x < 775) {
+              uangPinjamanRaw = t;
+            } else if (x >= 775) {
+              smRaw = t;
             }
           }
 
-          const sortByReadingOrder = (arr) => arr.sort((a, b) => {
-            if (Math.abs(b.y - a.y) > 3.5) return b.y - a.y;
+          const sortReading = (arr) => arr.sort((a, b) => {
+            if (Math.abs((a.dy ?? 0) - (b.dy ?? 0)) > 2.5) return (a.dy ?? 0) - (b.dy ?? 0);
             return a.x - b.x;
           });
 
-          sortByReadingOrder(colSbgTokens);
-          sortByReadingOrder(colRubrikTokens);
-          sortByReadingOrder(colNamaAlamatTokens);
-          sortByReadingOrder(colTelpTokens);
-          sortByReadingOrder(colTanggalTokens);
-          sortByReadingOrder(colBarangTokens);
-          sortByReadingOrder(colNominalTokens);
+          const noSbg = noSbgParts.sort((a, b) => a.x - b.x).map(i => i.t).join('').trim();
+          const noSbgSiscadu = noSbgSiscaduParts.sort((a, b) => a.x - b.x).map(i => i.t).join('').trim();
+          const rubrik = sortReading(rubrikParts).map(i => i.t).join(' ').replace(/\s+/g, ' ').trim();
+          const nama = sortReading(namaParts).map(i => i.t).join(' ').replace(/\s+/g, ' ').trim();
+          const alamat = sortReading(alamatParts).map(i => i.t).join(' ').replace(/\s+/g, ' ').trim();
 
-          const sbgNums = colSbgTokens.map(t => t.str).filter(s => /\d{6,}/.test(s));
-          const noSbg = sbgNums[0] || (colSbgTokens[0]?.str || '');
-          const noSbgSiscadu = sbgNums[1] || (colSbgTokens[1]?.str || '');
-
-          const rubrik = colRubrikTokens.map(t => t.str).join(' ').trim();
-
-          let nama = '';
-          let alamat = '';
-          if (colNamaAlamatTokens.length > 0) {
-            const topY = colNamaAlamatTokens[0].y;
-            const namaParts = [];
-            const alamatParts = [];
-            for (const tk of colNamaAlamatTokens) {
-              if (Math.abs(topY - tk.y) <= 4.5) {
-                namaParts.push(tk.str);
-              } else {
-                alamatParts.push(tk.str);
-              }
+          const telpTop = telpTopParts.sort((a, b) => a.x - b.x).map(i => i.t).join(' ').trim();
+          const telpBot = telpBotParts.sort((a, b) => a.x - b.x).map(i => i.t).join(' ').trim();
+          const telpsUniq = [];
+          for (const tp of [telpTop, telpBot]) {
+            if (tp && !telpsUniq.includes(tp)) {
+              telpsUniq.push(tp);
             }
-            nama = namaParts.join(' ').trim();
-            alamat = alamatParts.join(' ').replace(/\s+/g, ' ').trim();
           }
+          const telp = telpsUniq.join(' / ');
 
-          const telp = colTelpTokens.map(t => t.str).join(' / ').replace(/\s*\/\s*\/\s*/g, ' / ').trim();
+          const tglKreditRaw = tglKreditParts.sort((a, b) => a.x - b.x).map(i => i.t).join(' ').trim();
+          const tglJtRaw = tglJtParts.sort((a, b) => a.x - b.x).map(i => i.t).join(' ').trim();
+          const parsedKredit = parseFlexibleDate(tglKreditRaw);
+          const parsedJt = parseFlexibleDate(tglJtRaw);
+          const tglKredit = parsedKredit ? formatDateID(parsedKredit) : tglKreditRaw;
+          const tglJatuhTempo = parsedJt ? formatDateID(parsedJt) : tglJtRaw;
 
-          const dateStrings = [];
-          for (const tk of colTanggalTokens) {
-            const matches = tk.str.match(/\d{2}[-/]\d{2}[-/]\d{4}/g);
-            if (matches) dateStrings.push(...matches);
-          }
-          const tglKredit = dateStrings[0] || (colTanggalTokens[0]?.str || '');
-          const tglJatuhTempo = dateStrings[1] || (colTanggalTokens[1]?.str || '');
+          const barangJaminan = sortReading(bjParts).map(i => i.t).join(' ').replace(/\s+/g, ' ').trim();
+          const taksiran = String(parseRupiahNumber(taksiranRaw));
+          const uangPinjaman = String(parseRupiahNumber(uangPinjamanRaw));
+          const sm = String(parseRupiahNumber(smRaw));
 
-          const barangJaminan = colBarangTokens.map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
-
-          // Prioritaskan nominal yang sejajar dengan baris utama (hindari baris TOTAL di bagian bawah)
-          const sameLineNominals = colNominalTokens
-            .filter(tk => Math.abs(tk.y - currentAnc.y) <= 12 && /^[\d.,]+$/.test(tk.str) && /\d/.test(tk.str))
-            .sort((a, b) => a.x - b.x);
-          const nominalCandidates = sameLineNominals.length > 0
-            ? sameLineNominals
-            : colNominalTokens
-                .filter(tk => /^[\d.,]+$/.test(tk.str) && /\d/.test(tk.str))
-                .sort((a, b) => a.x - b.x);
-
-          let taksiran = '0';
-          let uangPinjaman = '0';
-          let sm = '0';
-
-          if (nominalCandidates.length >= 3) {
-            taksiran = nominalCandidates[0].str;
-            uangPinjaman = nominalCandidates[1].str;
-            sm = nominalCandidates[2].str;
-          } else if (nominalCandidates.length === 2) {
-            taksiran = nominalCandidates[0].str;
-            uangPinjaman = nominalCandidates[1].str;
-          } else if (nominalCandidates.length === 1) {
-            uangPinjaman = nominalCandidates[0].str;
-          }
-
-          if (!nama && !noSbg) continue;
+          if (!noSbg && !nama) continue;
 
           allExtractedRows.push({
-            no: currentAnc.str,
+            no: String(rowNo || (allExtractedRows.length + 1)),
             noSbg,
             noSbgSiscadu,
             rubrik,
@@ -2384,7 +2523,9 @@ _Abaikan jika sudah melakukan pembayaran_`
             taksiran,
             uangPinjaman,
             sm,
-            batasAkhirOverride: ''
+            batasAkhirOverride: '',
+            pakaiHp2: 'Tidak',
+            checklist: ''
           });
         }
       }
@@ -2392,6 +2533,7 @@ _Abaikan jika sudah melakukan pembayaran_`
       return allExtractedRows;
     }
 
+    // Header lengkap (17/18 kolom) untuk ekspor Excel/CSV dan transfer ke Pengirim WA
     function getConverterHeaders() {
       const base = [
         'No',
@@ -2415,7 +2557,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       return [...base, 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'];
     }
 
-    function getVisibleConverterHeaders() {
+    // Header ringkas untuk tabel pratinjau UI
+    function getConverterPreviewHeaders() {
       const base = [
         'No',
         'No. Surat',
@@ -2440,18 +2583,20 @@ _Abaikan jika sudah melakukan pembayaran_`
     function renderConverterTable() {
       const thead = document.getElementById('conv-thead');
       const tbody = document.getElementById('conv-tbody');
-      const headers = getVisibleConverterHeaders();
+      const previewHeaders = getConverterPreviewHeaders();
       const hasBatas = state.converter.targetType !== 'emas';
 
       thead.innerHTML = `
         <tr>
-          ${headers.map(h => `<th class="py-2.5 px-2.5 whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}
+          ${previewHeaders.map(h => `<th class="py-2.5 px-2.5 whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}
           <th class="py-2.5 px-2.5 text-center">Aksi</th>
         </tr>
       `;
 
       const rows = state.converter.rows;
       document.getElementById('conv-row-badge').textContent = `${rows.length} baris`;
+      const navSourceBadge = document.getElementById('nav-source-badge-count');
+      if (navSourceBadge) navSourceBadge.textContent = String(rows.length);
 
       let sumTaksiran = 0;
       let sumUp = 0;
@@ -2470,8 +2615,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       if (rows.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="${headers.length + 1}" class="py-12 px-4 text-center text-slate-400">
-              Belum ada file PDF yang dikonversi. Silakan unggah file PDF laporan jatuh tempo di atas.
+            <td colspan="${previewHeaders.length + 1}" class="py-12 px-4 text-center text-slate-400">
+              Belum ada data nasabah di tabel pratinjau. Silakan unggah file PDF/Excel/CSV atau tempel data di atas.
             </td>
           </tr>
         `;
@@ -2489,7 +2634,7 @@ _Abaikan jika sudah melakukan pembayaran_`
             <td class="py-2 px-2.5 font-semibold text-slate-500">${idx + 1}</td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.noSbg)}" onchange="updateConvCell(${idx}, 'noSbg', this.value)" class="w-36 text-xs font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.rubrik)}" onchange="updateConvCell(${idx}, 'rubrik', this.value)" class="w-16 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
-            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.nama)}" onchange="updateConvCell(${idx}, 'nama', this.value)" class="w-40 text-xs font-semibold bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
+            <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.nama)}" onchange="updateConvCell(${idx}, 'nama', this.value)" class="w-44 text-xs font-semibold bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.alamat)}" onchange="updateConvCell(${idx}, 'alamat', this.value)" class="w-48 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.telp)}" onchange="updateConvCell(${idx}, 'telp', this.value)" class="w-36 text-xs font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.tglKredit)}" onchange="updateConvCell(${idx}, 'tglKredit', this.value)" class="w-24 text-xs bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
@@ -2527,16 +2672,32 @@ _Abaikan jika sudah melakukan pembayaran_`
       state.converter.rows.splice(rowIndex, 1);
       renderConverterTable();
       scheduleSaveWorkspace(['converter']);
-      showToast('Baris dihapus dari hasil konversi.');
+      showToast('Baris dihapus dari pratinjau.');
+    }
+
+    function clearConverterStagingUI(silent = false) {
+      state.converter.fileNames = [];
+      state.converter.rows = [];
+      state.importedSheetHeaders = [];
+      state.importedSheetRows = [];
+
+      const pasteEl = document.getElementById('paste-textarea');
+      if (pasteEl) pasteEl.value = '';
+
+      updateActiveSourceBadge('', 0);
+      const statusEl = document.getElementById('conv-file-status');
+      if (statusEl) {
+        statusEl.textContent = 'Unggah file PDF/Excel/CSV atau tempel data di atas. Klik "Lanjut ke Generator & Pengirim WA" untuk memindahkan data ke Halaman 2.';
+      }
+      renderConverterTable();
+      if (!silent) {
+        scheduleSaveWorkspace(['converter']);
+        showToast('Tabel pratinjau Halaman 1 telah dikosongkan.');
+      }
     }
 
     function clearConverterData() {
-      state.converter.fileNames = [];
-      state.converter.rows = [];
-      document.getElementById('conv-file-status').textContent = 'Unggah file PDF di atas untuk melihat hasil konversi otomatis. Setiap sel dapat diklik & diedit langsung.';
-      renderConverterTable();
-      scheduleSaveWorkspace(['converter']);
-      showToast('Data konverter PDF telah dikosongkan.');
+      clearConverterStagingUI(false);
     }
 
     function addEmptyConverterRow() {
@@ -2555,7 +2716,9 @@ _Abaikan jika sudah melakukan pembayaran_`
         taksiran: '0',
         uangPinjaman: '0',
         sm: '0',
-        batasAkhirOverride: ''
+        batasAkhirOverride: '',
+        pakaiHp2: 'Tidak',
+        checklist: ''
       });
       renderConverterTable();
       scheduleSaveWorkspace(['converter']);
@@ -2575,7 +2738,7 @@ _Abaikan jika sudah melakukan pembayaran_`
         const baseRow = [
           idx + 1,
           r.noSbg,
-          r.noSbgSiscadu,
+          r.noSbgSiscadu || '',
           r.rubrik,
           r.nama,
           r.alamat,
@@ -2590,9 +2753,9 @@ _Abaikan jika sudah melakukan pembayaran_`
         ];
 
         if (hasBatas) {
-          matrix.push([...baseRow, computedBatas, '', 'Tidak', '']);
+          matrix.push([...baseRow, computedBatas, '', r.pakaiHp2 || 'Tidak', r.checklist || '']);
         } else {
-          matrix.push([...baseRow, '', 'Tidak', '']);
+          matrix.push([...baseRow, '', r.pakaiHp2 || 'Tidak', r.checklist || '']);
         }
       });
 
@@ -2601,7 +2764,7 @@ _Abaikan jika sudah melakukan pembayaran_`
 
     function downloadConverterExcel() {
       if (state.converter.rows.length === 0) {
-        showToast('Belum ada data PDF untuk diunduh.', 'warning');
+        showToast('Belum ada data di tabel pratinjau untuk diunduh.', 'warning');
         return;
       }
       if (typeof XLSX === 'undefined') {
@@ -2620,7 +2783,7 @@ _Abaikan jika sudah melakukan pembayaran_`
 
     function downloadConverterCSV() {
       if (state.converter.rows.length === 0) {
-        showToast('Belum ada data PDF untuk diunduh.', 'warning');
+        showToast('Belum ada data di tabel pratinjau untuk diunduh.', 'warning');
         return;
       }
       const matrix = buildConverterExportMatrix();
@@ -2639,7 +2802,12 @@ _Abaikan jika sudah melakukan pembayaran_`
 
     function transferConverterToSender() {
       if (state.converter.rows.length === 0) {
-        showToast('Unggah file PDF terlebih dahulu sebelum memuat ke Pengirim WA.', 'warning');
+        if (state.groupedItems.length > 0) {
+          switchMainTab('sender');
+          showToast('Membuka Generator & Pengirim Pesan WA.', 'info');
+        } else {
+          showToast('Masukkan data nasabah terlebih dahulu (unggah PDF, Excel/CSV, atau tempel data).', 'warning');
+        }
         return;
       }
 
@@ -2647,7 +2815,6 @@ _Abaikan jika sudah melakukan pembayaran_`
       const incomingRows = matrix.slice(1);
       const targetPreset = state.converter.targetType;
 
-      // Pastikan seluruh baris memakai skema standar 18 kolom agar data lama & baru selaras
       const standardHeaders18 = [
         'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
         'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
@@ -2661,6 +2828,21 @@ _Abaikan jika sudah melakukan pembayaran_`
         return r;
       });
 
+      // Bawa status checklist yang mungkin sudah terisi dari file Excel/CSV yang diunggah
+      normalizedIncoming.forEach(r => {
+        const chkVal = String(r[17] ?? '').trim().toLowerCase();
+        if (chkVal && chkVal !== 'belum' && chkVal !== 'false' && chkVal !== '0' && chkVal !== 'tidak') {
+          const namaNorm = String(r[4] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+          const jtNorm = formatDateID(parseFlexibleDate(r[8])) || String(r[8] ?? '').trim();
+          const phones = extractPhoneNumbers(r[6]);
+          const pKey = phones[0]?.wa || 'NO_PHONE';
+          const creditInfo = parseCreditNumberInfo(r[1]);
+          const prodTag = creditInfo.productKey !== 'unknown' ? creditInfo.productKey : targetPreset;
+          const gKey = `${namaNorm}|${pKey}|${jtNorm}|${prodTag}`;
+          state.sentStatusMap[gKey] = chkVal.includes(':') ? chkVal : 'Terkirim';
+        }
+      });
+
       const isUntouchedDemo =
         state.sourceLabel === 'Data Contoh Simulasi' &&
         Object.keys(state.sentStatusMap).length === 0 &&
@@ -2669,7 +2851,7 @@ _Abaikan jika sudah melakukan pembayaran_`
 
       const incomingLabel = state.converter.fileNames.length > 0
         ? state.converter.fileNames.join(', ')
-        : `Konversi PDF (${PRESET_CONFIGS[targetPreset].label})`;
+        : `Sumber Data (${PRESET_CONFIGS[targetPreset].label})`;
 
       let addedCount = 0;
       let skippedDuplicateCount = 0;
@@ -2677,11 +2859,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       if (state.rawRows.length === 0 || isUntouchedDemo) {
         state.rawHeaders = standardHeaders18;
         state.rawRows = normalizedIncoming;
-        state.sourceLabel = `PDF: ${incomingLabel}`;
+        state.sourceLabel = incomingLabel;
         state.detectedPreset = targetPreset;
-        state.phoneChoiceMap = {};
-        state.batasOverrideMap = {};
-        state.sentStatusMap = {};
         addedCount = normalizedIncoming.length;
 
         selectPreset(targetPreset, false);
@@ -2704,7 +2883,7 @@ _Abaikan jika sudah melakukan pembayaran_`
         }
         autoDetectColumnMapping(standardHeaders18);
       } else {
-        // Gabungkan (append) ke data yang sudah ada tanpa menghapus progres/checklist sebelumnya
+        // Gabungkan (append) batch baru ke daftar nasabah yang sudah ada di Halaman 2 tanpa menimpa data lama
         const existingNormalized = normalizeExistingRowsTo18(state.rawHeaders, state.rawRows);
         const existingKeys = new Set(
           existingNormalized.map(r => `${String(r[1] ?? '').trim()}|${String(r[8] ?? '').trim()}`)
@@ -2727,27 +2906,25 @@ _Abaikan jika sudah melakukan pembayaran_`
 
         state.rawHeaders = standardHeaders18;
         state.rawRows = existingNormalized;
-        if (!state.sourceLabel.includes(incomingLabel)) {
+        if (state.sourceLabel && !state.sourceLabel.includes(incomingLabel)) {
           state.sourceLabel = `${state.sourceLabel} + ${incomingLabel}`;
+        } else if (!state.sourceLabel) {
+          state.sourceLabel = incomingLabel;
         }
         autoDetectColumnMapping(standardHeaders18);
       }
 
-      populateColumnMapperDropdowns();
-
-      const badge = document.getElementById('file-info-badge');
-      const nameDisp = document.getElementById('file-name-display');
-      badge.classList.remove('hidden');
-      nameDisp.textContent = `${state.sourceLabel} (Total ${state.rawRows.length} baris)`;
+      // Otomatis kosongkan tabel pratinjau di Halaman 1 setelah dipindahkan ke Halaman 2
+      clearConverterStagingUI(true);
 
       recomputeAndRender();
-      switchMainTab('sender');
-      scheduleSaveWorkspace(['main', 'dataset']);
+      switchMainTab('sender', true);
+      scheduleSaveWorkspace(['main', 'dataset', 'converter']);
 
       if (skippedDuplicateCount > 0) {
-        showToast(`Ditambahkan ${addedCount} baris baru (${skippedDuplicateCount} duplikat dilewati). Total: ${state.rawRows.length} baris.`, 'success');
+        showToast(`Ditambahkan ${addedCount} baris baru (${skippedDuplicateCount} duplikat dilewati). Tabel Halaman 1 dikosongkan.`, 'success');
       } else {
-        showToast(`Ditambahkan ${addedCount} data baru! Total sekarang: ${state.rawRows.length} baris.`, 'success');
+        showToast(`Ditambahkan ${addedCount} data ke Generator WA (Total: ${state.rawRows.length} baris). Tabel Halaman 1 dikosongkan.`, 'success');
       }
     }
 
@@ -2780,7 +2957,336 @@ _Abaikan jika sudah melakukan pembayaran_`
       });
     }
 
-    // ==================== TAB B: PRESET & TEMPLATE EDITOR ====================
+    // ==================== PARSER EXCEL, CSV & COPY-PASTE (KE PRATINJAU HALAMAN 1) ====================
+    async function handleUploadedFile(file) {
+      const name = file.name.toLowerCase();
+      try {
+        if (name.endsWith('.pdf')) {
+          await handleConverterPdfUpload([file]);
+          return;
+        }
+
+        if (typeof XLSX === 'undefined') {
+          showToast('Library pembaca Excel belum termuat.', 'error');
+          return;
+        }
+
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+
+        let headerRowIdx = 0;
+        for (let i = 0; i < Math.min(10, matrix.length); i++) {
+          const joined = matrix[i].map(c => String(c).toLowerCase()).join(' ');
+          if (joined.includes('nama') && (joined.includes('surat') || joined.includes('sbg') || joined.includes('tempo') || joined.includes('telp'))) {
+            headerRowIdx = i;
+            break;
+          }
+        }
+
+        const headers = matrix[headerRowIdx].map((h, i) => String(h || `Kolom ${i + 1}`).trim());
+        const rows = matrix.slice(headerRowIdx + 1).filter(r => r.some(cell => String(cell ?? '').trim() !== ''));
+
+        if (rows.length === 0) {
+          showToast('File Excel/CSV kosong atau tidak memiliki baris data.', 'warning');
+          return;
+        }
+
+        loadSheetToStagingPreview(headers, rows, file.name);
+        showToast(`Berhasil memuat ${rows.length} baris dari ${file.name} ke pratinjau!`);
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal memproses file: ${err.message || err}`, 'error');
+      } finally {
+        document.getElementById('file-input').value = '';
+      }
+    }
+
+    function processPastedText() {
+      const raw = document.getElementById('paste-textarea').value.trim();
+      if (!raw) {
+        showToast('Tempel data tabel terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (lines.length < 2) {
+        showToast('Minimal harus ada 1 baris header dan 1 baris data.', 'warning');
+        return;
+      }
+
+      const delimiter = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
+      const matrix = lines.map(line => line.split(delimiter).map(c => c.trim().replace(/^"|"$/g, '')));
+      const headers = matrix[0];
+      const rows = matrix.slice(1);
+
+      loadSheetToStagingPreview(headers, rows, 'Data Tempelan (Copy-Paste)');
+      showToast(`Berhasil memuat ${rows.length} baris dari teks tempelan ke pratinjau!`);
+    }
+
+    function mapSheetRowsToConverterRows(headers, rows, m) {
+      return rows
+        .map((r, idx) => {
+          const nama = m.nama >= 0 ? String(r[m.nama] ?? '').trim() : '';
+          const noSbg = m.noSbg >= 0 ? String(r[m.noSbg] ?? '').trim() : '';
+          if (!nama && !noSbg) return null;
+
+          const rawKredit = m.tglKredit >= 0 ? r[m.tglKredit] : '';
+          const parsedKredit = parseFlexibleDate(rawKredit);
+          const tglKredit = parsedKredit ? formatDateID(parsedKredit) : String(rawKredit ?? '').trim();
+
+          const rawJt = m.jatuhTempo >= 0 ? r[m.jatuhTempo] : '';
+          const parsedJt = parseFlexibleDate(rawJt);
+          const tglJatuhTempo = parsedJt ? formatDateID(parsedJt) : String(rawJt ?? '').trim();
+
+          const rawBatas = m.batasAkhir >= 0 ? r[m.batasAkhir] : '';
+          const parsedBatas = parseFlexibleDate(rawBatas);
+          const batasAkhirOverride = parsedBatas ? formatDateID(parsedBatas) : String(rawBatas ?? '').trim();
+
+          const hp2Val = m.pakaiHp2 >= 0 ? String(r[m.pakaiHp2] ?? '').trim() : 'Tidak';
+          const chkVal = m.checklist >= 0 ? String(r[m.checklist] ?? '').trim() : '';
+
+          return {
+            no: String(idx + 1),
+            noSbg,
+            noSbgSiscadu: '',
+            rubrik: m.rubrik >= 0 ? String(r[m.rubrik] ?? '').trim() : '',
+            nama,
+            alamat: m.alamat >= 0 ? String(r[m.alamat] ?? '').trim() : '',
+            telp: m.telp >= 0 ? String(r[m.telp] ?? '').trim() : '',
+            tglKredit,
+            tglJatuhTempo,
+            barangJaminan: m.barangJaminan >= 0 ? String(r[m.barangJaminan] ?? '').trim() : '',
+            taksiran: String(m.taksiran >= 0 ? parseRupiahNumber(r[m.taksiran]) : 0),
+            uangPinjaman: String(m.pinjaman >= 0 ? parseRupiahNumber(r[m.pinjaman]) : 0),
+            sm: String(m.sm >= 0 ? parseRupiahNumber(r[m.sm]) : 0),
+            batasAkhirOverride,
+            pakaiHp2: hp2Val || 'Tidak',
+            checklist: chkVal
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function loadSheetToStagingPreview(headers, rows, sourceLabel) {
+      state.importedSheetHeaders = headers;
+      state.importedSheetRows = rows;
+
+      const lowerHeaders = headers.map(h => h.toLowerCase());
+      const lowerName = sourceLabel.toLowerCase();
+      const hasBatasCol = lowerHeaders.some(h => h.includes('batas akhir'));
+
+      let detected = 'kca';
+      if (lowerName.includes('emas') || lowerName.includes('gte') || !hasBatasCol) {
+        detected = 'emas';
+      } else if (lowerName.includes('fleksi') || lowerName.includes('flexy')) {
+        detected = 'fleksi';
+      }
+
+      autoDetectColumnMapping(headers);
+      populateColumnMapperDropdowns();
+
+      const mappedRows = mapSheetRowsToConverterRows(headers, rows, state.mapping);
+      state.converter.fileNames = [sourceLabel];
+      state.converter.rows = mappedRows;
+
+      selectConverterTarget(detected, true);
+      updateActiveSourceBadge(`${sourceLabel} • ${PRESET_CONFIGS[detected].label}`, mappedRows.length);
+
+      const statusEl = document.getElementById('conv-file-status');
+      if (statusEl) {
+        statusEl.textContent = `Berhasil memuat ${mappedRows.length} baris dari ${sourceLabel} • Klik "Lanjut ke Generator & Pengirim WA" untuk memindahkan ke Halaman 2.`;
+      }
+
+      renderConverterTable();
+      scheduleSaveWorkspace(['converter']);
+    }
+
+    function autoDetectColumnMapping(headers) {
+      const findIdx = (patterns) => {
+        for (const pat of patterns) {
+          const idx = headers.findIndex(h => pat.test(h.toLowerCase().trim()));
+          if (idx !== -1) return idx;
+        }
+        return -1;
+      };
+
+      state.mapping = {
+        noSbg: findIdx([/^no\.?\s*surat$/, /^no\.?\s*sbg$/, /surat/, /sbg/]),
+        rubrik: findIdx([/rubrik/]),
+        nama: findIdx([/^nama/, /nasabah/]),
+        alamat: findIdx([/alamat/]),
+        telp: findIdx([/telp/, /hp/, /telepon/, /nomor\s*wa/]),
+        tglKredit: findIdx([/tgl\.?\s*kredit/, /tanggal\s*kredit/]),
+        jatuhTempo: findIdx([/jatuh\s*tempo/, /tgl\.?\s*jt/, /^jt$/]),
+        barangJaminan: findIdx([/barang\s*jaminan/, /jaminan/, /agunan/]),
+        taksiran: findIdx([/taksiran/]),
+        pinjaman: findIdx([/uang\s*pinjaman/, /pokok\s*pinjaman/, /nominal\s*pinjaman/, /pinjaman/, /\bup\b/]),
+        sm: findIdx([/^sm$/, /sewa\s*modal/]),
+        batasAkhir: findIdx([/batas\s*akhir/, /batas/]),
+        pakaiHp2: findIdx([/hp\s*kedua/, /hp\s*ke-?2/, /kedua/]),
+        checklist: findIdx([/checklist/, /status\s*kirim/])
+      };
+    }
+
+    function populateColumnMapperDropdowns() {
+      const mapFields = [
+        ['map-no-sbg', 'noSbg'],
+        ['map-rubrik', 'rubrik'],
+        ['map-nama', 'nama'],
+        ['map-alamat', 'alamat'],
+        ['map-telp', 'telp'],
+        ['map-tgl-kredit', 'tglKredit'],
+        ['map-jt', 'jatuhTempo'],
+        ['map-bj', 'barangJaminan'],
+        ['map-taksiran', 'taksiran'],
+        ['map-pinjaman', 'pinjaman'],
+        ['map-sm', 'sm'],
+        ['map-batas', 'batasAkhir'],
+        ['map-hp2', 'pakaiHp2'],
+        ['map-checklist', 'checklist']
+      ];
+
+      const sourceHeaders = state.importedSheetHeaders.length > 0 ? state.importedSheetHeaders : state.rawHeaders;
+      const optionsHtml = `<option value="-1">-- Tidak Ada --</option>` +
+        sourceHeaders.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join('');
+
+      mapFields.forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = optionsHtml;
+        el.value = String(state.mapping[key] ?? -1);
+      });
+    }
+
+    function applyColumnMapping() {
+      state.mapping = {
+        noSbg: parseInt(document.getElementById('map-no-sbg').value, 10),
+        rubrik: parseInt(document.getElementById('map-rubrik').value, 10),
+        nama: parseInt(document.getElementById('map-nama').value, 10),
+        alamat: parseInt(document.getElementById('map-alamat').value, 10),
+        telp: parseInt(document.getElementById('map-telp').value, 10),
+        tglKredit: parseInt(document.getElementById('map-tgl-kredit').value, 10),
+        jatuhTempo: parseInt(document.getElementById('map-jt').value, 10),
+        barangJaminan: parseInt(document.getElementById('map-bj').value, 10),
+        taksiran: parseInt(document.getElementById('map-taksiran').value, 10),
+        pinjaman: parseInt(document.getElementById('map-pinjaman').value, 10),
+        sm: parseInt(document.getElementById('map-sm').value, 10),
+        batasAkhir: parseInt(document.getElementById('map-batas').value, 10),
+        pakaiHp2: parseInt(document.getElementById('map-hp2').value, 10),
+        checklist: parseInt(document.getElementById('map-checklist').value, 10)
+      };
+
+      if (state.importedSheetHeaders.length > 0 && state.importedSheetRows.length > 0) {
+        state.converter.rows = mapSheetRowsToConverterRows(state.importedSheetHeaders, state.importedSheetRows, state.mapping);
+        renderConverterTable();
+        scheduleSaveWorkspace(['converter']);
+      }
+    }
+
+    // Kosongkan daftar nasabah di Halaman 2 (dengan konfirmasi 2-klik)
+    function clearAllData() {
+      const btn = document.getElementById('btn-clear-sender-data');
+      if (!clearSenderConfirmPending) {
+        clearSenderConfirmPending = true;
+        if (btn) {
+          btn.textContent = 'Klik Lagi untuk Hapus';
+          btn.className = 'text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 px-3 py-2 rounded-xl transition cursor-pointer';
+        }
+        if (clearSenderConfirmTimer) clearTimeout(clearSenderConfirmTimer);
+        clearSenderConfirmTimer = setTimeout(() => {
+          clearSenderConfirmPending = false;
+          if (btn) {
+            btn.textContent = 'Kosongkan Daftar';
+            btn.className = 'text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer';
+          }
+        }, 3500);
+        return;
+      }
+
+      clearSenderConfirmPending = false;
+      if (clearSenderConfirmTimer) clearTimeout(clearSenderConfirmTimer);
+      if (btn) {
+        btn.textContent = 'Kosongkan Daftar';
+        btn.className = 'text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer';
+      }
+
+      state.rawHeaders = [];
+      state.rawRows = [];
+      state.sourceLabel = '';
+      state.detectedPreset = null;
+      state.groupedItems = [];
+      state.phoneChoiceMap = {};
+      state.batasOverrideMap = {};
+      state.sentStatusMap = {};
+      state.selectedGroupKey = null;
+
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main', 'dataset']);
+      showToast('Seluruh daftar nasabah di Generator WA telah dikosongkan.');
+    }
+
+    function loadDemoData(isSilent = false) {
+      const today = new Date();
+      const fmtOffset = (offsetDays) => {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offsetDays);
+        return formatDateID(d);
+      };
+
+      const headers = [
+        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
+        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
+        'Uang Pinjaman', 'SM', 'Status', 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
+      ];
+
+      const rows = [
+        [1, '1000126010000001', '9900000001', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH A', 6000000, 5000000, 60000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
+        [2, '1000126010000002', '9900000002', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH B', 9000000, 7500000, 90000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
+        [3, '1000126120000003', '9900000003', 'KF', 'NASABAH SIMULASI B', 'JL. CONTOH SIMULASI NO. 02', '081300000003', fmtOffset(-122), fmtOffset(-2), '1 BARANG JAMINAN CONTOH C', 4000000, 3500000, 42000, 'Siap Kirim', fmtOffset(13), '', 'Tidak', ''],
+        [4, '1000126320000004', '9900000004', 'GTE', 'NASABAH SIMULASI C', 'JL. CONTOH SIMULASI NO. 03', '087800000004', fmtOffset(-118), fmtOffset(2), 'SALDO TABUNGAN EMAS', 5000000, 4000000, 48000, 'Siap Kirim', '', '', 'Tidak', ''],
+        [5, '1000126010000005', '9900000005', 'KT', 'NASABAH SIMULASI D', 'JL. CONTOH SIMULASI NO. 04', '021-0000000', fmtOffset(-119), fmtOffset(1), '1 BARANG JAMINAN CONTOH E', 2500000, 2000000, 24000, 'Siap Kirim', fmtOffset(4), '', 'Tidak', '']
+      ];
+
+      if (isSilent) {
+        state.rawHeaders = headers;
+        state.rawRows = rows;
+        state.sourceLabel = 'Data Contoh Simulasi';
+        state.detectedPreset = 'kca';
+        autoDetectColumnMapping(headers);
+        recomputeAndRender();
+      } else {
+        loadSheetToStagingPreview(headers, rows, 'Data Contoh Simulasi');
+        showToast('Data contoh simulasi dimuat ke pratinjau! Klik "Lanjut ke Generator & Pengirim WA" untuk memindahkannya.');
+      }
+    }
+
+    function downloadBlankTemplateFix() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const headers18 = [
+        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
+        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
+        'Uang Pinjaman', 'SM', 'Status', 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
+      ];
+      const headers17 = [
+        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
+        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
+        'Uang Pinjaman', 'SM', 'Status', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
+      ];
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers18]), 'Gadai KCA');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers18]), 'Gadai Fleksi');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers17]), 'Gadai Tabungan Emas');
+
+      XLSX.writeFile(wb, 'Template_Pegadaian_3_Produk.xlsx');
+      showToast('Template kosong 3 produk berhasil diunduh!');
+    }
+
+    // ==================== HALAMAN 2: PRESET & TEMPLATE EDITOR ====================
     function updatePresetUI(presetKey) {
       ['kca', 'fleksi', 'emas'].forEach(k => {
         const btn = document.getElementById(`preset-btn-${k}`);
@@ -2895,263 +3401,6 @@ _Abaikan jika sudah melakukan pembayaran_`
       e.target.value = '';
     }
 
-    // ==================== TAB B: IMPORT EXCEL / CSV / PDF / PASTE / DEMO ====================
-    async function handleUploadedFile(file) {
-      const name = file.name.toLowerCase();
-      try {
-        if (name.endsWith('.pdf')) {
-          const pdfRows = await parsePegadaianDatabasePdf(file);
-          if (pdfRows.length === 0) {
-            showToast('Tidak ditemukan baris nasabah pada file PDF tersebut.', 'warning');
-            return;
-          }
-          state.converter.fileNames = [file.name];
-          state.converter.rows = pdfRows;
-          renderConverterTable();
-          transferConverterToSender();
-          return;
-        }
-
-        if (typeof XLSX === 'undefined') {
-          showToast('Library pembaca Excel belum termuat.', 'error');
-          return;
-        }
-
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-
-        // Cari baris header (mengandung 'Nama' dan ('Surat' / 'SBG' / 'Jatuh Tempo' / 'Telp'))
-        let headerRowIdx = 0;
-        for (let i = 0; i < Math.min(10, matrix.length); i++) {
-          const joined = matrix[i].map(c => String(c).toLowerCase()).join(' ');
-          if (joined.includes('nama') && (joined.includes('surat') || joined.includes('sbg') || joined.includes('tempo') || joined.includes('telp'))) {
-            headerRowIdx = i;
-            break;
-          }
-        }
-
-        const headers = matrix[headerRowIdx].map((h, i) => String(h || `Kolom ${i + 1}`).trim());
-        const rows = matrix.slice(headerRowIdx + 1).filter(r => r.some(cell => String(cell ?? '').trim() !== ''));
-
-        if (rows.length === 0) {
-          showToast('File Excel/CSV kosong atau tidak memiliki baris data.', 'warning');
-          return;
-        }
-
-        loadRawDataset(headers, rows, file.name);
-        showToast(`Berhasil memuat ${rows.length} baris dari ${file.name}!`);
-      } catch (err) {
-        console.error(err);
-        showToast(`Gagal memproses file: ${err.message || err}`, 'error');
-      } finally {
-        document.getElementById('file-input').value = '';
-      }
-    }
-
-    function processPastedText() {
-      const raw = document.getElementById('paste-textarea').value.trim();
-      if (!raw) {
-        showToast('Tempel data tabel terlebih dahulu.', 'warning');
-        return;
-      }
-
-      const lines = raw.split(/\r?\n/).filter(l => l.trim() !== '');
-      if (lines.length < 2) {
-        showToast('Minimal harus ada 1 baris header dan 1 baris data.', 'warning');
-        return;
-      }
-
-      const delimiter = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
-      const matrix = lines.map(line => line.split(delimiter).map(c => c.trim().replace(/^"|"$/g, '')));
-      const headers = matrix[0];
-      const rows = matrix.slice(1);
-
-      loadRawDataset(headers, rows, 'Data Tempelan (Copy-Paste)');
-      showToast(`Berhasil memuat ${rows.length} baris dari teks tempelan!`);
-    }
-
-    function loadRawDataset(headers, rows, sourceLabel) {
-      state.rawHeaders = headers;
-      state.rawRows = rows;
-      state.sourceLabel = sourceLabel;
-      state.phoneChoiceMap = {};
-      state.batasOverrideMap = {};
-      state.sentStatusMap = {};
-
-      const lowerHeaders = headers.map(h => h.toLowerCase());
-      const lowerName = sourceLabel.toLowerCase();
-      const hasBatasCol = lowerHeaders.some(h => h.includes('batas akhir'));
-
-      let detected = 'kca';
-      if (lowerName.includes('emas') || lowerName.includes('gte') || !hasBatasCol) {
-        detected = 'emas';
-      } else if (lowerName.includes('fleksi')) {
-        detected = 'fleksi';
-      }
-
-      state.detectedPreset = detected;
-      selectPreset(detected, true);
-
-      autoDetectColumnMapping(headers);
-      populateColumnMapperDropdowns();
-
-      if (state.mapping.checklist >= 0) {
-        rows.forEach((r) => {
-          const chkVal = String(r[state.mapping.checklist] ?? '').trim().toLowerCase();
-          if (chkVal && chkVal !== 'belum' && chkVal !== 'false' && chkVal !== '0' && chkVal !== 'tidak') {
-            const nama = String(r[state.mapping.nama] ?? '').trim().toUpperCase();
-            const jt = formatDateID(parseFlexibleDate(r[state.mapping.jatuhTempo])) || String(r[state.mapping.jatuhTempo] ?? '').trim();
-            const phones = extractPhoneNumbers(r[state.mapping.telp]);
-            const pKey = phones[0]?.wa || 'NO_PHONE';
-            const gKey = `${nama}|${pKey}|${jt}`;
-            state.sentStatusMap[gKey] = chkVal.includes(':') ? chkVal : 'Terkirim';
-          }
-        });
-      }
-
-      const badge = document.getElementById('file-info-badge');
-      const nameDisp = document.getElementById('file-name-display');
-      badge.classList.remove('hidden');
-      nameDisp.textContent = `${sourceLabel} (${rows.length} baris • ${PRESET_CONFIGS[detected].label})`;
-
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main', 'dataset']);
-    }
-
-    function autoDetectColumnMapping(headers) {
-      const findIdx = (patterns) => {
-        for (const pat of patterns) {
-          const idx = headers.findIndex(h => pat.test(h.toLowerCase().trim()));
-          if (idx !== -1) return idx;
-        }
-        return -1;
-      };
-
-      state.mapping = {
-        noSbg: findIdx([/^no\.?\s*surat$/, /^no\.?\s*sbg$/, /surat/, /sbg/]),
-        nama: findIdx([/^nama/, /nasabah/]),
-        alamat: findIdx([/alamat/]),
-        telp: findIdx([/telp/, /hp/, /telepon/, /nomor\s*wa/]),
-        jatuhTempo: findIdx([/jatuh\s*tempo/, /tgl\.?\s*jt/, /^jt$/]),
-        pinjaman: findIdx([/uang\s*pinjaman/, /pokok\s*pinjaman/, /nominal\s*pinjaman/, /pinjaman/, /\bup\b/]),
-        batasAkhir: findIdx([/batas\s*akhir/, /batas/]),
-        pakaiHp2: findIdx([/hp\s*kedua/, /hp\s*ke-?2/, /kedua/]),
-        checklist: findIdx([/checklist/, /status\s*kirim/])
-      };
-    }
-
-    function populateColumnMapperDropdowns() {
-      const mapFields = [
-        ['map-no-sbg', 'noSbg'],
-        ['map-nama', 'nama'],
-        ['map-alamat', 'alamat'],
-        ['map-telp', 'telp'],
-        ['map-jt', 'jatuhTempo'],
-        ['map-pinjaman', 'pinjaman'],
-        ['map-batas', 'batasAkhir'],
-        ['map-hp2', 'pakaiHp2'],
-        ['map-checklist', 'checklist']
-      ];
-
-      const optionsHtml = `<option value="-1">-- Tidak Ada --</option>` +
-        state.rawHeaders.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join('');
-
-      mapFields.forEach(([elId, key]) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        el.innerHTML = optionsHtml;
-        el.value = String(state.mapping[key] ?? -1);
-      });
-    }
-
-    function applyColumnMapping() {
-      state.mapping = {
-        noSbg: parseInt(document.getElementById('map-no-sbg').value, 10),
-        nama: parseInt(document.getElementById('map-nama').value, 10),
-        alamat: parseInt(document.getElementById('map-alamat').value, 10),
-        telp: parseInt(document.getElementById('map-telp').value, 10),
-        jatuhTempo: parseInt(document.getElementById('map-jt').value, 10),
-        pinjaman: parseInt(document.getElementById('map-pinjaman').value, 10),
-        batasAkhir: parseInt(document.getElementById('map-batas').value, 10),
-        pakaiHp2: parseInt(document.getElementById('map-hp2').value, 10),
-        checklist: parseInt(document.getElementById('map-checklist').value, 10)
-      };
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function clearAllData() {
-      state.rawHeaders = [];
-      state.rawRows = [];
-      state.sourceLabel = '';
-      state.detectedPreset = null;
-      state.groupedItems = [];
-      state.phoneChoiceMap = {};
-      state.batasOverrideMap = {};
-      state.sentStatusMap = {};
-      state.selectedGroupKey = null;
-
-      document.getElementById('file-info-badge').classList.add('hidden');
-      document.getElementById('file-name-display').textContent = '';
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main', 'dataset']);
-      showToast('Data nasabah telah dihapus.');
-    }
-
-    function loadDemoData(isSilent = false) {
-      const today = new Date();
-      const fmtOffset = (offsetDays) => {
-        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offsetDays);
-        return formatDateID(d);
-      };
-
-      const headers = [
-        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
-        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
-        'Uang Pinjaman', 'SM', 'Status', 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
-      ];
-
-      const rows = [
-        [1, '1000126010000001', '9900000001', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH A', 6000000, 5000000, 60000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
-        [2, '1000126010000002', '9900000002', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH B', 9000000, 7500000, 90000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
-        [3, '1000126120000003', '9900000003', 'KF', 'NASABAH SIMULASI B', 'JL. CONTOH SIMULASI NO. 02', '081300000003', fmtOffset(-122), fmtOffset(-2), '1 BARANG JAMINAN CONTOH C', 4000000, 3500000, 42000, 'Siap Kirim', fmtOffset(13), '', 'Tidak', ''],
-        [4, '1000126320000004', '9900000004', 'GTE', 'NASABAH SIMULASI C', 'JL. CONTOH SIMULASI NO. 03', '087800000004', fmtOffset(-118), fmtOffset(2), 'SALDO TABUNGAN EMAS', 5000000, 4000000, 48000, 'Siap Kirim', '', '', 'Tidak', ''],
-        [5, '1000126010000005', '9900000005', 'KT', 'NASABAH SIMULASI D', 'JL. CONTOH SIMULASI NO. 04', '021-0000000', fmtOffset(-119), fmtOffset(1), '1 BARANG JAMINAN CONTOH E', 2500000, 2000000, 24000, 'Siap Kirim', fmtOffset(4), '', 'Tidak', '']
-      ];
-
-      loadRawDataset(headers, rows, 'Data Contoh Simulasi');
-      if (!isSilent) {
-        showToast('Data contoh simulasi anonim berhasil dimuat!');
-      }
-    }
-
-    function downloadBlankTemplateFix() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum siap.', 'error');
-        return;
-      }
-      const wb = XLSX.utils.book_new();
-      const headers18 = [
-        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
-        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
-        'Uang Pinjaman', 'SM', 'Status', 'Batas Akhir', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
-      ];
-      const headers17 = [
-        'No', 'No. Surat', 'No. Surat Siscadu', 'Rubrik', 'Nama', 'Alamat', 'Telp/HP.',
-        'Tgl. Kredit', 'Tgl. Jatuh Tempo', 'Barang Jaminan', 'Taksiran',
-        'Uang Pinjaman', 'SM', 'Status', 'Kirim', 'Pakai No HP Kedua?', 'Checklist'
-      ];
-
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers18]), 'Gadai KCA');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers18]), 'Gadai Fleksi');
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers17]), 'Gadai Tabungan Emas');
-
-      XLSX.writeFile(wb, 'Template_Pegadaian_3_Produk.xlsx');
-      showToast('Template kosong 3 produk berhasil diunduh!');
-    }
-
     // ==================== CORE GROUPING, MESSAGE RENDERING & SORTING ====================
     function isDefaultPresetTemplate(tplText) {
       const normalized = String(tplText || '').trim();
@@ -3187,6 +3436,7 @@ _Abaikan jika sudah melakukan pembayaran_`
         const jtRaw = m.jatuhTempo >= 0 ? row[m.jatuhTempo] : '';
         const jtDate = parseFlexibleDate(jtRaw);
         const jtFormatted = jtDate ? formatDateID(jtDate) : String(jtRaw ?? '').trim();
+        const jtLongFormatted = jtDate ? formatDateLongID(jtDate) : formatDateLongID(jtFormatted);
         const pinjamanVal = m.pinjaman >= 0 ? parseRupiahNumber(row[m.pinjaman]) : 0;
         const batasFileRaw = m.batasAkhir >= 0 ? row[m.batasAkhir] : '';
         const batasFileDate = parseFlexibleDate(batasFileRaw);
@@ -3220,6 +3470,7 @@ _Abaikan jika sudah melakukan pembayaran_`
             jtDate,
             jtTime: jtDate ? jtDate.getTime() : Number.MAX_SAFE_INTEGER,
             jtFormatted,
+            jtLongFormatted,
             batasFileFormatted,
             productKey: creditInfo.productKey,
             productCode: creditInfo.productCode,
@@ -3262,7 +3513,8 @@ _Abaikan jika sudah melakukan pembayaran_`
 
         let batasAkhirStr = '';
         if (state.batasOverrideMap[grp.key]) {
-          batasAkhirStr = state.batasOverrideMap[grp.key];
+          const parsedOverride = parseFlexibleDate(state.batasOverrideMap[grp.key]);
+          batasAkhirStr = parsedOverride ? formatDateID(parsedOverride) : state.batasOverrideMap[grp.key];
         } else if (batasMode === 'fixed_date' && fixedDateFormatted) {
           batasAkhirStr = fixedDateFormatted;
         } else if (batasMode === 'plus_days') {
@@ -3271,11 +3523,6 @@ _Abaikan jika sudah melakukan pembayaran_`
           batasAkhirStr = grp.batasFileFormatted || addDaysToDateStr(grp.jtFormatted, batasDays);
         }
         grp.batasAkhir = batasAkhirStr;
-
-        const jtLongFormatted = formatDateLongID(grp.jtDate || grp.jtFormatted);
-        const batasDmyFormatted = batasAkhirStr
-          ? (formatDateID(parseFlexibleDate(batasAkhirStr)) || batasAkhirStr)
-          : '';
 
         // Susun {DaftarKredit} dengan label No. Surat tanpa menotalkan Uang Pinjaman
         let daftarKreditStr = '';
@@ -3301,250 +3548,257 @@ _Abaikan jika sudah melakukan pembayaran_`
           .replace(/\{Unit\}/gi, cabang)
           .replace(/\{Produk\}/gi, grpPresetCfg.productText)
           .replace(/\{StatusJT\}/gi, statusJtText)
-          .replace(/\{JatuhTempo\}/gi, jtLongFormatted || '-')
-          .replace(/\{BatasAkhir\}/gi, batasDmyFormatted || '-')
+          .replace(/\{JatuhTempo\}/gi, grp.jtLongFormatted || grp.jtFormatted || '-')
+          .replace(/\{BatasAkhir\}/gi, batasAkhirStr || '-')
           .replace(/\{DaftarKredit\}/gi, daftarKreditStr);
 
         grp.message = finalMessage;
         grp.waUrl = grp.isValidMobile
-          ? `https://wa.me/${grp.activePhone.wa}?text=${encodeURIComponent(finalMessage)}`
-          : '';
+          ? `https://wa.me/${activePhoneObj.wa}?text=${encodeURIComponent(finalMessage)}`
+          : '#';
       });
 
       state.groupedItems = groups;
 
-      // Perbarui badge jumlah & kartu statistik
-      const navBadge = document.getElementById('nav-badge-count');
-      if (navBadge) navBadge.textContent = String(groups.length);
-
-      const readyCount = groups.filter(g => g.isValidMobile && !state.sentStatusMap[g.key]).length;
-      const sentCount = groups.filter(g => Boolean(state.sentStatusMap[g.key])).length;
-      const invalidCount = groups.filter(g => !g.isValidMobile).length;
-
-      const statTotal = document.getElementById('stat-total');
-      const statReady = document.getElementById('stat-ready');
-      const statSent = document.getElementById('stat-sent');
-      const statInvalid = document.getElementById('stat-invalid');
-      if (statTotal) statTotal.textContent = String(groups.length);
-      if (statReady) statReady.textContent = String(readyCount);
-      if (statSent) statSent.textContent = String(sentCount);
-      if (statInvalid) statInvalid.textContent = String(invalidCount);
-
-      if (!state.selectedGroupKey || !groups.some(g => g.key === state.selectedGroupKey)) {
-        state.selectedGroupKey = groups.length > 0 ? groups[0].key : null;
+      if (groups.length === 0) {
+        state.selectedGroupKey = null;
+      } else if (!state.selectedGroupKey || !groups.some(g => g.key === state.selectedGroupKey)) {
+        state.selectedGroupKey = groups[0].key;
       }
 
+      updateSummaryStats();
       renderTable();
-      updatePreviewPanel();
+      renderPreview();
     }
 
-    function handleProdukFilterChange() {
-      renderTable();
-      scheduleSaveWorkspace(['main']);
+    function updateSummaryStats() {
+      const total = state.groupedItems.length;
+      let sentCount = 0;
+      let invalidCount = 0;
+      let readyCount = 0;
+
+      state.groupedItems.forEach(g => {
+        if (!g.isValidMobile) {
+          invalidCount++;
+        } else if (state.sentStatusMap[g.key]) {
+          sentCount++;
+        } else {
+          readyCount++;
+        }
+      });
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-ready').textContent = readyCount;
+      document.getElementById('stat-sent').textContent = sentCount;
+      document.getElementById('stat-invalid').textContent = invalidCount;
+      document.getElementById('nav-badge-count').textContent = total;
     }
 
-    function toggleJatuhTempoSort() {
-      const sortEl = document.getElementById('sort-jatuh-tempo');
-      if (!sortEl) return;
-      const order = ['default', 'jt_asc', 'jt_nearest_today', 'jt_desc'];
-      const nextIdx = (order.indexOf(sortEl.value) + 1) % order.length;
-      sortEl.value = order[nextIdx];
-      renderTable();
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function getFilteredAndSortedGroups() {
-      const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    function renderTable() {
+      const tbody = document.getElementById('nasabah-tbody');
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
       const statusFilter = document.getElementById('filter-status')?.value || 'all';
       const produkFilter = document.getElementById('filter-produk')?.value || 'all';
       const sortMode = document.getElementById('sort-jatuh-tempo')?.value || 'default';
+      const hasBatas = PRESET_CONFIGS[state.activePreset]?.hasBatasAkhir ?? true;
 
       const sortIcon = document.getElementById('jt-sort-icon');
       if (sortIcon) {
-        if (sortMode === 'jt_asc') sortIcon.textContent = '↑';
-        else if (sortMode === 'jt_desc') sortIcon.textContent = '↓';
-        else if (sortMode === 'jt_nearest_today') sortIcon.textContent = '★';
-        else sortIcon.textContent = '⇅';
+        if (sortMode === 'jt_asc') {
+          sortIcon.textContent = '↑';
+          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
+        } else if (sortMode === 'jt_desc') {
+          sortIcon.textContent = '↓';
+          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
+        } else if (sortMode === 'jt_nearest_today') {
+          sortIcon.textContent = '◎';
+          sortIcon.className = 'text-[11px] font-bold text-pegadaian-700';
+        } else {
+          sortIcon.textContent = '⇅';
+          sortIcon.className = 'text-[10px] text-slate-400';
+        }
       }
 
-      const filtered = state.groupedItems.filter((g) => {
+      let filtered = state.groupedItems.filter(g => {
         const isSent = Boolean(state.sentStatusMap[g.key]);
-        if (statusFilter === 'ready' && (!g.isValidMobile || isSent)) return false;
+        if (statusFilter === 'ready' && (isSent || !g.isValidMobile)) return false;
         if (statusFilter === 'sent' && !isSent) return false;
         if (statusFilter === 'merged' && g.credits.length <= 1) return false;
         if (statusFilter === 'invalid' && g.isValidMobile) return false;
 
         if (produkFilter !== 'all') {
-          const effectiveProd = g.productKey !== 'unknown' ? g.productKey : state.activePreset;
-          if (effectiveProd !== produkFilter) return false;
+          const matchesProduct = g.productKey === produkFilter ||
+            g.credits.some(c => c.creditInfo && c.creditInfo.productKey === produkFilter);
+          if (!matchesProduct) return false;
         }
 
-        if (searchQuery) {
-          const haystacks = [
-            g.nama,
-            g.alamat,
-            g.telpRaw,
-            g.activePhone?.display || '',
-            ...g.credits.map(c => c.noSbg)
-          ].join(' ').toLowerCase();
-          if (!haystacks.includes(searchQuery)) return false;
+        if (query) {
+          const sbgAll = g.credits.map(c => c.noSbg).join(' ').toLowerCase();
+          const phoneAll = g.phones.map(p => p.display + ' ' + p.wa).join(' ').toLowerCase();
+          const match = g.nama.toLowerCase().includes(query) ||
+            sbgAll.includes(query) ||
+            phoneAll.includes(query) ||
+            g.jtFormatted.toLowerCase().includes(query) ||
+            (g.jtLongFormatted || '').toLowerCase().includes(query);
+          if (!match) return false;
         }
-
         return true;
       });
 
-      const today = new Date();
-      const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-
-      return filtered.sort((a, b) => {
-        if (sortMode === 'jt_asc') {
-          if (a.jtTime !== b.jtTime) return a.jtTime - b.jtTime;
-          return a.originalIndex - b.originalIndex;
-        }
-        if (sortMode === 'jt_desc') {
+      if (sortMode === 'jt_asc') {
+        filtered = [...filtered].sort((a, b) => a.jtTime - b.jtTime || a.originalIndex - b.originalIndex);
+      } else if (sortMode === 'jt_desc') {
+        filtered = [...filtered].sort((a, b) => {
           const aVal = a.jtTime === Number.MAX_SAFE_INTEGER ? -Number.MAX_SAFE_INTEGER : a.jtTime;
           const bVal = b.jtTime === Number.MAX_SAFE_INTEGER ? -Number.MAX_SAFE_INTEGER : b.jtTime;
-          if (aVal !== bVal) return bVal - aVal;
-          return a.originalIndex - b.originalIndex;
-        }
-        if (sortMode === 'jt_nearest_today') {
-          const aDist = a.jtTime === Number.MAX_SAFE_INTEGER ? Number.MAX_SAFE_INTEGER : Math.abs(a.jtTime - todayMidnight);
-          const bDist = b.jtTime === Number.MAX_SAFE_INTEGER ? Number.MAX_SAFE_INTEGER : Math.abs(b.jtTime - todayMidnight);
-          if (aDist !== bDist) return aDist - bDist;
-          return a.originalIndex - b.originalIndex;
-        }
-        return a.originalIndex - b.originalIndex;
-      });
-    }
+          return bVal - aVal || a.originalIndex - b.originalIndex;
+        });
+      } else if (sortMode === 'jt_nearest_today') {
+        filtered = [...filtered].sort((a, b) => {
+          const distA = a.diffDays === null ? 999999 : Math.abs(a.diffDays);
+          const distB = b.diffDays === null ? 999999 : Math.abs(b.diffDays);
+          if (distA !== distB) return distA - distB;
+          const prefA = (a.diffDays !== null && a.diffDays >= 0) ? 0 : 1;
+          const prefB = (b.diffDays !== null && b.diffDays >= 0) ? 0 : 1;
+          return prefA - prefB || a.originalIndex - b.originalIndex;
+        });
+      }
 
-    function renderTable() {
-      const tbody = document.getElementById('nasabah-tbody');
-      if (!tbody) return;
-
-      const items = getFilteredAndSortedGroups();
-      if (items.length === 0) {
+      if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="5" class="py-10 px-4 text-center text-slate-400 text-xs">
-              Tidak ada data nasabah yang sesuai dengan filter atau belum ada data yang dimuat.
+              ${state.groupedItems.length === 0
+                ? 'Belum ada data nasabah. Tambahkan data di Halaman 1 (1. Sumber Data Nasabah) lalu klik "Lanjut ke Generator & Pengirim WA".'
+                : 'Tidak ada data nasabah yang sesuai dengan filter saat ini.'}
             </td>
           </tr>
         `;
         return;
       }
 
-      tbody.innerHTML = items.map((g) => {
+      tbody.innerHTML = filtered.map(g => {
         const isSelected = g.key === state.selectedGroupKey;
         const sentTime = state.sentStatusMap[g.key];
         const isSent = Boolean(sentTime);
-        const safeKey = escapeHtml(g.key);
+        const hasSecondPhone = g.phones.length > 1;
+        const usingSecond = state.phoneChoiceMap[g.key] === 1 && hasSecondPhone;
 
-        let relativeBadge = '';
+        let rowBg = 'hover:bg-slate-50';
+        if (isSelected) rowBg = 'bg-pegadaian-50/80';
+        else if (isSent) rowBg = 'bg-blue-50/30 hover:bg-blue-50/50';
+
+        let jtBadgeHtml = '';
         if (g.diffDays !== null) {
           if (g.diffDays < 0) {
-            relativeBadge = `<span class="inline-block text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded-md">Lewat ${Math.abs(g.diffDays)} hr</span>`;
+            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Lewat ${Math.abs(g.diffDays)} hari</span>`;
           } else if (g.diffDays === 0) {
-            relativeBadge = `<span class="inline-block text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded-md">Hari Ini</span>`;
+            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Hari ini</span>`;
           } else {
-            relativeBadge = `<span class="inline-block text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-md">H-${g.diffDays}</span>`;
+            jtBadgeHtml = `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">H-${g.diffDays}</span>`;
           }
         }
 
-        const effectiveProdKey = g.productKey !== 'unknown' ? g.productKey : state.activePreset;
-        const showBatasInput = effectiveProdKey !== 'emas' || Boolean(g.batasAkhir);
-        const phoneChoiceIdx = state.phoneChoiceMap[g.key] === 1 && g.phones.length > 1 ? 1 : 0;
+        const formatProductPill = (info) => {
+          if (!info || !info.productCode) return '';
+          let colorCls = 'bg-slate-100 text-slate-600 border-slate-200';
+          if (info.productKey === 'kca') colorCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          if (info.productKey === 'fleksi') colorCls = 'bg-sky-50 text-sky-700 border-sky-200';
+          if (info.productKey === 'emas') colorCls = 'bg-amber-50 text-amber-800 border-amber-200';
+          return `<span class="inline-block font-sans text-[10px] font-semibold px-1.5 py-0.2 rounded border ${colorCls}">${escapeHtml(info.productLabel)} (${escapeHtml(info.productCode)})</span>`;
+        };
+
+        const creditLinesHtml = g.credits.length > 1
+          ? g.credits.map(c => `
+              <div class="text-[11px] text-slate-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
+                <span>No. Surat: ${escapeHtml(c.noSbg)}</span>
+                ${formatProductPill(c.creditInfo)}
+                <span class="font-sans font-semibold text-pegadaian-700">• Uang Pinjaman: ${formatRupiah(c.pinjaman)}</span>
+              </div>
+            `).join('')
+          : `
+              <div class="text-[11px] text-slate-500 mt-0.5 font-mono flex flex-wrap items-center gap-1.5">
+                <span>No. Surat: ${escapeHtml(g.credits[0]?.noSbg || '-')}</span>
+                ${formatProductPill(g.credits[0]?.creditInfo)}
+              </div>
+              <div class="text-[11px] font-semibold text-pegadaian-700 mt-0.5">
+                Uang Pinjaman: ${formatRupiah(g.credits[0]?.pinjaman || 0)}
+              </div>
+            `;
+
+        const showRowBatas = g.productKey === 'emas' ? false : (g.productKey === 'kca' || g.productKey === 'fleksi' ? true : hasBatas);
 
         return `
-          <tr
-            data-gkey="${safeKey}"
-            onclick="selectGroupByKey(this.getAttribute('data-gkey'))"
-            class="transition cursor-pointer ${isSelected ? 'bg-pegadaian-50/80' : 'hover:bg-slate-50'} ${isSent ? 'opacity-75' : ''}"
-          >
-            <!-- Kolom Checklist -->
+          <tr onclick="selectNasabah('${escapeHtml(g.key)}')" class="${rowBg} transition cursor-pointer">
+            <!-- Checklist -->
             <td class="py-3 px-3 text-center align-top" onclick="event.stopPropagation()">
               <input
                 type="checkbox"
                 ${isSent ? 'checked' : ''}
-                data-gkey="${safeKey}"
-                onchange="toggleSentStatus(this.getAttribute('data-gkey'))"
-                title="${isSent ? 'Terkirim: ' + escapeHtml(sentTime) : 'Tandai sudah terkirim'}"
+                onchange="toggleChecklist('${escapeHtml(g.key)}', this.checked)"
                 class="w-4 h-4 text-pegadaian-600 rounded border-slate-300 focus:ring-pegadaian-500 cursor-pointer mt-0.5"
               />
-              ${isSent ? `<div class="text-[9px] font-semibold text-blue-600 mt-0.5">${escapeHtml(sentTime)}</div>` : ''}
+              ${isSent ? `<div class="text-[9px] text-blue-600 font-semibold mt-0.5 leading-tight">${escapeHtml(sentTime)}</div>` : ''}
             </td>
 
-            <!-- Kolom Nasabah & Rincian Kredit -->
+            <!-- Nasabah & Kredit -->
             <td class="py-3 px-3 align-top">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-slate-800 text-xs sm:text-[13px]">${escapeHtml(g.nama)}</span>
-                ${g.credits.length > 1 ? `<span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded-full">${g.credits.length} Kredit Digabung</span>` : ''}
-                ${g.productLabel ? `<span class="text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">${escapeHtml(g.productLabel)}</span>` : ''}
+                <span class="font-bold text-slate-800 ${isSent ? 'line-through text-slate-500' : ''}">${escapeHtml(g.nama)}</span>
+                ${g.credits.length > 1 ? `
+                  <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded-full">
+                    ${g.credits.length} Kredit Digabung
+                  </span>
+                ` : ''}
               </div>
-              <div class="mt-1 space-y-0.5 text-[11px] text-slate-600">
-                ${g.credits.map(c => `
-                  <div class="font-mono text-[11px]">
-                    <span class="text-slate-500">No. Surat:</span> <span class="font-semibold text-slate-700">${escapeHtml(c.noSbg)}</span>
-                    <span class="text-slate-400">•</span>
-                    <span class="font-semibold text-pegadaian-800">${formatRupiah(c.pinjaman)}</span>
-                  </div>
-                `).join('')}
-              </div>
-              ${showBatasInput ? `
-                <div class="mt-1.5 flex items-center gap-1.5" onclick="event.stopPropagation()">
-                  <span class="text-[10px] font-medium text-slate-500">Batas Akhir:</span>
+              ${creditLinesHtml}
+            </td>
+
+            <!-- Nomor WA -->
+            <td class="py-3 px-3 align-top" onclick="event.stopPropagation()">
+              ${g.activePhone ? `
+                <div class="font-mono text-xs font-semibold ${g.isValidMobile ? 'text-slate-700' : 'text-amber-700'}">
+                  ${escapeHtml(g.activePhone.display)}
+                </div>
+                ${!g.isValidMobile ? `<div class="text-[10px] text-amber-600 font-medium">Bukan nomor HP WA</div>` : ''}
+                ${hasSecondPhone ? `
+                  <label class="inline-flex items-center gap-1 mt-1 text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      ${usingSecond ? 'checked' : ''}
+                      onchange="toggleSecondPhone('${escapeHtml(g.key)}', this.checked)"
+                      class="w-3 h-3 text-pegadaian-600 rounded"
+                    />
+                    <span>Pakai HP ke-2</span>
+                  </label>
+                ` : ''}
+              ` : `<span class="text-[11px] text-rose-500 font-medium">Kosong</span>`}
+            </td>
+
+            <!-- Jatuh Tempo & Batas Akhir -->
+            <td class="py-3 px-3 align-top whitespace-nowrap" onclick="event.stopPropagation()">
+              <div class="font-semibold text-slate-800">${escapeHtml(g.jtLongFormatted || g.jtFormatted || '-')}</div>
+              <div class="mt-0.5">${jtBadgeHtml}</div>
+              ${showRowBatas ? `
+                <div class="mt-1.5 flex items-center gap-1">
+                  <span class="text-[10px] text-slate-400">Batas:</span>
                   <input
                     type="text"
                     value="${escapeHtml(g.batasAkhir)}"
-                    data-gkey="${safeKey}"
-                    onchange="updateGroupBatasAkhir(this.getAttribute('data-gkey'), this.value)"
-                    placeholder="dd-mm-yyyy"
-                    class="w-24 text-[11px] font-semibold text-rose-700 bg-rose-50/60 hover:bg-white focus:bg-white border border-rose-200 focus:border-pegadaian-500 rounded px-1.5 py-0.5"
+                    onchange="updateRowBatasAkhir('${escapeHtml(g.key)}', this.value)"
+                    class="w-24 text-[10px] font-semibold text-rose-700 bg-rose-50/60 border border-rose-200 rounded px-1.5 py-0.5 focus:bg-white focus:border-pegadaian-500"
                   />
                 </div>
               ` : ''}
             </td>
 
-            <!-- Kolom Nomor WA -->
-            <td class="py-3 px-3 align-top whitespace-nowrap" onclick="event.stopPropagation()">
-              ${g.activePhone ? `
-                <div class="font-mono font-semibold text-xs ${g.isValidMobile ? 'text-slate-800' : 'text-amber-700'}">
-                  ${escapeHtml(g.activePhone.display)}
-                </div>
-              ` : `
-                <div class="text-xs italic text-slate-400">Tidak ada nomor</div>
-              `}
-              ${!g.isValidMobile ? `<span class="inline-block mt-1 text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded-md">Bukan No. HP</span>` : ''}
-              ${g.phones.length > 1 ? `
-                <label class="mt-1.5 inline-flex items-center gap-1.5 text-[10px] font-semibold text-pegadaian-700 bg-pegadaian-50 border border-pegadaian-200 px-2 py-0.5 rounded-md cursor-pointer">
-                  <input
-                    type="checkbox"
-                    ${phoneChoiceIdx === 1 ? 'checked' : ''}
-                    data-gkey="${safeKey}"
-                    onchange="togglePhoneChoice(this.getAttribute('data-gkey'))"
-                    class="w-3 h-3 text-pegadaian-600 rounded"
-                  />
-                  <span>Pakai HP ke-2</span>
-                </label>
-              ` : ''}
-            </td>
-
-            <!-- Kolom Jatuh Tempo -->
-            <td class="py-3 px-3 align-top whitespace-nowrap">
-              <div class="font-semibold text-slate-800 text-xs">
-                ${escapeHtml(formatDateLongID(g.jtDate || g.jtFormatted) || '-')}
-              </div>
-              <div class="mt-1">${relativeBadge}</div>
-            </td>
-
-            <!-- Kolom Aksi Kirim -->
-            <td class="py-3 px-4 align-top text-right whitespace-nowrap" onclick="event.stopPropagation()">
-              <div class="inline-flex items-center gap-1.5">
+            <!-- Aksi Kirim -->
+            <td class="py-3 px-4 text-right align-top whitespace-nowrap" onclick="event.stopPropagation()">
+              <div class="inline-flex flex-col sm:flex-row items-end sm:items-center gap-1.5">
                 <button
                   type="button"
-                  data-gkey="${safeKey}"
-                  onclick="copyGroupMessage(this.getAttribute('data-gkey'))"
-                  title="Salin teks pesan WA"
-                  class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
+                  onclick="copyMessageByKey('${escapeHtml(g.key)}')"
+                  class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                 >
                   Salin
                 </button>
@@ -3553,16 +3807,13 @@ _Abaikan jika sudah melakukan pembayaran_`
                     href="${escapeHtml(g.waUrl)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-gkey="${safeKey}"
-                    onclick="markGroupAsSent(this.getAttribute('data-gkey'))"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-white ${isSent ? 'bg-blue-600 hover:bg-blue-700' : 'bg-pegadaian-600 hover:bg-pegadaian-700'} rounded-lg shadow-xs transition"
+                    onclick="markSentOnSendClick('${escapeHtml(g.key)}')"
+                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-white ${isSent ? 'bg-blue-600 hover:bg-blue-700' : 'bg-pegadaian-600 hover:bg-pegadaian-700'} px-3 py-1.5 rounded-lg shadow-xs transition"
                   >
                     <span>${isSent ? 'Kirim Ulang' : 'Kirim WA'}</span>
                   </a>
                 ` : `
-                  <span class="px-2.5 py-1.5 text-[11px] font-medium text-slate-400 bg-slate-100 rounded-lg cursor-not-allowed">
-                    No. Invalid
-                  </span>
+                  <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2.5 py-1.5 rounded-lg">No. Tidak Valid</span>
                 `}
               </div>
             </td>
@@ -3572,139 +3823,160 @@ _Abaikan jika sudah melakukan pembayaran_`
     }
 
     function formatWhatsAppBubbleHtml(rawText) {
-      const escaped = escapeHtml(rawText || '');
-      return escaped
-        .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')
-        .replace(/_([^_\n]+)_/g, '<em>$1</em>')
-        .replace(/\n/g, '<br>');
+      let safe = escapeHtml(rawText);
+      safe = safe.replace(/\*([^*]+)\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/_([^_]+)_/g, '<em>$1</em>');
+      safe = safe.replace(/\n/g, '<br />');
+      return safe;
     }
 
-    function updatePreviewPanel() {
+    function renderPreview() {
+      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey) || null;
       const avatarEl = document.getElementById('preview-avatar');
       const nameEl = document.getElementById('preview-recipient-name');
       const phoneEl = document.getElementById('preview-recipient-phone');
       const bubbleEl = document.getElementById('preview-bubble-text');
       const timeEl = document.getElementById('preview-time');
-      const copyBtn = document.getElementById('preview-btn-copy');
       const sendBtn = document.getElementById('preview-btn-send');
 
-      const g = state.groupedItems.find(item => item.key === state.selectedGroupKey);
       const now = new Date();
-      const timeNow = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      if (timeEl) timeEl.textContent = `${timeNow} ✓✓`;
+      timeEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ✓✓`;
 
-      if (!g) {
-        if (avatarEl) avatarEl.textContent = 'PG';
-        if (nameEl) nameEl.textContent = 'Pratinjau Pesan WhatsApp';
-        if (phoneEl) phoneEl.textContent = 'Belum ada nasabah terpilih';
-        if (bubbleEl) {
-          bubbleEl.innerHTML = 'Silakan unggah file (.xlsx/.csv/.pdf) atau klik <strong>"Muat Contoh"</strong> untuk melihat tampilan pesan WhatsApp.';
-        }
-        if (copyBtn) copyBtn.disabled = true;
-        if (sendBtn) {
-          sendBtn.href = '#';
-          sendBtn.classList.add('opacity-50', 'pointer-events-none');
-        }
+      if (!grp) {
+        avatarEl.textContent = 'PG';
+        nameEl.textContent = 'Pratinjau Pesan WhatsApp';
+        phoneEl.textContent = 'Belum ada nasabah terpilih';
+        bubbleEl.innerHTML = 'Silakan masukkan data nasabah di Halaman 1 (<strong>1. Sumber Data Nasabah</strong>) lalu klik <strong>"Lanjut ke Generator &amp; Pengirim WA"</strong>.';
+        sendBtn.href = '#';
+        sendBtn.classList.add('opacity-50', 'pointer-events-none');
         return;
       }
 
-      const initials = g.nama
-        .split(/\s+/)
+      const initials = grp.nama
+        .split(' ')
         .filter(Boolean)
         .slice(0, 2)
         .map(w => w[0].toUpperCase())
         .join('') || 'PG';
 
-      if (avatarEl) avatarEl.textContent = initials;
-      if (nameEl) nameEl.textContent = g.nama;
-      if (phoneEl) {
-        phoneEl.textContent = g.activePhone
-          ? `${g.activePhone.display} • ${g.isValidMobile ? 'WhatsApp Aktif' : 'Bukan Nomor HP'}`
-          : 'Tidak ada nomor telepon';
-      }
-      if (bubbleEl) bubbleEl.innerHTML = formatWhatsAppBubbleHtml(g.message);
-      if (copyBtn) copyBtn.disabled = false;
+      avatarEl.textContent = initials;
+      nameEl.textContent = grp.nama;
+      phoneEl.textContent = grp.activePhone
+        ? `${grp.activePhone.display}${grp.isValidMobile ? '' : ' (Bukan No. HP)'}`
+        : 'Nomor telepon kosong';
 
-      if (sendBtn) {
-        if (g.isValidMobile) {
-          sendBtn.href = g.waUrl;
-          sendBtn.classList.remove('opacity-50', 'pointer-events-none');
-        } else {
-          sendBtn.href = '#';
-          sendBtn.classList.add('opacity-50', 'pointer-events-none');
-        }
+      bubbleEl.innerHTML = formatWhatsAppBubbleHtml(grp.message);
+
+      if (grp.isValidMobile) {
+        sendBtn.href = grp.waUrl;
+        sendBtn.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        sendBtn.href = '#';
+        sendBtn.classList.add('opacity-50', 'pointer-events-none');
       }
     }
 
-    function selectGroupByKey(gKey) {
-      state.selectedGroupKey = gKey;
+    // ==================== USER INTERACTIONS HALAMAN 2 ====================
+    function handleProdukFilterChange() {
+      const val = document.getElementById('filter-produk')?.value || 'all';
+      if (val !== 'all' && PRESET_CONFIGS[val]) {
+        const editorText = document.getElementById('template-editor')?.value || '';
+        selectPreset(val, isDefaultPresetTemplate(editorText));
+      } else {
+        renderTable();
+      }
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function toggleJatuhTempoSort() {
+      const select = document.getElementById('sort-jatuh-tempo');
+      if (!select) return;
+      if (select.value === 'jt_asc') {
+        select.value = 'jt_desc';
+      } else if (select.value === 'jt_desc') {
+        select.value = 'default';
+      } else {
+        select.value = 'jt_asc';
+      }
       renderTable();
-      updatePreviewPanel();
       scheduleSaveWorkspace(['main']);
     }
 
-    function toggleSentStatus(gKey) {
-      if (state.sentStatusMap[gKey]) {
-        delete state.sentStatusMap[gKey];
-      } else {
+    function selectNasabah(key) {
+      state.selectedGroupKey = key;
+      renderTable();
+      renderPreview();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function toggleSecondPhone(key, useSecond) {
+      state.phoneChoiceMap[key] = useSecond ? 1 : 0;
+      state.selectedGroupKey = key;
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+      showToast(useSecond ? 'Beralih ke Nomor HP ke-2.' : 'Menggunakan Nomor HP ke-1.');
+    }
+
+    function updateRowBatasAkhir(key, newVal) {
+      state.batasOverrideMap[key] = newVal.trim();
+      state.selectedGroupKey = key;
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main']);
+    }
+
+    function toggleChecklist(key, isChecked) {
+      if (isChecked) {
         const now = new Date();
-        state.sentStatusMap[gKey] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      }
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function markGroupAsSent(gKey) {
-      const now = new Date();
-      state.sentStatusMap[gKey] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      state.selectedGroupKey = gKey;
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function togglePhoneChoice(gKey) {
-      state.phoneChoiceMap[gKey] = state.phoneChoiceMap[gKey] === 1 ? 0 : 1;
-      recomputeAndRender();
-      scheduleSaveWorkspace(['main']);
-    }
-
-    function updateGroupBatasAkhir(gKey, val) {
-      const trimmed = String(val || '').trim();
-      if (trimmed) {
-        state.batasOverrideMap[gKey] = trimmed;
+        state.sentStatusMap[key] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       } else {
-        delete state.batasOverrideMap[gKey];
+        delete state.sentStatusMap[key];
       }
-      recomputeAndRender();
+      updateSummaryStats();
+      renderTable();
       scheduleSaveWorkspace(['main']);
     }
 
-    function copyGroupMessage(gKey) {
-      const g = state.groupedItems.find(item => item.key === gKey);
-      if (!g) return;
-      copyTextToClipboard(g.message, `Pesan untuk ${g.nama} berhasil disalin!`);
-    }
-
-    function copySelectedMessage() {
-      if (!state.selectedGroupKey) return;
-      copyGroupMessage(state.selectedGroupKey);
-    }
-
-    function handlePreviewSendClick(event) {
-      const g = state.groupedItems.find(item => item.key === state.selectedGroupKey);
-      if (!g || !g.isValidMobile) {
-        event.preventDefault();
-        showToast('Nomor nasabah ini bukan nomor HP WhatsApp yang valid.', 'warning');
-        return;
-      }
-      markGroupAsSent(g.key);
+    function markSentOnSendClick(key) {
+      const now = new Date();
+      state.sentStatusMap[key] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.selectedGroupKey = key;
+      updateSummaryStats();
+      renderTable();
+      renderPreview();
+      scheduleSaveWorkspace(['main']);
     }
 
     function resetSentHistory() {
       state.sentStatusMap = {};
-      recomputeAndRender();
+      updateSummaryStats();
+      renderTable();
       scheduleSaveWorkspace(['main']);
-      showToast('Semua tanda Checklist terkirim telah direset.');
+      showToast('Semua tanda Checklist telah direset.');
+    }
+
+    function copyMessageByKey(key) {
+      const grp = state.groupedItems.find(g => g.key === key);
+      if (!grp) return;
+      copyTextToClipboard(grp.message, `Pesan untuk ${grp.nama} berhasil disalin!`);
+    }
+
+    function copySelectedMessage() {
+      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey);
+      if (!grp) {
+        showToast('Pilih nasabah terlebih dahulu.', 'warning');
+        return;
+      }
+      copyTextToClipboard(grp.message, `Pesan untuk ${grp.nama} berhasil disalin!`);
+    }
+
+    function handlePreviewSendClick(e) {
+      const grp = state.groupedItems.find(g => g.key === state.selectedGroupKey);
+      if (!grp || !grp.isValidMobile) {
+        e.preventDefault();
+        showToast('Nomor HP nasabah tidak valid untuk WhatsApp.', 'warning');
+        return;
+      }
+      markSentOnSendClick(grp.key);
     }
 
     function exportExcelBlast() {
@@ -3717,30 +3989,26 @@ _Abaikan jika sudah melakukan pembayaran_`
         return;
       }
 
-      const matrix = [[
-        'No',
-        'Nama Nasabah',
-        'No. Surat',
-        'Total Uang Pinjaman',
-        'Nomor WA',
-        'Jatuh Tempo',
-        'Batas Akhir',
-        'Status Nomor',
-        'Checklist Terkirim',
-        'Isi Pesan WA',
-        'Link WhatsApp'
-      ]];
+      const headers = [
+        'No', 'Nama Nasabah', 'No. Surat', 'Uang Pinjaman', 'Nomor WA Aktif',
+        'Tgl. Jatuh Tempo', 'Batas Akhir', 'Status Nomor', 'Checklist Terkirim',
+        'Pesan WhatsApp', 'Link Direct WA'
+      ];
 
+      const matrix = [headers];
       state.groupedItems.forEach((g, idx) => {
-        const upExport = g.totalPinjaman;
+        const upExport = g.credits.length === 1
+          ? (g.credits[0]?.pinjaman || 0)
+          : g.credits.map(c => formatRupiah(c.pinjaman)).join(', ');
+
         matrix.push([
           idx + 1,
           g.nama,
           g.credits.map(c => c.noSbg).join(', '),
           upExport,
           g.activePhone ? g.activePhone.display : '',
-          formatDateLongID(g.jtDate || g.jtFormatted),
-          g.batasAkhir ? (formatDateID(parseFlexibleDate(g.batasAkhir)) || g.batasAkhir) : '-',
+          g.jtLongFormatted || g.jtFormatted,
+          g.batasAkhir || '-',
           g.isValidMobile ? 'Siap Kirim' : 'Bukan No. HP',
           state.sentStatusMap[g.key] ? `Sudah (${state.sentStatusMap[g.key]})` : 'Belum',
           g.message,
@@ -3751,8 +4019,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       const ws = XLSX.utils.aoa_to_sheet(matrix);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Laporan WA Blast');
-      XLSX.writeFile(wb, `Laporan_WA_Reminder_Pegadaian_${formatDateID(new Date())}.xlsx`);
-      showToast('Laporan Excel (.xlsx) berhasil diunduh!');
+      XLSX.writeFile(wb, `Laporan_WA_Pegadaian_${formatDateID(new Date())}.xlsx`);
+      showToast('Laporan Excel (.xlsx) berhasil diekspor!');
     }
   </script>
 </body>
