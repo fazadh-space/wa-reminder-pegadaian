@@ -1,5 +1,5 @@
 /* Service Worker - Pegadaian WA Reminder & Konverter PDF */
-const CACHE_NAME = 'pegadaian-wa-pwa-v2';
+const CACHE_NAME = 'pegadaian-wa-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,11 +7,24 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
+const TRUSTED_CDN_HOSTS = [
+  'cdn.tailwindcss.com',
+  'cdnjs.cloudflare.com',
+  'cdn.sheetjs.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(CORE_ASSETS).catch(() => Promise.resolve());
+      // Simpan aset satu per satu: satu aset gagal tidak membatalkan yang lain,
+      // tetapi kegagalannya tetap tercatat di console.
+      return Promise.all(
+        CORE_ASSETS.map((url) =>
+          cache.add(url).catch((err) => console.warn('[SW] Gagal cache:', url, err))
+        )
+      );
     })
   );
   self.skipWaiting();
@@ -41,8 +54,14 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((networkResp) => {
-          const copy = networkResp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          // Hanya simpan respons sukses dari halaman aplikasi sendiri, agar halaman 404,
+          // error server, atau halaman login Wi-Fi publik tidak menimpa cache offline.
+          const isAppPage = reqUrl.origin === self.location.origin &&
+            (reqUrl.pathname.endsWith('/') || reqUrl.pathname.endsWith('/index.html'));
+          if (networkResp.ok && !networkResp.redirected && isAppPage) {
+            const copy = networkResp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
           return networkResp;
         })
         .catch(() => caches.match('./index.html'))
@@ -55,7 +74,12 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cachedResp) => {
       const fetchPromise = fetch(event.request)
         .then((networkResp) => {
-          if (networkResp && (networkResp.status === 200 || networkResp.type === 'opaque')) {
+          // Respons opaque (tanpa CORS) tidak bisa diperiksa statusnya, jadi hanya disimpan
+          // bila berasal dari CDN library yang memang dipakai aplikasi (agar tetap jalan offline).
+          const isTrustedCdn = TRUSTED_CDN_HOSTS.includes(reqUrl.hostname);
+          const isOkResp = networkResp && networkResp.status === 200;
+          const isTrustedOpaque = networkResp && networkResp.type === 'opaque' && isTrustedCdn;
+          if (isOkResp || isTrustedOpaque) {
             const copy = networkResp.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }

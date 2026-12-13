@@ -14,8 +14,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Pegadaian WA" />
   <link rel="manifest" id="pwa-manifest-link" href="./manifest.json" />
-  <link rel="icon" type="image/png" id="favicon-link" href="" />
-  <link rel="apple-touch-icon" id="apple-touch-icon-link" href="" />
+  <link rel="icon" type="image/png" id="favicon-link" href="./icon-192.png?v=3" />
+  <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon-192.png?v=3" />
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,8 +23,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (xlsx) v0.18.5 untuk baca & ekspor Excel/CSV -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- SheetJS (xlsx) v0.20.3 (CDN resmi SheetJS) untuk baca & ekspor Excel/CSV.
+       Versi 0.18.5 di cdnjs rentan CVE-2023-30533 & CVE-2024-22363 saat membaca file Excel berbahaya. -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
@@ -773,9 +774,9 @@
 
       <!-- SECTION 2: STATISTIK RINGKAS & TOOLBAR AKSI -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <!-- Kartu Statistik -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+        <div class="flex flex-col gap-4">
+          <!-- Kartu Statistik (selalu satu baris penuh agar tidak terjepit toolbar di desktop) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full">
             <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2">
               <div class="text-[11px] font-medium text-slate-500">Total Pesan Unik</div>
               <div id="stat-total" class="text-lg font-bold text-slate-800">0</div>
@@ -795,7 +796,7 @@
           </div>
 
           <!-- Filter & Tombol Ekspor -->
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 lg:justify-end">
             <div class="relative flex-1 sm:flex-initial">
               <input
                 type="text"
@@ -1246,13 +1247,15 @@
     }
 
     async function initPwaSupport() {
-      const icon192Url = generatePwaPngDataUrl(192);
+      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+      // Favicon tab memakai ikon PWA yang sama (icon-192.png). Jika dibuka lokal (file://),
+      // gunakan ikon yang digambar di canvas sebagai cadangan.
+      const icon192Url = isHttp ? './icon-192.png?v=3' : generatePwaPngDataUrl(192);
       const favEl = document.getElementById('favicon-link');
       const appleEl = document.getElementById('apple-touch-icon-link');
       if (favEl) favEl.href = icon192Url;
       if (appleEl) appleEl.href = icon192Url;
-
-      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
       if (isHttp && 'serviceWorker' in navigator) {
         try {
           const swCheck = await fetch('./sw.js', { method: 'HEAD' });
@@ -1741,7 +1744,15 @@ _Abaikan jika sudah melakukan pembayaran_`
       const parts = String(rawTelp)
         .split(/[/,;|\\\n]+/)
         .map(p => p.trim())
-        .filter(Boolean);
+        .filter(Boolean)
+        // Dua nomor yang hanya dipisah spasi (mis. "0812xxx 0813xxx") dipecah,
+        // tanpa memecah satu nomor yang ditulis berspasi (mis. "0812 3456 7890").
+        .flatMap(p => {
+          if (p.replace(/\D/g, '').length <= 15) return [p];
+          const chunks = p.split(/\s+/).filter(Boolean);
+          const allLookLikePhones = chunks.length > 1 && chunks.every(c => c.replace(/\D/g, '').length >= 9);
+          return allLookLikePhones ? chunks : [p];
+        });
 
       const results = [];
       for (const part of parts) {
@@ -2361,7 +2372,9 @@ _Abaikan jika sudah melakukan pembayaran_`
       const arrayBuffer = await file.arrayBuffer();
       const loadingTask = pdfjsLib.getDocument({
         data: arrayBuffer,
-        disableWorker: !pdfWorkerReady
+        disableWorker: !pdfWorkerReady,
+        // Mitigasi CVE-2024-4367 (eksekusi JavaScript via font PDF berbahaya) pada PDF.js 3.x
+        isEvalSupported: false
       });
       const pdf = await loadingTask.promise;
 
@@ -3729,13 +3742,13 @@ _Abaikan jika sudah melakukan pembayaran_`
         const showRowBatas = g.productKey === 'emas' ? false : (g.productKey === 'kca' || g.productKey === 'fleksi' ? true : hasBatas);
 
         return `
-          <tr onclick="selectNasabah('${escapeHtml(g.key)}')" class="${rowBg} transition cursor-pointer">
+          <tr data-key="${escapeHtml(g.key)}" onclick="selectNasabah(this.dataset.key)" class="${rowBg} transition cursor-pointer">
             <!-- Checklist -->
             <td class="py-3 px-3 text-center align-top" onclick="event.stopPropagation()">
               <input
                 type="checkbox"
                 ${isSent ? 'checked' : ''}
-                onchange="toggleChecklist('${escapeHtml(g.key)}', this.checked)"
+                data-key="${escapeHtml(g.key)}" onchange="toggleChecklist(this.dataset.key, this.checked)"
                 class="w-4 h-4 text-pegadaian-600 rounded border-slate-300 focus:ring-pegadaian-500 cursor-pointer mt-0.5"
               />
               ${isSent ? `<div class="text-[9px] text-blue-600 font-semibold mt-0.5 leading-tight">${escapeHtml(sentTime)}</div>` : ''}
@@ -3766,7 +3779,7 @@ _Abaikan jika sudah melakukan pembayaran_`
                     <input
                       type="checkbox"
                       ${usingSecond ? 'checked' : ''}
-                      onchange="toggleSecondPhone('${escapeHtml(g.key)}', this.checked)"
+                      data-key="${escapeHtml(g.key)}" onchange="toggleSecondPhone(this.dataset.key, this.checked)"
                       class="w-3 h-3 text-pegadaian-600 rounded"
                     />
                     <span>Pakai HP ke-2</span>
@@ -3785,7 +3798,7 @@ _Abaikan jika sudah melakukan pembayaran_`
                   <input
                     type="text"
                     value="${escapeHtml(g.batasAkhir)}"
-                    onchange="updateRowBatasAkhir('${escapeHtml(g.key)}', this.value)"
+                    data-key="${escapeHtml(g.key)}" onchange="updateRowBatasAkhir(this.dataset.key, this.value)"
                     class="w-24 text-[10px] font-semibold text-rose-700 bg-rose-50/60 border border-rose-200 rounded px-1.5 py-0.5 focus:bg-white focus:border-pegadaian-500"
                   />
                 </div>
@@ -3797,7 +3810,7 @@ _Abaikan jika sudah melakukan pembayaran_`
               <div class="inline-flex flex-col sm:flex-row items-end sm:items-center gap-1.5">
                 <button
                   type="button"
-                  onclick="copyMessageByKey('${escapeHtml(g.key)}')"
+                  data-key="${escapeHtml(g.key)}" onclick="copyMessageByKey(this.dataset.key)"
                   class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                 >
                   Salin
@@ -3807,7 +3820,7 @@ _Abaikan jika sudah melakukan pembayaran_`
                     href="${escapeHtml(g.waUrl)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    onclick="markSentOnSendClick('${escapeHtml(g.key)}')"
+                    data-key="${escapeHtml(g.key)}" onclick="markSentOnSendClick(this.dataset.key)"
                     class="inline-flex items-center gap-1 text-[11px] font-semibold text-white ${isSent ? 'bg-blue-600 hover:bg-blue-700' : 'bg-pegadaian-600 hover:bg-pegadaian-700'} px-3 py-1.5 rounded-lg shadow-xs transition"
                   >
                     <span>${isSent ? 'Kirim Ulang' : 'Kirim WA'}</span>
