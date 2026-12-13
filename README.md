@@ -18,9 +18,10 @@ Aplikasi web progresif (PWA) untuk petugas unit Pegadaian: mengubah laporan jatu
 **Halaman 2 – Generator & Pengirim Pesan WA**
 - Template pesan per produk dengan variabel: `{Sapaan}`, `{Nama}`, `{Unit}`, `{Produk}`, `{StatusJT}`, `{JatuhTempo}`, `{BatasAkhir}`, `{DaftarKredit}`
 - Penggabungan beberapa kredit milik nasabah yang sama menjadi satu pesan
-- Deteksi nomor HP (format `08…`, `628…`, `+62…`), pilihan HP ke-2
+- Deteksi nomor HP (format `08…`, `628…`, `+62…`), pilihan HP ke-2 (otomatis dipakai jika HP ke-1 bermasalah)
+- Validasi nomor otomatis & tanda **Tidak ada WA** (lihat [Validasi nomor WhatsApp](#validasi-nomor-whatsapp))
 - Tombol **Kirim WA** (membuka `wa.me`), **Salin**, dan checklist terkirim
-- Filter status/produk, pencarian, urutan jatuh tempo, ekspor laporan Excel
+- Filter status/produk, pencarian, urutan jatuh tempo, ekspor laporan Excel (termasuk kolom **Status Nomor** & **Catatan Nomor**)
 - Impor/ekspor konfigurasi template (`.json`)
 
 **Lainnya**
@@ -29,10 +30,38 @@ Aplikasi web progresif (PWA) untuk petugas unit Pegadaian: mengubah laporan jatu
 
 ---
 
+## Validasi nomor WhatsApp
+
+Nomor dicek otomatis saat data dimuat. Nomor yang bermasalah masuk kategori **Nomor Bermasalah** dan tidak bisa dikirim. Alasannya tampil di tabel, pratinjau, dan ekspor Excel.
+
+| Kondisi | Contoh | Hasil |
+|---|---|---|
+| Telp rumah/kantor | `021-7294123` | Tidak bisa dikirim |
+| Nomor bebas pulsa / layanan | `0800 1234 567` | Tidak bisa dikirim |
+| Panjang tidak wajar (HP Indonesia 10–13 digit dengan awalan 0) | `08123456` | Tidak bisa dikirim |
+| Nomor contoh / palsu (angka berulang atau berurutan) | `081111111111`, `081234567890` | Tidak bisa dikirim |
+| Ditandai **Tidak ada WA** oleh petugas | — | Tidak bisa dikirim |
+| Awalan operator tidak dikenal | `0841…` | Bisa dikirim, diberi peringatan |
+| Satu nomor dipakai beberapa nasabah berbeda | — | Bisa dikirim, diberi peringatan |
+
+**Kenapa tidak bisa otomatis mengecek nomor terdaftar di WhatsApp?** WhatsApp tidak menyediakan API resmi untuk mengecek apakah sebuah nomor terdaftar. Cara tidak resmi berisiko membuat nomor WhatsApp unit diblokir, butuh server, dan mengharuskan data nasabah dikirim ke luar perangkat. Karena itu aplikasi ini memakai tanda manual yang diingat.
+
+**Cara memakai tanda "Tidak ada WA":**
+1. Tekan **Kirim WA**. Jika WhatsApp menampilkan pesan bahwa nomor tidak terdaftar, kembali ke aplikasi.
+2. Tekan **Tidak ada WA** di baris nasabah atau di bawah pratinjau pesan.
+3. Nomor itu langsung dilewati. Jika nasabah punya HP ke-2 yang valid, aplikasi otomatis beralih ke nomor tersebut.
+4. Tanda diingat untuk laporan berikutnya, termasuk jika nomor yang sama ditulis dengan format lain (`+62 812-…`). Tanda tetap ada walau daftar dikosongkan.
+5. Jika keliru, tekan **Batalkan tanda**.
+
+> Tanda **Tidak ada WA** tersimpan per perangkat/browser. Tanda di HP tidak otomatis muncul di komputer, dan sebaliknya.
+
+---
+
 ## Privasi & keamanan data
 
 - File yang diunggah **tidak pernah dikirim** ke server mana pun; semua pemrosesan terjadi di browser.
 - Data nasabah tersimpan di **IndexedDB browser perangkat yang dipakai**, tanpa enkripsi. Gunakan tombol **Kosongkan Daftar** setelah selesai, terutama di komputer/HP bersama.
+- Daftar nomor bertanda **Tidak ada WA** (hanya nomor dan tanggal ditandai, tanpa nama) disimpan terpisah dan tidak ikut terhapus oleh **Kosongkan Daftar**. Untuk menghapusnya, hapus data situs di pengaturan browser.
 - Pesan WhatsApp dikirim oleh pengguna sendiri lewat aplikasi WhatsApp (`wa.me`); aplikasi ini tidak mengirim pesan otomatis.
 - Pembaca PDF dijalankan dengan `isEvalSupported: false` (mitigasi CVE-2024-4367).
 
