@@ -1,5 +1,5 @@
 /* Service Worker - Pegadaian WA Reminder & Konverter PDF */
-const CACHE_NAME = 'pegadaian-wa-pwa-v4';
+const CACHE_NAME = 'pegadaian-wa-pwa-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
