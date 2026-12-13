@@ -84,7 +84,7 @@ python3 -m http.server 8000
 | Ikon aplikasi | `icon-192.png` / `icon-512.png` (nama file sama persis) | Naikkan `CACHE_NAME` |
 | Library di `assets/vendor/` | file library yang diganti | Naikkan `CACHE_NAME` |
 
-**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v6` → `pegadaian-wa-pwa-v7`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
+**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v7` → `pegadaian-wa-pwa-v8`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
 
 ### Build ulang CSS Tailwind
 
@@ -110,7 +110,7 @@ Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/c
 | [Tailwind CSS](https://tailwindcss.com) | 3.4.19 | Gaya tampilan (build time) | MIT |
 | [Inter](https://rsms.me/inter/) via Fontsource | 5.x | Font | SIL OFL 1.1 (`assets/fonts/LICENSE-Inter-OFL.txt`) |
 
-Jika `assets/vendor/xlsx.full.min.js` tidak ada, aplikasi otomatis memuat SheetJS 0.20.3 dari CDN resmi `cdn.sheetjs.com` sebagai cadangan. Unduh file resminya dari <https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js>. Jangan memakai paket `xlsx` dari npm, karena versinya berhenti di 0.18.5 yang rentan.
+Untuk memperbarui SheetJS, unduh file resminya dari `cdn.sheetjs.com` (mis. <https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js>) dan ganti `assets/vendor/xlsx.full.min.js`. Jangan memakai paket `xlsx` dari npm, karena versinya berhenti di 0.18.5 yang rentan.
 
 ---
 

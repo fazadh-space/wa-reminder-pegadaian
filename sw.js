@@ -1,5 +1,5 @@
 /* Service Worker - Pegadaian WA Reminder & Konverter PDF */
-const CACHE_NAME = 'pegadaian-wa-pwa-v6';
+const CACHE_NAME = 'pegadaian-wa-pwa-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,11 +15,8 @@ const CORE_ASSETS = [
   './assets/vendor/pdf.worker.min.js',
   './assets/vendor/xlsx.full.min.js'
 ];
-// Semua library sudah lokal. Satu-satunya CDN tersisa adalah cadangan SheetJS,
-// dipakai hanya jika assets/vendor/xlsx.full.min.js belum diunggah.
-const TRUSTED_CDN_HOSTS = [
-  'cdn.sheetjs.com'
-];
+// Semua library sudah lokal; tidak ada CDN pihak ketiga yang perlu di-cache.
+const TRUSTED_CDN_HOSTS = [];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

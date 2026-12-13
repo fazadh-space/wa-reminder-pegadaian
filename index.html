@@ -19,14 +19,8 @@
 
   <!-- CSS aplikasi (Tailwind hasil build + font Inter lokal). Sumber: tailwind/input.css -->
   <link rel="stylesheet" href="./assets/css/app.css?v=6" />
-  <!-- SheetJS (xlsx) v0.20.3 untuk baca & ekspor Excel/CSV (lokal).
-       Jika file lokal belum ada, otomatis memakai CDN resmi SheetJS sebagai cadangan. -->
+  <!-- SheetJS (xlsx) v0.20.3 untuk baca & ekspor Excel/CSV (lokal) -->
   <script src="./assets/vendor/xlsx.full.min.js"></script>
-  <script>
-    if (typeof XLSX === 'undefined') {
-      document.write('<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"><\/script>');
-    }
-  </script>
   <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
   <script src="./assets/vendor/pdf.min.js"></script>
   <style>
