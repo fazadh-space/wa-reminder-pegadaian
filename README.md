@@ -84,7 +84,7 @@ python3 -m http.server 8000
 | Ikon aplikasi | `icon-192.png` / `icon-512.png` (nama file sama persis) | Naikkan `CACHE_NAME` |
 | Library di `assets/vendor/` | file library yang diganti | Naikkan `CACHE_NAME` |
 
-**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v7` → `pegadaian-wa-pwa-v8`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
+**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v8` → `pegadaian-wa-pwa-v9`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
 
 ### Build ulang CSS Tailwind
 
@@ -95,7 +95,7 @@ npm install
 npm run build:css
 ```
 
-Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=6">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
+Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=7">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
 
 > Jika `index.html` disusun dengan class yang dirangkai dari potongan string (mis. `'bg-' + warna`), Tailwind tidak bisa mendeteksinya. Selalu tulis nama kelas utuh.
 

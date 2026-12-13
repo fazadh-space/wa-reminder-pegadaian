@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon-192.png?v=3" />
 
   <!-- CSS aplikasi (Tailwind hasil build + font Inter lokal). Sumber: tailwind/input.css -->
-  <link rel="stylesheet" href="./assets/css/app.css?v=6" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=7" />
   <!-- SheetJS (xlsx) v0.20.3 untuk baca & ekspor Excel/CSV (lokal) -->
   <script src="./assets/vendor/xlsx.full.min.js"></script>
   <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
@@ -756,7 +756,7 @@
               <div id="stat-sent" class="text-lg font-bold text-blue-700">0</div>
             </div>
             <div class="bg-amber-50 border border-amber-200/70 rounded-xl px-3.5 py-2">
-              <div class="text-[11px] font-medium text-amber-700">Bukan No. HP</div>
+              <div class="text-[11px] font-medium text-amber-700">Nomor Bermasalah</div>
               <div id="stat-invalid" class="text-lg font-bold text-amber-700">0</div>
             </div>
           </div>
@@ -781,7 +781,7 @@
               <option value="ready">Belum Checklist</option>
               <option value="sent">Sudah Checklist (Terkirim)</option>
               <option value="merged">Multi-Kredit Digabung</option>
-              <option value="invalid">Bukan No. HP</option>
+              <option value="invalid">Nomor Bermasalah</option>
             </select>
 
             <select
@@ -922,6 +922,15 @@
               class="flex-1 py-2.5 px-3 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition cursor-pointer disabled:opacity-40"
             >
               Salin Teks
+            </button>
+            <button
+              type="button"
+              id="preview-btn-nowa"
+              onclick="toggleNoWaSelected()"
+              title="Tandai jika WhatsApp menyatakan nomor ini tidak terdaftar. Tanda diingat untuk laporan berikutnya."
+              class="py-2.5 px-3 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 rounded-xl transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              Tidak Ada WA
             </button>
             <a
               id="preview-btn-send"
@@ -1504,6 +1513,7 @@ _Abaikan jika sudah melakukan pembayaran_`
       phoneChoiceMap: {},     // groupKey -> 0 atau 1
       batasOverrideMap: {},   // groupKey -> 'dd-mm-yyyy'
       sentStatusMap: {},      // groupKey -> timestamp string
+      noWaMap: {},            // nomor WA (62...) -> tanggal ditandai "Tidak ada WA" (disimpan terpisah, tidak ikut terhapus)
       selectedGroupKey: null,
       activePreset: 'kca'
     };
@@ -1725,33 +1735,93 @@ _Abaikan jika sudah melakukan pembayaran_`
         const digits = part.replace(/\D/g, '');
         if (!digits || digits.length < 7) continue;
 
-        let waNormalized = '';
-        let isMobile = false;
-
-        if (digits.startsWith('628') && digits.length >= 10 && digits.length <= 15) {
-          waNormalized = digits;
-          isMobile = true;
-        } else if (digits.startsWith('08') && digits.length >= 9 && digits.length <= 14) {
-          waNormalized = '62' + digits.slice(1);
-          isMobile = true;
-        } else if (digits.startsWith('8') && digits.length >= 8 && digits.length <= 13) {
-          waNormalized = '62' + digits;
-          isMobile = true;
-        } else {
-          waNormalized = digits;
-          isMobile = false;
-        }
-
-        if (!results.some(r => r.wa === waNormalized)) {
+        const info = classifyIndonesianPhone(digits);
+        if (!results.some(r => r.wa === info.wa)) {
           results.push({
             raw: part,
-            wa: waNormalized,
-            display: isMobile ? ('0' + waNormalized.slice(2)) : part,
-            isMobile
+            wa: info.wa,
+            display: info.local ? ('0' + info.local) : part,
+            isMobile: !info.issue,
+            issue: info.issue,
+            warn: info.warn
           });
         }
       }
       return results;
+    }
+
+    // ==================== VALIDASI NOMOR HP INDONESIA ====================
+    // Awalan seluler yang dikenal (3 digit setelah angka 0): Telkomsel, Indosat, XL, Axis, Tri, Smartfren, Net1.
+    // Nomor dengan awalan lain tetap bisa dikirim, hanya diberi peringatan.
+    const KNOWN_MOBILE_PREFIXES = new Set([
+      '811', '812', '813', '821', '822', '823', '851', '852', '853',
+      '814', '815', '816', '855', '856', '857', '858',
+      '817', '818', '819', '859', '877', '878',
+      '831', '832', '833', '838',
+      '895', '896', '897', '898', '899',
+      '881', '882', '883', '884', '885', '886', '887', '888', '889',
+      '828'
+    ]);
+
+    function hasSequentialRun(str, runLen) {
+      let up = 1;
+      let down = 1;
+      for (let i = 1; i < str.length; i++) {
+        const diff = Number(str[i]) - Number(str[i - 1]);
+        up = diff === 1 ? up + 1 : 1;
+        down = diff === -1 ? down + 1 : 1;
+        if (up >= runLen || down >= runLen) return true;
+      }
+      return false;
+    }
+
+    // Mengembalikan { wa, local, issue, warn }.
+    // issue = alasan nomor tidak bisa dikirim (null jika format HP valid); warn = peringatan ringan.
+    function classifyIndonesianPhone(digits) {
+      let local;
+      if (digits.startsWith('62')) local = digits.slice(2);
+      else if (digits.startsWith('0')) local = digits.slice(1);
+      else local = digits;
+
+      if (!local.startsWith('8')) {
+        const looksLocal = digits.startsWith('0') || digits.startsWith('62');
+        return {
+          wa: digits,
+          local: null,
+          issue: looksLocal ? 'Telp rumah/kantor (bukan HP)' : 'Format nomor tidak dikenal',
+          warn: null
+        };
+      }
+
+      const wa = '62' + local;
+      // Nomor HP Indonesia: 10–13 digit jika ditulis dengan awalan 0 (08xx...)
+      const totalLen = local.length + 1;
+      if (totalLen < 10 || totalLen > 13) {
+        return { wa, local, issue: `Panjang nomor tidak wajar (${totalLen} digit)`, warn: null };
+      }
+      if (local.startsWith('80')) {
+        return { wa, local, issue: 'Nomor bebas pulsa / layanan (bukan HP)', warn: null };
+      }
+      const afterPrefix = local.slice(3);
+      if (/(\d)\1{5,}/.test(local) || hasSequentialRun(afterPrefix, 7)) {
+        return { wa, local, issue: 'Nomor contoh / tidak wajar', warn: null };
+      }
+
+      const prefix = local.slice(0, 3);
+      const warn = KNOWN_MOBILE_PREFIXES.has(prefix) ? null : `Awalan 0${prefix} tidak dikenal`;
+      return { wa, local, issue: null, warn };
+    }
+
+    function isPhoneSendable(phone) {
+      return Boolean(phone && phone.isMobile && !state.noWaMap[phone.wa]);
+    }
+
+    function describePhoneStatus(phones) {
+      const primary = phones.find(isPhoneSendable) || phones[0] || null;
+      if (!primary) return { ok: false, label: 'Nomor kosong' };
+      if (primary.isMobile && state.noWaMap[primary.wa]) return { ok: false, label: 'Tidak ada WA' };
+      if (primary.issue) return { ok: false, label: primary.issue };
+      return { ok: true, label: 'Siap Kirim' };
     }
 
     // Parsing struktur Nomor Kredit:
@@ -1859,6 +1929,10 @@ _Abaikan jika sudah melakukan pembayaran_`
             await AppStorage.saveSection('dataset', datasetPayload);
           }
 
+          if (toSave.includes('nowa')) {
+            await AppStorage.saveSection('nowa', { map: state.noWaMap, updatedAt: Date.now() });
+          }
+
           if (toSave.includes('converter')) {
             const converterPayload = {
               activeSourceSubTab: state.activeSourceSubTab,
@@ -1907,6 +1981,7 @@ _Abaikan jika sudah melakukan pembayaran_`
         const main = saved.main || null;
         const dataset = saved.dataset || null;
         const converter = saved.converter || null;
+        state.noWaMap = (saved.nowa && saved.nowa.map) || {};
 
         // 1. Pulihkan pengaturan & template pesan
         if (main) {
@@ -2605,8 +2680,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       tbody.innerHTML = rows.map((r, idx) => {
         const computedBatas = computeConverterRowBatasAkhir(r);
         const phones = extractPhoneNumbers(r.telp);
-        const primaryPhone = phones.find(p => p.isMobile) || phones[0];
-        const statusLabel = primaryPhone && primaryPhone.isMobile ? 'Siap Kirim' : 'Bukan No. HP';
+        const phoneStatus = describePhoneStatus(phones);
+        const statusLabel = phoneStatus.label;
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
@@ -2623,8 +2698,8 @@ _Abaikan jika sudah melakukan pembayaran_`
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.uangPinjaman)}" onchange="updateConvCell(${idx}, 'uangPinjaman', this.value)" class="w-24 text-xs text-right font-mono font-semibold bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-1.5 px-2"><input type="text" value="${escapeHtml(r.sm)}" onchange="updateConvCell(${idx}, 'sm', this.value)" class="w-20 text-xs text-right font-mono bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-pegadaian-500 rounded px-1.5 py-1" /></td>
             <td class="py-2 px-2.5 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${primaryPhone && primaryPhone.isMobile ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
-                ${statusLabel}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${phoneStatus.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${escapeHtml(statusLabel)}
               </span>
             </td>
             ${hasBatas ? `
@@ -2711,8 +2786,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       state.converter.rows.forEach((r, idx) => {
         const computedBatas = computeConverterRowBatasAkhir(r);
         const phones = extractPhoneNumbers(r.telp);
-        const primaryPhone = phones.find(p => p.isMobile) || phones[0];
-        const statusLabel = primaryPhone && primaryPhone.isMobile ? 'Siap Kirim' : 'Bukan No. HP';
+        const phoneStatus = describePhoneStatus(phones);
+        const statusLabel = phoneStatus.label;
 
         const baseRow = [
           idx + 1,
@@ -3471,10 +3546,25 @@ _Abaikan jika sudah melakukan pembayaran_`
       });
 
       groups.forEach((grp) => {
-        const choiceIdx = state.phoneChoiceMap[grp.key] === 1 && grp.phones.length > 1 ? 1 : 0;
+        // Pilihan manual (Pakai HP ke-2) diutamakan; jika belum dipilih, otomatis pakai nomor pertama yang bisa dikirim.
+        const explicitChoice = state.phoneChoiceMap[grp.key];
+        let choiceIdx = 0;
+        if (explicitChoice === 1 && grp.phones.length > 1) choiceIdx = 1;
+        else if (explicitChoice !== 0) {
+          const autoIdx = grp.phones.findIndex(isPhoneSendable);
+          choiceIdx = autoIdx >= 0 ? autoIdx : 0;
+        }
         const activePhoneObj = grp.phones[choiceIdx] || grp.phones[0] || null;
         grp.activePhone = activePhoneObj;
-        grp.isValidMobile = Boolean(activePhoneObj && activePhoneObj.isMobile);
+        grp.activePhoneIdx = activePhoneObj ? grp.phones.indexOf(activePhoneObj) : -1;
+        grp.noWaDate = activePhoneObj ? (state.noWaMap[activePhoneObj.wa] || '') : '';
+        grp.isValidMobile = isPhoneSendable(activePhoneObj);
+        grp.phoneProblem = !activePhoneObj
+          ? 'Nomor kosong'
+          : grp.noWaDate
+            ? `Tidak terdaftar WA (ditandai ${grp.noWaDate})`
+            : (activePhoneObj.issue || '');
+        grp.phoneWarnings = activePhoneObj && activePhoneObj.warn ? [activePhoneObj.warn] : [];
 
         let diffDays = null;
         let statusJtText = 'akan jatuh tempo pada tanggal';
@@ -3535,6 +3625,20 @@ _Abaikan jika sudah melakukan pembayaran_`
         grp.waUrl = grp.isValidMobile
           ? `https://wa.me/${activePhoneObj.wa}?text=${encodeURIComponent(finalMessage)}`
           : '#';
+      });
+
+      // Peringatan: satu nomor dipakai beberapa nasabah berbeda
+      const namesByWa = new Map();
+      groups.forEach((grp) => {
+        if (!grp.activePhone || !grp.activePhone.isMobile) return;
+        const nm = String(grp.nama).toUpperCase().replace(/\s+/g, ' ').trim();
+        if (!namesByWa.has(grp.activePhone.wa)) namesByWa.set(grp.activePhone.wa, new Set());
+        namesByWa.get(grp.activePhone.wa).add(nm);
+      });
+      groups.forEach((grp) => {
+        if (!grp.activePhone || !grp.activePhone.isMobile) return;
+        const n = namesByWa.get(grp.activePhone.wa)?.size || 0;
+        if (n > 1) grp.phoneWarnings.push(`Nomor dipakai ${n} nasabah berbeda`);
       });
 
       state.groupedItems = groups;
@@ -3661,7 +3765,7 @@ _Abaikan jika sudah melakukan pembayaran_`
         const sentTime = state.sentStatusMap[g.key];
         const isSent = Boolean(sentTime);
         const hasSecondPhone = g.phones.length > 1;
-        const usingSecond = state.phoneChoiceMap[g.key] === 1 && hasSecondPhone;
+        const usingSecond = hasSecondPhone && g.activePhoneIdx === 1;
 
         let rowBg = 'hover:bg-slate-50';
         if (isSelected) rowBg = 'bg-pegadaian-50/80';
@@ -3739,7 +3843,16 @@ _Abaikan jika sudah melakukan pembayaran_`
                 <div class="font-mono text-xs font-semibold ${g.isValidMobile ? 'text-slate-700' : 'text-amber-700'}">
                   ${escapeHtml(g.activePhone.display)}
                 </div>
-                ${!g.isValidMobile ? `<div class="text-[10px] text-amber-600 font-medium">Bukan nomor HP WA</div>` : ''}
+                ${g.phoneProblem ? `<div class="text-[10px] text-amber-600 font-medium leading-tight mt-0.5">${escapeHtml(g.phoneProblem)}</div>` : ''}
+                ${g.phoneWarnings.map(w => `<div class="text-[10px] text-slate-500 leading-tight mt-0.5">⚠ ${escapeHtml(w)}</div>`).join('')}
+                ${g.activePhone.isMobile ? `
+                  <button
+                    type="button"
+                    data-key="${escapeHtml(g.key)}" onclick="toggleNoWa(this.dataset.key)"
+                    title="${g.noWaDate ? 'Hapus tanda: nomor ini ternyata terdaftar WhatsApp' : 'Tandai jika WhatsApp menyatakan nomor ini tidak terdaftar. Tanda diingat untuk laporan berikutnya.'}"
+                    class="mt-1 text-[10px] font-semibold ${g.noWaDate ? 'text-pegadaian-700 bg-pegadaian-50 border-pegadaian-200' : 'text-slate-500 bg-white border-slate-200 hover:text-rose-600 hover:border-rose-200'} border rounded px-1.5 py-0.5 cursor-pointer"
+                  >${g.noWaDate ? 'Batalkan tanda' : 'Tidak ada WA'}</button>
+                ` : ''}
                 ${hasSecondPhone ? `
                   <label class="inline-flex items-center gap-1 mt-1 text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded cursor-pointer">
                     <input
@@ -3792,7 +3905,7 @@ _Abaikan jika sudah melakukan pembayaran_`
                     <span>${isSent ? 'Kirim Ulang' : 'Kirim WA'}</span>
                   </a>
                 ` : `
-                  <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2.5 py-1.5 rounded-lg">No. Tidak Valid</span>
+                  <span class="text-[11px] font-medium text-slate-400 bg-slate-100 px-2.5 py-1.5 rounded-lg">${g.noWaDate ? 'Tidak Ada WA' : 'No. Tidak Valid'}</span>
                 `}
               </div>
             </td>
@@ -3828,6 +3941,8 @@ _Abaikan jika sudah melakukan pembayaran_`
         bubbleEl.innerHTML = 'Silakan masukkan data nasabah di Halaman 1 (<strong>1. Sumber Data Nasabah</strong>) lalu klik <strong>"Lanjut ke Generator &amp; Pengirim WA"</strong>.';
         sendBtn.href = '#';
         sendBtn.classList.add('opacity-50', 'pointer-events-none');
+        const noWaBtnEmpty = document.getElementById('preview-btn-nowa');
+        if (noWaBtnEmpty) noWaBtnEmpty.disabled = true;
         return;
       }
 
@@ -3841,8 +3956,15 @@ _Abaikan jika sudah melakukan pembayaran_`
       avatarEl.textContent = initials;
       nameEl.textContent = grp.nama;
       phoneEl.textContent = grp.activePhone
-        ? `${grp.activePhone.display}${grp.isValidMobile ? '' : ' (Bukan No. HP)'}`
+        ? `${grp.activePhone.display}${grp.phoneProblem ? ' · ' + grp.phoneProblem : ''}`
         : 'Nomor telepon kosong';
+
+      const noWaBtn = document.getElementById('preview-btn-nowa');
+      if (noWaBtn) {
+        const canMark = Boolean(grp.activePhone && grp.activePhone.isMobile);
+        noWaBtn.disabled = !canMark;
+        noWaBtn.textContent = grp.noWaDate ? 'Batalkan Tanda' : 'Tidak Ada WA';
+      }
 
       bubbleEl.innerHTML = formatWhatsAppBubbleHtml(grp.message);
 
@@ -3915,6 +4037,35 @@ _Abaikan jika sudah melakukan pembayaran_`
       scheduleSaveWorkspace(['main']);
     }
 
+    function toggleNoWa(key) {
+      const grp = state.groupedItems.find(g => g.key === key);
+      if (!grp || !grp.activePhone || !grp.activePhone.isMobile) return;
+      const wa = grp.activePhone.wa;
+      const display = grp.activePhone.display;
+      if (state.noWaMap[wa]) {
+        delete state.noWaMap[wa];
+        showToast(`Tanda "Tidak ada WA" untuk ${display} dihapus.`);
+      } else {
+        state.noWaMap[wa] = formatDateID(new Date());
+        delete state.sentStatusMap[key];
+        const hasOther = grp.phones.some(p => p.wa !== wa && isPhoneSendable(p));
+        showToast(hasOther
+          ? `${display} ditandai "Tidak ada WA". Beralih ke nomor HP lain nasabah ini.`
+          : `${display} ditandai "Tidak ada WA" dan akan dilewati di laporan berikutnya.`, 'warning');
+      }
+      state.selectedGroupKey = key;
+      recomputeAndRender();
+      scheduleSaveWorkspace(['main', 'nowa']);
+    }
+
+    function toggleNoWaSelected() {
+      if (!state.selectedGroupKey) {
+        showToast('Pilih nasabah terlebih dahulu.', 'warning');
+        return;
+      }
+      toggleNoWa(state.selectedGroupKey);
+    }
+
     function markSentOnSendClick(key) {
       const now = new Date();
       state.sentStatusMap[key] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -3970,7 +4121,7 @@ _Abaikan jika sudah melakukan pembayaran_`
 
       const headers = [
         'No', 'Nama Nasabah', 'No. Surat', 'Uang Pinjaman', 'Nomor WA Aktif',
-        'Tgl. Jatuh Tempo', 'Batas Akhir', 'Status Nomor', 'Checklist Terkirim',
+        'Tgl. Jatuh Tempo', 'Batas Akhir', 'Status Nomor', 'Catatan Nomor', 'Checklist Terkirim',
         'Pesan WhatsApp', 'Link Direct WA'
       ];
 
@@ -3988,7 +4139,8 @@ _Abaikan jika sudah melakukan pembayaran_`
           g.activePhone ? g.activePhone.display : '',
           g.jtLongFormatted || g.jtFormatted,
           g.batasAkhir || '-',
-          g.isValidMobile ? 'Siap Kirim' : 'Bukan No. HP',
+          g.isValidMobile ? 'Siap Kirim' : (g.noWaDate ? 'Tidak ada WA' : (g.phoneProblem || 'Bukan No. HP')),
+          g.phoneWarnings.join('; '),
           state.sentStatusMap[g.key] ? `Sudah (${state.sentStatusMap[g.key]})` : 'Belum',
           g.message,
           g.isValidMobile ? g.waUrl : ''
