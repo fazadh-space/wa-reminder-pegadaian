@@ -1,0 +1,11 @@
+{
+  "name": "wa-reminder-pegadaian",
+  "private": true,
+  "description": "Build tool untuk CSS aplikasi (tidak dibutuhkan saat aplikasi berjalan).",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i tailwind/input.css -o assets/css/app.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.19"
+  }
+}

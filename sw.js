@@ -1,18 +1,24 @@
 /* Service Worker - Pegadaian WA Reminder & Konverter PDF */
-const CACHE_NAME = 'pegadaian-wa-pwa-v5';
+const CACHE_NAME = 'pegadaian-wa-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './assets/css/app.css?v=6',
+  './assets/fonts/inter-latin-400-normal.woff2',
+  './assets/fonts/inter-latin-500-normal.woff2',
+  './assets/fonts/inter-latin-600-normal.woff2',
+  './assets/fonts/inter-latin-700-normal.woff2',
+  './assets/vendor/pdf.min.js',
+  './assets/vendor/pdf.worker.min.js',
+  './assets/vendor/xlsx.full.min.js'
 ];
+// Semua library sudah lokal. Satu-satunya CDN tersisa adalah cadangan SheetJS,
+// dipakai hanya jika assets/vendor/xlsx.full.min.js belum diunggah.
 const TRUSTED_CDN_HOSTS = [
-  'cdn.tailwindcss.com',
-  'cdnjs.cloudflare.com',
-  'cdn.sheetjs.com',
-  'fonts.googleapis.com',
-  'fonts.gstatic.com'
+  'cdn.sheetjs.com'
 ];
 
 self.addEventListener('install', (event) => {
