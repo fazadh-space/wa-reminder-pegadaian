@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon-192.png?v=3" />
 
   <!-- CSS aplikasi (Tailwind hasil build + font Inter lokal). Sumber: tailwind/input.css -->
-  <link rel="stylesheet" href="./assets/css/app.css?v=8" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=9" />
   <!-- SheetJS (xlsx) v0.20.3 untuk baca & ekspor Excel/CSV (lokal) -->
   <script src="./assets/vendor/xlsx.full.min.js"></script>
   <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
@@ -247,65 +247,116 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Kiri (7 Kolom): Batas Akhir & Pemetaan Kolom -->
-          <div class="lg:col-span-7 space-y-4">
-            <!-- Pengaturan Batas Akhir Pembayaran Online -->
-            <div id="conv-batas-wrapper" class="flex flex-wrap items-center gap-2.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-              <label for="conv-batas-mode" class="text-xs font-semibold text-slate-700 whitespace-nowrap">Batas Akhir Pembayaran Online:</label>
-              <select
-                id="conv-batas-mode"
-                onchange="handleConvBatasModeChange()"
-                class="text-xs bg-white border border-slate-300 rounded-lg py-1.5 px-2.5 font-medium text-slate-700 focus:ring-2 focus:ring-pegadaian-500 cursor-pointer"
+        <!-- Metode Input Sumber Data (PDF / Excel-CSV / Tempel) -->
+        <div>
+            <!-- Tab Switcher Sumber Data -->
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-3 w-full sm:max-w-md">
+              <button
+                type="button"
+                id="source-tab-btn-pdf"
+                onclick="switchSourceInputTab('pdf')"
+                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer"
               >
-                <option value="default_days">Otomatis per Produk</option>
-                <option value="plus_days">Semua +N Hari</option>
-                <option value="fixed_date">Tgl Tetap</option>
-              </select>
-
-              <span id="conv-batas-auto-hint" class="text-xs font-medium text-slate-600">KCA +3 hari · Fleksi +15 hari · Tabungan Emas tanpa batas akhir</span>
-
-              <div id="conv-batas-days-group" class="hidden flex items-center gap-1.5">
-                <input
-                  type="number"
-                  id="conv-batas-days"
-                  value="3"
-                  min="0"
-                  max="90"
-                  onchange="recalculateConverterRows()"
-                  oninput="recalculateConverterRows()"
-                  class="w-16 text-xs font-bold text-center bg-white border border-slate-300 rounded-lg py-1.5 px-2 focus:ring-2 focus:ring-pegadaian-500"
-                />
-                <span class="text-xs text-slate-500">hari</span>
-              </div>
-
-              <input
-                type="date"
-                id="conv-batas-date"
-                onchange="recalculateConverterRows()"
-                class="hidden text-xs bg-white border border-slate-300 rounded-lg py-1.5 px-2.5 font-medium text-slate-700 focus:ring-2 focus:ring-pegadaian-500"
-              />
-
-              <span class="text-[11px] text-slate-400">(Dapat diubah manual per baris di tabel pratinjau)</span>
+                Unggah PDF
+              </button>
+              <button
+                type="button"
+                id="source-tab-btn-excel"
+                onclick="switchSourceInputTab('excel')"
+                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
+              >
+                Excel / CSV
+              </button>
+              <button
+                type="button"
+                id="source-tab-btn-paste"
+                onclick="switchSourceInputTab('paste')"
+                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
+              >
+                Tempel Data
+              </button>
             </div>
 
-            <!-- Pemetaan Kolom Otomatis / Manual (Untuk Excel/CSV/Tempelan) -->
-            <div>
+            <!-- Panel 1: Upload PDF (Multi-File) -->
+            <div id="source-panel-pdf">
+              <label
+                id="pdf-drop-zone"
+                for="pdf-file-input"
+                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group min-h-[170px]"
+              >
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-slate-700">Klik atau Seret File PDF ke Sini</p>
+                <p class="text-xs text-slate-500 mt-1">Bisa memilih <strong>1 atau beberapa file .pdf</strong> sekaligus (format <code class="bg-slate-200/70 px-1 rounded">RPT_rptDaftarJatuhTempo_*.pdf</code>)</p>
+                <input type="file" id="pdf-file-input" accept=".pdf" multiple class="hidden" />
+              </label>
+            </div>
+
+            <!-- Panel 2: Upload Excel / CSV -->
+            <div id="source-panel-excel" class="hidden">
+              <label
+                id="drop-zone"
+                for="file-input"
+                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group min-h-[170px]"
+              >
+                <div class="w-12 h-12 rounded-full bg-pegadaian-100 text-pegadaian-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-slate-700">Klik atau Seret File Excel / CSV ke Sini</p>
+                <p class="text-xs text-slate-500 mt-1">Mendukung <strong>.xlsx, .xls, dan .csv</strong> (KCA, Fleksi, maupun Tabungan Emas)</p>
+                <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" />
+              </label>
+            </div>
+
+            <!-- Panel 3: Tempel Data (Copy-Paste) -->
+            <div id="source-panel-paste" class="hidden space-y-2.5">
+              <textarea
+                id="paste-textarea"
+                rows="6"
+                placeholder="Salin tabel beserta baris header dari Excel atau Google Sheets, lalu tempel (Ctrl+V) di sini..."
+                class="w-full text-xs border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 font-mono"
+              ></textarea>
+              <button
+                type="button"
+                onclick="processPastedText()"
+                class="w-full py-2.5 bg-pegadaian-600 hover:bg-pegadaian-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
+              >
+                Proses Data yang Ditempel
+              </button>
+            </div>
+
+            <!-- Info sumber data aktif & produk terdeteksi -->
+            <div class="mt-3 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+              <div id="file-info-badge" class="hidden px-3.5 py-2 bg-pegadaian-50 border border-pegadaian-200 rounded-xl flex items-center justify-between text-xs md:max-w-md min-w-0">
+                <span id="file-name-display" class="font-medium text-pegadaian-800 truncate"></span>
+                <button type="button" onclick="clearConverterData()" class="text-rose-600 hover:underline font-semibold ml-2 shrink-0 cursor-pointer">Hapus</button>
+              </div>
+              <!-- Ringkasan produk yang terdeteksi otomatis dari No. Surat -->
+              <div id="conv-product-detected" class="hidden flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500"></div>
+            </div>
+
+            <!-- Pemetaan Kolom (hanya muncul untuk data Excel / CSV / Tempelan) -->
+            <div id="column-mapper-wrapper" class="hidden mt-3">
               <button
                 type="button"
                 onclick="toggleColumnMapper()"
                 class="w-full flex items-center justify-between text-xs font-semibold text-slate-600 hover:text-pegadaian-700 bg-slate-50 hover:bg-slate-100/80 px-3.5 py-2.5 rounded-xl border border-slate-200/70 transition cursor-pointer"
               >
-                <span class="flex items-center gap-1.5">
-                  <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <span class="flex items-center gap-1.5 text-left">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                   </svg>
-                  Pemetaan Kolom Excel / CSV / Tempelan (Otomatis Terdeteksi)
+                  Pemetaan Kolom (otomatis) — buka jika ada kolom yang salah terbaca
                 </span>
                 <span id="mapper-chevron" class="text-slate-400">▼</span>
               </button>
 
-              <div id="column-mapper-panel" class="hidden mt-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+              <div id="column-mapper-panel" class="hidden mt-2.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
                 <div>
                   <label class="block text-[11px] font-medium text-slate-500 mb-0.5">No. Surat (No. SBG)</label>
                   <select id="map-no-sbg" onchange="applyColumnMapping()" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5"></select>
@@ -364,99 +415,6 @@
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Kanan (5 Kolom): 3 Metode Input Sumber Data (PDF / Excel-CSV / Copy-Paste) -->
-          <div class="lg:col-span-5 flex flex-col">
-            <!-- Tab Switcher Sumber Data -->
-            <div class="flex bg-slate-100 p-1 rounded-xl mb-3">
-              <button
-                type="button"
-                id="source-tab-btn-pdf"
-                onclick="switchSourceInputTab('pdf')"
-                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg bg-white text-pegadaian-700 shadow-sm transition cursor-pointer"
-              >
-                Unggah PDF
-              </button>
-              <button
-                type="button"
-                id="source-tab-btn-excel"
-                onclick="switchSourceInputTab('excel')"
-                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
-              >
-                Excel / CSV
-              </button>
-              <button
-                type="button"
-                id="source-tab-btn-paste"
-                onclick="switchSourceInputTab('paste')"
-                class="flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition cursor-pointer"
-              >
-                Tempel Data
-              </button>
-            </div>
-
-            <!-- Panel 1: Upload PDF (Multi-File) -->
-            <div id="source-panel-pdf">
-              <label
-                id="pdf-drop-zone"
-                for="pdf-file-input"
-                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group min-h-[195px]"
-              >
-                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <p class="text-sm font-bold text-slate-700">Klik atau Seret File PDF ke Sini</p>
-                <p class="text-xs text-slate-500 mt-1">Bisa memilih <strong>1 atau beberapa file .pdf</strong> sekaligus (format <code class="bg-slate-200/70 px-1 rounded">RPT_rptDaftarJatuhTempo_*.pdf</code>)</p>
-                <input type="file" id="pdf-file-input" accept=".pdf" multiple class="hidden" />
-              </label>
-            </div>
-
-            <!-- Panel 2: Upload Excel / CSV -->
-            <div id="source-panel-excel" class="hidden">
-              <label
-                id="drop-zone"
-                for="file-input"
-                class="border-2 border-dashed border-slate-300 hover:border-pegadaian-500 bg-slate-50/70 hover:bg-pegadaian-50/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition group min-h-[195px]"
-              >
-                <div class="w-12 h-12 rounded-full bg-pegadaian-100 text-pegadaian-600 flex items-center justify-center mb-3 group-hover:scale-105 transition">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                  </svg>
-                </div>
-                <p class="text-sm font-bold text-slate-700">Klik atau Seret File Excel / CSV ke Sini</p>
-                <p class="text-xs text-slate-500 mt-1">Mendukung <strong>.xlsx, .xls, dan .csv</strong> (KCA, Fleksi, maupun Tabungan Emas)</p>
-                <input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" />
-              </label>
-            </div>
-
-            <!-- Panel 3: Tempel Data (Copy-Paste) -->
-            <div id="source-panel-paste" class="hidden space-y-2.5">
-              <textarea
-                id="paste-textarea"
-                rows="6"
-                placeholder="Salin tabel beserta baris header dari Excel atau Google Sheets, lalu tempel (Ctrl+V) di sini..."
-                class="w-full text-xs border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-pegadaian-500 focus:border-pegadaian-500 font-mono"
-              ></textarea>
-              <button
-                type="button"
-                onclick="processPastedText()"
-                class="w-full py-2.5 bg-pegadaian-600 hover:bg-pegadaian-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
-              >
-                Proses Data yang Ditempel
-              </button>
-            </div>
-
-            <!-- Badge Info Sumber Data Aktif -->
-            <div id="file-info-badge" class="hidden mt-3 px-3.5 py-2 bg-pegadaian-50 border border-pegadaian-200 rounded-xl flex items-center justify-between text-xs">
-              <span id="file-name-display" class="font-medium text-pegadaian-800 truncate"></span>
-              <button type="button" onclick="clearConverterData()" class="text-rose-600 hover:underline font-semibold ml-2 shrink-0 cursor-pointer">Hapus</button>
-            </div>
-            <!-- Ringkasan produk yang terdeteksi otomatis dari No. Surat -->
-            <div id="conv-product-detected" class="hidden mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500"></div>
-          </div>
         </div>
       </section>
 
@@ -668,9 +626,9 @@
           <div id="sender-batas-container">
             <label for="setting-batas-mode" class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir Online</label>
             <div class="flex gap-1.5">
-              <select id="setting-batas-mode" onchange="handleBatasModeChange()" class="w-3/5 text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
-                <option value="from_file">Dari File / +Hari</option>
-                <option value="plus_days">Paksa +N Hari</option>
+              <select id="setting-batas-mode" onchange="handleBatasModeChange()" class="flex-1 min-w-0 text-xs bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium text-slate-700">
+                <option value="from_file">Otomatis per Produk</option>
+                <option value="plus_days">Semua +N Hari</option>
                 <option value="fixed_date">Tgl Tetap</option>
               </select>
               <input
@@ -682,7 +640,7 @@
                 onchange="recomputeAndRender(); saveSettingsToStorage();"
                 oninput="recomputeAndRender(); saveSettingsToStorage();"
                 class="w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-2 font-semibold text-center"
-                title="Selisih hari setelah jatuh tempo jika kolom Batas Akhir di file kosong"
+                title="Jumlah hari setelah jatuh tempo untuk semua nasabah"
               />
               <input
                 type="date"
@@ -691,6 +649,7 @@
                 class="hidden w-2/5 text-xs bg-white border border-slate-300 rounded-lg p-1.5 font-medium"
               />
             </div>
+            <p id="setting-batas-auto-hint" class="text-[10px] text-slate-400 mt-1">KCA +3 hari · Fleksi +15 hari · bisa diubah per baris</p>
           </div>
 
           <!-- Toggle Gabung Multi-Kredit -->
@@ -1904,9 +1863,6 @@ _Abaikan jika sudah melakukan pembayaran_`
               activeSourceSubTab: state.activeSourceSubTab,
               targetType: state.converter.targetType,
               fileNames: state.converter.fileNames,
-              batasMode: document.getElementById('conv-batas-mode')?.value || 'default_days',
-              batasDays: document.getElementById('conv-batas-days')?.value || '3',
-              batasDate: document.getElementById('conv-batas-date')?.value || '',
               rowsJson: JSON.stringify(state.converter.rows),
               importedHeadersJson: JSON.stringify(state.importedSheetHeaders),
               importedRowsJson: JSON.stringify(state.importedSheetRows),
@@ -1996,17 +1952,6 @@ _Abaikan jika sudah melakukan pembayaran_`
             switchSourceInputTab(converter.activeSourceSubTab, true);
           }
 
-          if (converter.batasMode && document.getElementById('conv-batas-mode')) {
-            document.getElementById('conv-batas-mode').value = converter.batasMode;
-            handleConvBatasModeChange(true);
-          }
-          if (converter.batasDays !== undefined && document.getElementById('conv-batas-days')) {
-            document.getElementById('conv-batas-days').value = converter.batasDays;
-          }
-          if (converter.batasDate && document.getElementById('conv-batas-date')) {
-            document.getElementById('conv-batas-date').value = converter.batasDate;
-          }
-
           if (state.importedSheetHeaders.length > 0) {
             populateColumnMapperDropdowns();
           }
@@ -2042,6 +1987,8 @@ _Abaikan jika sudah melakukan pembayaran_`
           }
         }
 
+        // Sinkronkan tampilan pengaturan Batas Akhir Halaman 2 (sembunyikan input hari pada mode otomatis)
+        handleBatasModeChange(true);
         appBootstrapped = true;
 
         // Jika sesi baru pertama kali (belum ada dataset maupun converter tersimpan), muat contoh simulasi ke Halaman 2
@@ -2223,9 +2170,12 @@ _Abaikan jika sudah melakukan pembayaran_`
           dateInput.value = d.toISOString().split('T')[0];
         }
       } else {
-        daysInput.classList.remove('hidden');
+        // Mode otomatis: KCA +3 hari, Fleksi +15 hari dari Halaman 1, jadi input hari hanya tampil untuk "Semua +N Hari"
+        daysInput.classList.toggle('hidden', mode !== 'plus_days');
         dateInput.classList.add('hidden');
       }
+      const autoHint = document.getElementById('setting-batas-auto-hint');
+      if (autoHint) autoHint.classList.toggle('hidden', mode !== 'from_file');
       if (!skipSave) {
         recomputeAndRender();
         scheduleSaveWorkspace(['main']);
@@ -2233,33 +2183,6 @@ _Abaikan jika sudah melakukan pembayaran_`
     }
 
     // ==================== HALAMAN 1: SUMBER DATA NASABAH & PDF CONVERTER ====================
-    function handleConvBatasModeChange(skipSave = false) {
-      const mode = document.getElementById('conv-batas-mode').value;
-      const daysGroup = document.getElementById('conv-batas-days-group');
-      const dateInput = document.getElementById('conv-batas-date');
-
-      if (mode === 'fixed_date') {
-        daysGroup.classList.add('hidden');
-        dateInput.classList.remove('hidden');
-        if (!dateInput.value) {
-          const defaultOffset = parseInt(document.getElementById('conv-batas-days')?.value || '3', 10) || 3;
-          const d = new Date();
-          d.setDate(d.getDate() + defaultOffset);
-          dateInput.value = d.toISOString().split('T')[0];
-        }
-      } else {
-        dateInput.classList.add('hidden');
-        // Mode otomatis: hari mengikuti produk tiap baris, jadi input hari disembunyikan
-        daysGroup.classList.toggle('hidden', mode !== 'plus_days');
-      }
-      const autoHint = document.getElementById('conv-batas-auto-hint');
-      if (autoHint) autoHint.classList.toggle('hidden', mode !== 'default_days');
-
-      if (!skipSave) {
-        recalculateConverterRows();
-      }
-    }
-
     // ==================== DETEKSI JENIS PRODUK (dari kode produk No. Surat) ====================
     const CONVERTER_PRODUCT_KEYS = ['kca', 'fleksi', 'emas'];
 
@@ -2346,18 +2269,8 @@ _Abaikan jika sudah melakukan pembayaran_`
     function computeConverterRowBatasAkhir(row) {
       const productCfg = PRESET_CONFIGS[getRowProductKey(row)] || PRESET_CONFIGS.kca;
       if (!productCfg.hasBatasAkhir) return '';
-
-      const mode = document.getElementById('conv-batas-mode')?.value || 'default_days';
-      const forcedDays = parseInt(document.getElementById('conv-batas-days')?.value || '3', 10) || 0;
-      const fixedDateRaw = document.getElementById('conv-batas-date')?.value || '';
-
-      if (mode === 'fixed_date') {
-        return fixedDateRaw ? formatDateID(parseFlexibleDate(fixedDateRaw)) : '';
-      }
-      if (mode === 'plus_days') {
-        return addDaysToDateStr(row.tglJatuhTempo, forcedDays);
-      }
-      // Otomatis per produk: KCA +3 hari, Fleksi +15 hari (kecuali diubah manual per baris / dari file)
+      // Otomatis per produk: KCA +3 hari, Fleksi +15 hari, kecuali diubah manual per baris / ada di file.
+      // Pilihan mode batas akhir (Semua +N hari / Tgl tetap) diatur di Halaman 2.
       return row.batasAkhirOverride || addDaysToDateStr(row.tglJatuhTempo, productCfg.defaultBatasDays);
     }
 
@@ -2663,8 +2576,8 @@ _Abaikan jika sudah melakukan pembayaran_`
       const tbody = document.getElementById('conv-tbody');
       const previewHeaders = getConverterPreviewHeaders();
       const hasBatas = converterHasBatas();
-      document.getElementById('conv-batas-wrapper')?.classList.toggle('hidden', !hasBatas);
       renderConverterProductDetected();
+      document.getElementById('column-mapper-wrapper')?.classList.toggle('hidden', state.importedSheetHeaders.length === 0);
 
       thead.innerHTML = `
         <tr>
@@ -2947,24 +2860,14 @@ _Abaikan jika sudah melakukan pembayaran_`
         state.detectedPreset = targetPreset;
         addedCount = normalizedIncoming.length;
 
+        // Pengaturan Batas Akhir hanya ada di Halaman 2: pertahankan pilihan petugas (Semua +N hari / Tgl tetap)
+        const batasModeEl = document.getElementById('setting-batas-mode');
+        const batasDaysEl = document.getElementById('setting-batas-days');
+        const keptBatasMode = batasModeEl.value;
+        const keptBatasDays = batasDaysEl.value;
         selectPreset(targetPreset, false);
-        if (targetPreset !== 'emas') {
-          const convMode = document.getElementById('conv-batas-mode')?.value || 'default_days';
-          const convDays = document.getElementById('conv-batas-days')?.value || '3';
-          const convDate = document.getElementById('conv-batas-date')?.value || '';
-
-          if (convMode === 'fixed_date') {
-            document.getElementById('setting-batas-mode').value = 'fixed_date';
-            document.getElementById('setting-batas-date').value = convDate;
-          } else if (convMode === 'plus_days') {
-            document.getElementById('setting-batas-mode').value = 'plus_days';
-            document.getElementById('setting-batas-days').value = convDays;
-          } else {
-            document.getElementById('setting-batas-mode').value = 'from_file';
-            document.getElementById('setting-batas-days').value = convDays;
-          }
-          handleBatasModeChange(true);
-        }
+        if (keptBatasMode === 'plus_days') batasDaysEl.value = keptBatasDays;
+        handleBatasModeChange(true);
         autoDetectColumnMapping(standardHeaders18);
       } else {
         // Gabungkan (append) batch baru ke daftar nasabah yang sudah ada di Halaman 2 tanpa menimpa data lama

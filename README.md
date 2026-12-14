@@ -13,12 +13,14 @@ Aplikasi web progresif (PWA) untuk petugas unit Pegadaian: mengubah laporan jatu
 - Impor Excel/CSV atau tempel data langsung dari spreadsheet, dengan pemetaan kolom otomatis
 - 3 jenis produk: **Gadai KCA**, **Gadai Fleksi**, **Gadai Tabungan Emas**, dikenali **otomatis** dari kode produk di No. Surat (`01` = KCA, `12` = Fleksi, `32` = Tabungan Emas) dan boleh dicampur dalam satu unggahan. Jika No. Surat tidak memuat kode produk, aplikasi memakai nama file (mis. `…Flexy…`, `…Emas…`), lalu Gadai KCA sebagai anggapan awal
 - Ringkasan **Produk terdeteksi** (jumlah per produk) tampil setelah data dimuat
-- Batas akhir pembayaran **otomatis per produk** (KCA +3 hari, Fleksi +15 hari, Tabungan Emas tanpa batas akhir), atau **Semua +N hari**, atau **tanggal tetap**; tetap bisa diubah manual per baris
+- Batas akhir pembayaran dihitung **otomatis per produk** (KCA +3 hari, Fleksi +15 hari, Tabungan Emas tanpa batas akhir) dan bisa diubah manual per baris di tabel pratinjau
+- **Pemetaan Kolom** muncul otomatis saat data Excel/CSV/tempelan dimuat, untuk membetulkan kolom yang salah terbaca
 - Ekspor data campuran diberi nama `Data_Jatuh_Tempo_CAMPURAN_<tanggal>`
 - Tabel pratinjau yang bisa diedit, ekspor ke CSV / Excel
 
 **Halaman 2 – Generator & Pengirim Pesan WA**
 - Template pesan per produk dengan variabel: `{Sapaan}`, `{Nama}`, `{Unit}`, `{Produk}`, `{StatusJT}`, `{JatuhTempo}`, `{BatasAkhir}`, `{DaftarKredit}`
+- Pengaturan **Batas Akhir Online**: *Otomatis per Produk* (bawaan), *Semua +N Hari*, atau *Tgl Tetap*; pilihan ini tetap dipertahankan saat data baru dipindahkan dari Halaman 1
 - Penggabungan beberapa kredit milik nasabah yang sama menjadi satu pesan
 - Deteksi nomor HP (format `08…`, `628…`, `+62…`), pilihan HP ke-2 (otomatis dipakai jika HP ke-1 bermasalah)
 - Validasi nomor otomatis & tanda **Tidak ada WA** (lihat [Validasi nomor WhatsApp](#validasi-nomor-whatsapp))
@@ -115,7 +117,7 @@ python3 -m http.server 8000
 | Ikon aplikasi | `icon-192.png` / `icon-512.png` (nama file sama persis) | Naikkan `CACHE_NAME` |
 | Library di `assets/vendor/` | file library yang diganti | Naikkan `CACHE_NAME` |
 
-**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v9` → `pegadaian-wa-pwa-v10`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
+**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v10` → `pegadaian-wa-pwa-v11`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
 
 ### Build ulang CSS Tailwind
 
@@ -126,7 +128,7 @@ npm install
 npm run build:css
 ```
 
-Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=8">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
+Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=9">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
 
 > Jika `index.html` disusun dengan class yang dirangkai dari potongan string (mis. `'bg-' + warna`), Tailwind tidak bisa mendeteksinya. Selalu tulis nama kelas utuh.
 
