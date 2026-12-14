@@ -11,8 +11,10 @@ Aplikasi web progresif (PWA) untuk petugas unit Pegadaian: mengubah laporan jatu
 **Halaman 1 – Sumber Data Nasabah**
 - Ekstraksi laporan PDF Pegadaian (`RPT_rptDaftarJatuhTempo_*.pdf`) berdasarkan koordinat teks; bisa beberapa file sekaligus
 - Impor Excel/CSV atau tempel data langsung dari spreadsheet, dengan pemetaan kolom otomatis
-- 3 jenis produk: **Gadai KCA**, **Gadai Fleksi**, **Gadai Tabungan Emas**
-- Batas akhir pembayaran otomatis (+hari dari jatuh tempo) atau diubah manual per baris
+- 3 jenis produk: **Gadai KCA**, **Gadai Fleksi**, **Gadai Tabungan Emas**, dikenali **otomatis** dari kode produk di No. Surat (`01` = KCA, `12` = Fleksi, `32` = Tabungan Emas) dan boleh dicampur dalam satu unggahan. Jika No. Surat tidak memuat kode produk, aplikasi memakai nama file (mis. `…Flexy…`, `…Emas…`), lalu Gadai KCA sebagai anggapan awal
+- Ringkasan **Produk terdeteksi** (jumlah per produk) tampil setelah data dimuat
+- Batas akhir pembayaran **otomatis per produk** (KCA +3 hari, Fleksi +15 hari, Tabungan Emas tanpa batas akhir), atau **Semua +N hari**, atau **tanggal tetap**; tetap bisa diubah manual per baris
+- Ekspor data campuran diberi nama `Data_Jatuh_Tempo_CAMPURAN_<tanggal>`
 - Tabel pratinjau yang bisa diedit, ekspor ke CSV / Excel
 
 **Halaman 2 – Generator & Pengirim Pesan WA**
@@ -113,7 +115,7 @@ python3 -m http.server 8000
 | Ikon aplikasi | `icon-192.png` / `icon-512.png` (nama file sama persis) | Naikkan `CACHE_NAME` |
 | Library di `assets/vendor/` | file library yang diganti | Naikkan `CACHE_NAME` |
 
-**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v8` → `pegadaian-wa-pwa-v9`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
+**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v9` → `pegadaian-wa-pwa-v10`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
 
 ### Build ulang CSS Tailwind
 
@@ -124,7 +126,7 @@ npm install
 npm run build:css
 ```
 
-Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=7">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
+Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=8">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
 
 > Jika `index.html` disusun dengan class yang dirangkai dari potongan string (mis. `'bg-' + warna`), Tailwind tidak bisa mendeteksinya. Selalu tulis nama kelas utuh.
 
