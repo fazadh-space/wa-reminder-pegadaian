@@ -1,12 +1,12 @@
 /* Service Worker - Pegadaian WA Reminder & Konverter PDF */
-const CACHE_NAME = 'pegadaian-wa-pwa-v11';
+const CACHE_NAME = 'pegadaian-wa-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './assets/css/app.css?v=10',
+  './assets/css/app.css?v=11',
   './assets/fonts/inter-latin-400-normal.woff2',
   './assets/fonts/inter-latin-500-normal.woff2',
   './assets/fonts/inter-latin-600-normal.woff2',

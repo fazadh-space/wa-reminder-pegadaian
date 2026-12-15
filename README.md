@@ -29,6 +29,7 @@ Aplikasi web progresif (PWA) untuk petugas unit Pegadaian: mengubah laporan jatu
 - Impor/ekspor konfigurasi template (`.json`)
 
 **Lainnya**
+- **Tur Panduan** 8 langkah (nama unit → unggah PDF → kirim WhatsApp → laporan) yang muncul otomatis saat pertama kali dibuka dan bisa diulang lewat tombol **Panduan** di header
 - Bisa dipasang di HP/desktop sebagai aplikasi (PWA) dan berjalan offline
 - Progres tersimpan otomatis di perangkat (IndexedDB)
 
@@ -117,7 +118,7 @@ python3 -m http.server 8000
 | Ikon aplikasi | `icon-192.png` / `icon-512.png` (nama file sama persis) | Naikkan `CACHE_NAME` |
 | Library di `assets/vendor/` | file library yang diganti | Naikkan `CACHE_NAME` |
 
-**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v11` → `pegadaian-wa-pwa-v12`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
+**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v12` → `pegadaian-wa-pwa-v13`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
 
 ### Build ulang CSS Tailwind
 
@@ -128,7 +129,7 @@ npm install
 npm run build:css
 ```
 
-Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=10">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
+Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=11">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
 
 > Jika `index.html` disusun dengan class yang dirangkai dari potongan string (mis. `'bg-' + warna`), Tailwind tidak bisa mendeteksinya. Selalu tulis nama kelas utuh.
 

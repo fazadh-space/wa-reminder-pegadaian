@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon-192.png?v=3" />
 
   <!-- CSS aplikasi (Tailwind hasil build + font Inter lokal). Sumber: tailwind/input.css -->
-  <link rel="stylesheet" href="./assets/css/app.css?v=10" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=11" />
   <!-- SheetJS (xlsx) v0.20.3 untuk baca & ekspor Excel/CSV (lokal) -->
   <script src="./assets/vendor/xlsx.full.min.js"></script>
   <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
@@ -49,6 +49,18 @@
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
+    /* ===== Tur panduan ===== */
+    #tour-root { position: fixed; inset: 0; z-index: 200; }
+    #tour-root.tour-hidden { display: none; }
+    #tour-blocker { position: absolute; inset: 0; }
+    #tour-root.tour-center #tour-blocker { background: rgba(15, 23, 42, .62); }
+    #tour-spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(15, 23, 42, .62), 0 0 0 3px #ffc40c;
+                 transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; pointer-events: none; }
+    #tour-root.tour-center #tour-spot { display: none; }
+    #tour-card { position: absolute; width: min(360px, calc(100vw - 24px)); background: #fff; border-radius: 18px;
+                 box-shadow: 0 18px 50px rgba(15, 23, 42, .35); padding: 18px 18px 14px; transition: left .28s ease, top .28s ease; }
+    #tour-root.tour-center #tour-card { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 24px)); }
+    @media (prefers-reduced-motion: reduce) { #tour-spot, #tour-card { transition: none; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -144,7 +156,7 @@
 
         <!-- Kontrol Kanan Header: Nama Unit & Tombol Install HP -->
         <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
-          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20">
+          <div data-tour="unit" class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20">
             <svg class="w-4 h-4 text-pegadaian-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
@@ -157,6 +169,19 @@
               class="bg-white text-slate-800 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg border-0 focus:ring-2 focus:ring-pegadaian-300 w-40 sm:w-48"
             />
           </div>
+
+          <button
+            type="button"
+            id="btn-open-tour"
+            onclick="startTour()"
+            title="Tur singkat cara memakai aplikasi"
+            class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Panduan</span>
+          </button>
 
           <button
             type="button"
@@ -248,7 +273,7 @@
         </div>
 
         <!-- Metode Input Sumber Data (PDF / Excel-CSV / Tempel) -->
-        <div>
+        <div data-tour="upload">
             <!-- Tab Switcher Sumber Data -->
             <div class="flex bg-slate-100 p-1 rounded-xl mb-3 w-full sm:max-w-md">
               <button
@@ -439,7 +464,7 @@
       </section>
 
       <!-- Tabel Hasil Ekstraksi & Pratinjau yang Dapat Diedit -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <section data-tour="preview-table" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
@@ -484,6 +509,7 @@
             </button>
             <button
               type="button"
+              data-tour="transfer"
               onclick="transferConverterToSender()"
               class="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-pegadaian-800 hover:bg-pegadaian-700 px-4 py-2 rounded-xl shadow-sm transition cursor-pointer"
             >
@@ -518,7 +544,7 @@
     <div id="main-panel-sender" class="hidden space-y-6">
 
       <!-- SECTION 1: EDITOR TEMPLATE PESAN & PENGATURAN (FULL WIDTH) -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+      <section data-tour="template" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">1</span>
@@ -664,7 +690,7 @@
       </section>
 
       <!-- SECTION 2: STATISTIK RINGKAS & TOOLBAR AKSI -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+      <section data-tour="report" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
         <div class="flex flex-col gap-4">
           <!-- Kartu Statistik (selalu satu baris penuh agar tidak terjepit toolbar di desktop) -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full">
@@ -758,7 +784,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- TABEL DAFTAR NASABAH INTERAKTIF (8 KOLOM) -->
-        <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <section data-tour="list" class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
           <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-7 h-7 rounded-lg bg-pegadaian-100 text-pegadaian-700 font-bold text-sm flex items-center justify-center">2</span>
@@ -814,7 +840,7 @@
         </section>
 
         <!-- LIVE WHATSAPP PREVIEW (4 KOLOM) -->
-        <section class="lg:col-span-4 lg:sticky lg:top-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <section data-tour="send" class="lg:col-span-4 lg:sticky lg:top-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
           <!-- WhatsApp Header Bar -->
           <div class="bg-wa-header text-white px-4 py-3 flex items-center gap-3">
             <div id="preview-avatar" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs shrink-0">
@@ -2010,6 +2036,8 @@ _Abaikan jika sudah melakukan pembayaran_`
           switchMainTab(main.activeMainTab, true);
         }
 
+        maybeAutoStartTour();
+
         if (main && main.updatedAt) {
           const d = new Date(main.updatedAt);
           const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -2025,6 +2053,165 @@ _Abaikan jika sudah melakukan pembayaran_`
         renderConverterTable();
         loadDemoData(true);
       }
+    }
+
+    // ==================== TUR PANDUAN ====================
+    const TOUR_DONE_KEY = 'pegadaian-wa-tour-done-v1';
+    const TOUR_STEPS = [
+      { title: 'Tur singkat: dari laporan ke WhatsApp',
+        text: 'Ikuti 8 langkah singkat untuk mengirim pengingat jatuh tempo ke nasabah. Tur ini bisa dibuka lagi kapan saja lewat tombol <b>Panduan</b> di kanan atas.' },
+      { target: '[data-tour="unit"]', page: 'converter', title: '1. Isi nama unit',
+        text: 'Nama unit muncul di setiap pesan: <i>“Kami dari … mau menginformasikan…”</i>. Cukup diisi sekali, otomatis tersimpan.' },
+      { target: '[data-tour="upload"]', page: 'converter', title: '2. Unggah laporan PDF',
+        text: 'Klik atau seret file <b>Daftar Jatuh Tempo (PDF)</b> ke kotak ini, bisa beberapa file sekaligus. File Excel/CSV atau tabel salinan juga bisa lewat tab di atasnya. Jenis produk (KCA, Fleksi, Tabungan Emas) dikenali otomatis.' },
+      { target: '[data-tour="preview-table"]', page: 'converter', title: '3. Periksa hasil ekstraksi',
+        text: 'Data nasabah tampil di tabel ini. Jika ada yang keliru, klik sel lalu ubah langsung, termasuk tanggal Batas Akhir per baris.' },
+      { target: '[data-tour="transfer"]', page: 'converter', title: '4. Lanjut ke pengirim WA',
+        text: 'Klik tombol ini untuk memindahkan data ke Halaman 2. Pesan untuk setiap nasabah langsung tersusun otomatis.' },
+      { target: '[data-tour="template"]', page: 'sender', title: '5. Cek template & batas akhir',
+        text: 'Template dipilih otomatis sesuai produk nasabah. Di sini Anda bisa menyesuaikan isi pesan, sapaan, dan Batas Akhir pembayaran online.' },
+      { target: '[data-tour="list"]', page: 'sender', title: '6. Pilih nasabah',
+        text: 'Klik baris untuk melihat pesannya. Nomor bermasalah (telepon rumah, nomor palsu) diberi tanda dan tidak bisa dikirim. Jika WhatsApp menyatakan nomor tidak terdaftar, tekan <b>Tidak ada WA</b>.' },
+      { target: '[data-tour="send"]', page: 'sender', title: '7. Kirim ke nasabah',
+        text: 'Periksa pratinjau, lalu tekan <b>Kirim via WhatsApp</b>. WhatsApp terbuka dengan pesan sudah terisi, tinggal tekan kirim. Status nasabah otomatis tercentang beserta jamnya.' },
+      { target: '[data-tour="report"]', page: 'sender', title: '8. Pantau & laporkan',
+        text: 'Lihat jumlah yang belum dan sudah terkirim, cari atau saring nasabah, lalu tekan <b>Ekspor Excel</b> di akhir hari untuk laporan ke atasan.' },
+      { title: 'Selesai, Anda siap mengirim!',
+        text: 'Mulai dengan mengunggah laporan Daftar Jatuh Tempo hari ini, atau coba dulu dengan data contoh. Data contoh tidak membuka WhatsApp, jadi aman untuk latihan.', last: true }
+    ];
+    const tourState = { active: false, index: 0, startTab: 'converter' };
+
+    function getActiveMainTab() {
+      return document.getElementById('main-panel-sender').classList.contains('hidden') ? 'converter' : 'sender';
+    }
+
+    function startTour() {
+      tourState.active = true;
+      tourState.index = 0;
+      tourState.startTab = getActiveMainTab();
+      document.getElementById('tour-root').classList.remove('tour-hidden');
+      document.addEventListener('keydown', handleTourKey);
+      window.addEventListener('resize', positionTourStep);
+      window.addEventListener('scroll', positionTourStep, { passive: true });
+      showTourStep();
+    }
+
+    function endTour(loadDemo = false) {
+      tourState.active = false;
+      document.getElementById('tour-root').classList.add('tour-hidden');
+      document.removeEventListener('keydown', handleTourKey);
+      window.removeEventListener('resize', positionTourStep);
+      window.removeEventListener('scroll', positionTourStep);
+      try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch (e) { /* penyimpanan browser tidak tersedia */ }
+      if (loadDemo) {
+        switchMainTab('converter');
+        loadDemoData(false);
+        window.scrollTo({ top: 0 });
+      } else if (getActiveMainTab() !== tourState.startTab) {
+        switchMainTab(tourState.startTab, true);
+      }
+    }
+
+    function tourNext() {
+      if (tourState.index >= TOUR_STEPS.length - 1) { endTour(); return; }
+      tourState.index++;
+      showTourStep();
+    }
+
+    function tourPrev() {
+      if (tourState.index === 0) return;
+      tourState.index--;
+      showTourStep();
+    }
+
+    function handleTourKey(e) {
+      if (e.key === 'Escape') endTour();
+      else if (e.key === 'ArrowRight') tourNext();
+      else if (e.key === 'ArrowLeft') tourPrev();
+    }
+
+    function showTourStep() {
+      const step = TOUR_STEPS[tourState.index];
+      const total = TOUR_STEPS.length - 2; // tanpa layar pembuka & penutup
+      if (step.page && getActiveMainTab() !== step.page) switchMainTab(step.page, true);
+
+      document.getElementById('tour-progress').textContent = step.target ? `Langkah ${tourState.index} dari ${total}` : 'Panduan';
+      document.getElementById('tour-title').textContent = step.title;
+      document.getElementById('tour-text').innerHTML = step.text; // teks statis milik aplikasi
+      document.getElementById('tour-dots').innerHTML = TOUR_STEPS.map((_, i) =>
+        `<span class="h-1.5 rounded-full ${i === tourState.index ? 'w-5 bg-pegadaian-600' : 'w-1.5 bg-slate-200'}"></span>`).join('');
+      document.getElementById('tour-btn-prev').style.visibility = tourState.index === 0 ? 'hidden' : 'visible';
+      document.getElementById('tour-btn-next').textContent = step.last ? 'Selesai' : (tourState.index === 0 ? 'Mulai tur →' : 'Lanjut →');
+      document.getElementById('tour-btn-demo').classList.toggle('hidden', !step.last);
+
+      const el = step.target ? document.querySelector(step.target) : null;
+      if (el && el.offsetParent !== null) {
+        const r = el.getBoundingClientRect();
+        const tall = r.height > window.innerHeight * 0.55;
+        const top = window.scrollY + r.top - (tall ? 90 : (window.innerHeight - r.height) / 2 + 60);
+        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      }
+      requestAnimationFrame(positionTourStep);
+      document.getElementById('tour-btn-next').focus({ preventScroll: true });
+    }
+
+    function positionTourStep() {
+      if (!tourState.active) return;
+      const root = document.getElementById('tour-root');
+      const spot = document.getElementById('tour-spot');
+      const card = document.getElementById('tour-card');
+      const step = TOUR_STEPS[tourState.index];
+      const el = step.target ? document.querySelector(step.target) : null;
+
+      if (!el || el.offsetParent === null) {
+        root.classList.add('tour-center');
+        card.style.left = '';
+        card.style.top = '';
+        return;
+      }
+      root.classList.remove('tour-center');
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 8;
+      const r = el.getBoundingClientRect();
+      const sTop = Math.max(6, r.top - pad);
+      const sBottom = Math.min(vh - 6, r.bottom + pad);
+      const sLeft = Math.max(6, r.left - pad);
+      const sRight = Math.min(vw - 6, r.right + pad);
+      Object.assign(spot.style, {
+        left: `${sLeft}px`, top: `${sTop}px`,
+        width: `${Math.max(0, sRight - sLeft)}px`, height: `${Math.max(0, sBottom - sTop)}px`
+      });
+
+      const cw = card.offsetWidth;
+      const ch = card.offsetHeight;
+      const gap = 14;
+      const clampTop = (t) => Math.min(Math.max(12, t), vh - ch - 12);
+      let top;
+      let left = Math.min(Math.max(12, r.left), vw - cw - 12);
+      if (vh - sBottom >= ch + gap + 8) {
+        top = sBottom + gap;                                           // di bawah sorotan
+      } else if (sTop >= ch + gap + 8) {
+        top = sTop - ch - gap;                                         // di atas sorotan
+      } else if (sLeft - gap - 12 >= cw) {
+        left = sLeft - cw - gap;                                       // di kiri sorotan (bagian sempit & tinggi)
+        top = clampTop(sBottom - ch);
+      } else if (vw - sRight - gap - 12 >= cw) {
+        left = sRight + gap;                                           // di kanan sorotan
+        top = clampTop(sBottom - ch);
+      } else {
+        top = vh - ch - 12;                                            // sorotan selebar layar: kartu di bawah
+        if (vw >= 900) left = vw - cw - 24;
+      }
+      card.style.left = `${left}px`;
+      card.style.top = `${Math.max(12, top)}px`;
+    }
+
+    function maybeAutoStartTour() {
+      let done = false;
+      try { done = localStorage.getItem(TOUR_DONE_KEY) === '1'; } catch (e) { done = true; }
+      if (!done) setTimeout(startTour, 700);
     }
 
     function setupEventListeners() {
@@ -4106,5 +4293,26 @@ _Abaikan jika sudah melakukan pembayaran_`
       showToast('Laporan Excel (.xlsx) berhasil diekspor!');
     }
   </script>
+  <!-- Tur panduan (dibuat lokal, tanpa library luar) -->
+  <div id="tour-root" class="tour-hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div id="tour-blocker"></div>
+    <div id="tour-spot"></div>
+    <div id="tour-card">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="tour-progress" class="text-[11px] font-bold uppercase tracking-wider text-pegadaian-700"></span>
+        <button type="button" onclick="endTour()" class="text-xs font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Lewati ✕</button>
+      </div>
+      <h3 id="tour-title" class="text-base font-bold text-slate-800 leading-snug"></h3>
+      <p id="tour-text" class="text-[13px] text-slate-600 leading-relaxed mt-1.5"></p>
+      <div id="tour-dots" class="flex items-center gap-1.5 mt-3"></div>
+      <div class="flex items-center justify-between gap-2 mt-3.5">
+        <button type="button" id="tour-btn-prev" onclick="tourPrev()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl cursor-pointer">← Kembali</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="tour-btn-demo" onclick="endTour(true)" class="hidden text-xs font-semibold text-pegadaian-700 bg-pegadaian-50 hover:bg-pegadaian-100 border border-pegadaian-200 px-3.5 py-2 rounded-xl cursor-pointer">Coba data contoh</button>
+          <button type="button" id="tour-btn-next" onclick="tourNext()" class="text-xs font-bold text-white bg-pegadaian-700 hover:bg-pegadaian-800 px-4 py-2 rounded-xl shadow-sm cursor-pointer">Lanjut →</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
