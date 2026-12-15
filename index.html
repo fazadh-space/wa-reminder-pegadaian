@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon-192.png?v=3" />
 
   <!-- CSS aplikasi (Tailwind hasil build + font Inter lokal). Sumber: tailwind/input.css -->
-  <link rel="stylesheet" href="./assets/css/app.css?v=9" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=10" />
   <!-- SheetJS (xlsx) v0.20.3 untuk baca & ekspor Excel/CSV (lokal) -->
   <script src="./assets/vendor/xlsx.full.min.js"></script>
   <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
@@ -827,8 +827,9 @@
           </div>
 
           <!-- WhatsApp Chat Wallpaper & Bubble -->
-          <div class="wa-wallpaper p-4 min-h-[300px] max-h-[420px] overflow-y-auto flex flex-col justify-end">
-            <div class="bg-wa-bubble text-slate-800 rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-sm border border-emerald-200/70 max-w-full ml-4">
+          <!-- mt-auto (bukan justify-end) agar pesan pendek tetap di bawah, tapi pesan panjang bisa digulir dari awal -->
+          <div id="preview-chat-area" class="wa-wallpaper p-4 min-h-[300px] max-h-[420px] overflow-y-auto flex flex-col">
+            <div class="mt-auto bg-wa-bubble text-slate-800 rounded-2xl rounded-tr-sm px-3.5 py-2.5 shadow-sm border border-emerald-200/70 max-w-full ml-4">
               <div id="preview-bubble-text" class="text-xs sm:text-[13px] leading-relaxed break-words">
                 Silakan masukkan data nasabah di Halaman 1 (<strong>1. Sumber Data Nasabah</strong>) lalu klik <strong>"Lanjut ke Generator &amp; Pengirim WA"</strong>.
               </div>
@@ -1735,6 +1736,13 @@ _Abaikan jika sudah melakukan pembayaran_`
       const prefix = local.slice(0, 3);
       const warn = KNOWN_MOBILE_PREFIXES.has(prefix) ? null : `Awalan 0${prefix} tidak dikenal`;
       return { wa, local, issue: null, warn };
+    }
+
+    // Nomor fiktif untuk "Muat Contoh": lolos validasi, tetapi tombol Kirim tidak membuka WhatsApp
+    const DEMO_PHONES = new Set(['6281290001001', '6285790002002', '6281390003003', '6287890004004']);
+    function isDemoGroup(grp) {
+      return Boolean(grp && grp.activePhone && DEMO_PHONES.has(grp.activePhone.wa) &&
+        String(grp.nama || '').toUpperCase().startsWith('NASABAH SIMULASI'));
     }
 
     function isPhoneSendable(phone) {
@@ -3217,10 +3225,10 @@ _Abaikan jika sudah melakukan pembayaran_`
       ];
 
       const rows = [
-        [1, '1000126010000001', '9900000001', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH A', 6000000, 5000000, 60000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
-        [2, '1000126010000002', '9900000002', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081200000001 / 085700000002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH B', 9000000, 7500000, 90000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
-        [3, '1000126120000003', '9900000003', 'KF', 'NASABAH SIMULASI B', 'JL. CONTOH SIMULASI NO. 02', '081300000003', fmtOffset(-122), fmtOffset(-2), '1 BARANG JAMINAN CONTOH C', 4000000, 3500000, 42000, 'Siap Kirim', fmtOffset(13), '', 'Tidak', ''],
-        [4, '1000126320000004', '9900000004', 'GTE', 'NASABAH SIMULASI C', 'JL. CONTOH SIMULASI NO. 03', '087800000004', fmtOffset(-118), fmtOffset(2), 'SALDO TABUNGAN EMAS', 5000000, 4000000, 48000, 'Siap Kirim', '', '', 'Tidak', ''],
+        [1, '1000126010000001', '9900000001', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081290001001 / 085790002002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH A', 6000000, 5000000, 60000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
+        [2, '1000126010000002', '9900000002', 'KT', 'NASABAH SIMULASI A', 'JL. CONTOH SIMULASI NO. 01', '081290001001 / 085790002002', fmtOffset(-120), fmtOffset(0), '1 BARANG JAMINAN CONTOH B', 9000000, 7500000, 90000, 'Siap Kirim', fmtOffset(3), '', 'Tidak', ''],
+        [3, '1000126120000003', '9900000003', 'KF', 'NASABAH SIMULASI B', 'JL. CONTOH SIMULASI NO. 02', '081390003003', fmtOffset(-122), fmtOffset(-2), '1 BARANG JAMINAN CONTOH C', 4000000, 3500000, 42000, 'Siap Kirim', fmtOffset(13), '', 'Tidak', ''],
+        [4, '1000126320000004', '9900000004', 'GTE', 'NASABAH SIMULASI C', 'JL. CONTOH SIMULASI NO. 03', '087890004004', fmtOffset(-118), fmtOffset(2), 'SALDO TABUNGAN EMAS', 5000000, 4000000, 48000, 'Siap Kirim', '', '', 'Tidak', ''],
         [5, '1000126010000005', '9900000005', 'KT', 'NASABAH SIMULASI D', 'JL. CONTOH SIMULASI NO. 04', '021-0000000', fmtOffset(-119), fmtOffset(1), '1 BARANG JAMINAN CONTOH E', 2500000, 2000000, 24000, 'Siap Kirim', fmtOffset(4), '', 'Tidak', '']
       ];
 
@@ -3825,7 +3833,7 @@ _Abaikan jika sudah melakukan pembayaran_`
                     href="${escapeHtml(g.waUrl)}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    data-key="${escapeHtml(g.key)}" onclick="markSentOnSendClick(this.dataset.key)"
+                    data-key="${escapeHtml(g.key)}" onclick="handleRowSendClick(event, this.dataset.key)"
                     class="inline-flex items-center gap-1 text-[11px] font-semibold text-white ${isSent ? 'bg-blue-600 hover:bg-blue-700' : 'bg-pegadaian-600 hover:bg-pegadaian-700'} px-3 py-1.5 rounded-lg shadow-xs transition"
                   >
                     <span>${isSent ? 'Kirim Ulang' : 'Kirim WA'}</span>
@@ -3881,6 +3889,12 @@ _Abaikan jika sudah melakukan pembayaran_`
 
       avatarEl.textContent = initials;
       nameEl.textContent = grp.nama;
+      const chatArea = document.getElementById('preview-chat-area');
+      if (chatArea && state.lastPreviewKey !== grp.key) {
+        chatArea.scrollTop = 0;
+        state.lastPreviewKey = grp.key;
+      }
+
       phoneEl.textContent = grp.activePhone
         ? `${grp.activePhone.display}${grp.phoneProblem ? ' · ' + grp.phoneProblem : ''}`
         : 'Nomor telepon kosong';
@@ -4032,7 +4046,19 @@ _Abaikan jika sudah melakukan pembayaran_`
         showToast('Nomor HP nasabah tidak valid untuk WhatsApp.', 'warning');
         return;
       }
-      markSentOnSendClick(grp.key);
+      handleRowSendClick(e, grp.key);
+    }
+
+    function handleRowSendClick(e, key) {
+      const grp = state.groupedItems.find(g => g.key === key);
+      if (isDemoGroup(grp)) {
+        // Data contoh: jangan buka WhatsApp ke nomor fiktif, cukup simulasikan checklist
+        e.preventDefault();
+        markSentOnSendClick(key);
+        showToast('Ini data contoh: WhatsApp tidak dibuka, status ditandai terkirim sebagai simulasi.');
+        return;
+      }
+      markSentOnSendClick(key);
     }
 
     function exportExcelBlast() {
