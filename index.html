@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon-192.png?v=3" />
 
   <!-- CSS aplikasi (Tailwind hasil build + font Inter lokal). Sumber: tailwind/input.css -->
-  <link rel="stylesheet" href="./assets/css/app.css?v=11" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=12" />
   <!-- SheetJS (xlsx) v0.20.3 untuk baca & ekspor Excel/CSV (lokal) -->
   <script src="./assets/vendor/xlsx.full.min.js"></script>
   <!-- PDF.js v3.11.174 untuk ekstraksi koordinat PDF 100% lokal di browser -->
@@ -68,14 +68,13 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- HEADER & NAVIGASI UTAMA -->
+  <!-- HEADER & NAVIGASI UTAMA (Varian 1: hijau ramping) -->
   <header class="bg-gradient-to-r from-pegadaian-900 via-pegadaian-800 to-pegadaian-700 text-white shadow-md relative z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-3">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Brand & Title -->
-        <div class="flex items-center gap-3">
-          <!-- Logo Pojok Kiri Atas -->
-          <div class="w-12 h-12 rounded-xl overflow-hidden shadow-md border border-white/25 shrink-0 bg-[#0d4d30]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-3 pb-2.5 sm:py-3">
+        <!-- Logo & nama aplikasi -->
+        <div class="flex items-center gap-3 min-w-0 flex-1 sm:flex-none">
+          <div class="w-10 h-10 rounded-xl overflow-hidden shadow-md ring-2 ring-white/15 shrink-0 bg-[#0d4d30]">
             <svg viewBox="0 0 100 100" class="w-full h-full block" role="img" aria-label="Logo Pegadaian WA">
               <defs>
                 <linearGradient id="pg-header-bg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -126,103 +125,77 @@
               </g>
             </svg>
           </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight">Pegadaian WA Reminder &amp; Konverter PDF</h1>
-              <span
-                tabindex="0"
-                aria-describedby="local-badge-tooltip"
-                class="group relative inline-flex items-center gap-1.5 text-[11px] font-medium bg-emerald-950/60 hover:bg-emerald-950/80 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30 cursor-help focus:outline-none focus:ring-2 focus:ring-emerald-300/60"
-              >
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>100% Lokal di Browser</span>
-                <span
-                  id="local-badge-tooltip"
-                  role="tooltip"
-                  class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-all duration-150 absolute left-0 sm:left-1/2 sm:-translate-x-1/2 top-full mt-2 w-72 sm:w-80 p-2.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-normal leading-relaxed shadow-xl border border-slate-700 z-50 text-left"
-                >
-                  Data yang diupload hanya diproses secara offline di browser Anda, tidak dikirim ke web dan tidak disimpan di database cloud.
-                </span>
-              </span>
-              <span id="save-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium bg-white/15 text-white px-2.5 py-0.5 rounded-full border border-white/25">
-                <span id="save-status-dot" class="w-2 h-2 rounded-full bg-emerald-300"></span>
-                <span id="save-status-text">Progres Tersimpan Otomatis</span>
-              </span>
-            </div>
-            <p class="text-xs text-pegadaian-100 mt-0.5">Ekstraksi Koordinat PDF Presisi • Gadai KCA, Gadai Fleksi &amp; Gadai Tabungan Emas</p>
-            <p class="text-[11px] text-pegadaian-200/90 mt-1 font-medium">Designed by faza_dh, Built with Gemini assistance</p>
+          <div class="leading-tight min-w-0">
+            <h1 class="text-[15px] font-bold tracking-tight truncate">Pegadaian WA Reminder</h1>
+            <p class="hidden sm:block text-[11px] text-pegadaian-200">Pengingat jatuh tempo via WhatsApp</p>
+            <!-- Status simpan versi HP (di bawah nama) -->
+            <p class="sm:hidden flex items-center gap-1.5 text-[10.5px] text-pegadaian-200 mt-0.5">
+              <span class="save-status-dot w-1.5 h-1.5 rounded-full bg-emerald-300"></span><span class="save-status-text">Tersimpan otomatis</span>
+            </p>
           </div>
         </div>
 
-        <!-- Kontrol Kanan Header: Nama Unit & Tombol Install HP -->
-        <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
-          <div data-tour="unit" class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-white/20">
-            <svg class="w-4 h-4 text-pegadaian-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-            </svg>
-            <label for="input-cabang" class="text-xs font-medium text-pegadaian-100 whitespace-nowrap">Nama Unit:</label>
+        <!-- Tombol ikon versi HP -->
+        <div class="flex sm:hidden items-center gap-2">
+          <button type="button" onclick="startTour()" aria-label="Panduan" title="Panduan" class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 grid place-items-center cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </button>
+          <button type="button" onclick="openInstallModal()" aria-label="Install di HP" title="Install di HP" class="w-9 h-9 rounded-xl bg-amber-400 text-pegadaian-950 grid place-items-center cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+          </button>
+        </div>
+
+        <!-- Kontrol kanan: Nama Unit, status simpan, Panduan, Install -->
+        <div class="w-full sm:w-auto sm:ml-auto flex items-center gap-2.5">
+          <div data-tour="unit" class="flex-1 sm:flex-none flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl pl-3 pr-1 py-1">
+            <svg class="w-4 h-4 text-pegadaian-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+            <label for="input-cabang" class="text-[11px] font-medium text-pegadaian-100 whitespace-nowrap">Unit</label>
             <input
               type="text"
               id="input-cabang"
               value="Pegadaian Unit Contoh"
               placeholder="Nama Cabang / Unit"
-              class="bg-white text-slate-800 text-xs sm:text-sm font-semibold px-2.5 py-1 rounded-lg border-0 focus:ring-2 focus:ring-pegadaian-300 w-40 sm:w-48"
+              class="flex-1 sm:flex-none min-w-0 bg-white text-slate-800 text-[13px] font-semibold px-2.5 py-1 rounded-lg border-0 focus:ring-2 focus:ring-pegadaian-300 sm:w-48"
             />
           </div>
-
+          <span id="save-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-pegadaian-100 whitespace-nowrap">
+            <span id="save-status-dot" class="save-status-dot w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span id="save-status-text" class="save-status-text">Tersimpan otomatis</span>
+          </span>
           <button
             type="button"
             id="btn-open-tour"
             onclick="startTour()"
-            title="Tur singkat cara memakai aplikasi"
-            class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
+            aria-label="Panduan"
+            title="Panduan: tur singkat cara memakai aplikasi"
+            class="hidden sm:inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer"
           >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Panduan</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span class="hidden lg:inline">Panduan</span>
           </button>
-
           <button
             type="button"
             id="btn-open-install-modal"
             onclick="openInstallModal()"
-            class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-pegadaian-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
+            class="hidden sm:inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-pegadaian-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
           >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-            <span>Install di HP</span>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+            <span>Install</span>
           </button>
         </div>
       </div>
 
-      <!-- 2 TAB NAVIGASI UTAMA -->
-      <nav class="flex flex-wrap gap-2 mt-3.5 pt-2.5 border-t border-white/15">
-        <button
-          type="button"
-          id="main-tab-btn-converter"
-          onclick="switchMainTab('converter')"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-pegadaian-800 shadow-sm"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span>1. Sumber Data Nasabah</span>
-          <span id="nav-source-badge-count" class="text-[11px] bg-pegadaian-100 text-pegadaian-800 px-2 py-0.5 rounded-full font-bold">0</span>
+      <!-- 2 TAB NAVIGASI UTAMA (gaya map) -->
+      <nav class="grid grid-cols-2 sm:flex sm:items-end gap-1 text-[12.5px] sm:text-[13px] font-semibold">
+        <button type="button" id="main-tab-btn-converter" onclick="switchMainTab('converter')" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2.5 rounded-t-xl whitespace-nowrap bg-slate-50 text-pegadaian-800 cursor-pointer">
+          <span class="tab-num w-5 h-5 rounded-full text-[11px] grid place-items-center shrink-0">1</span>
+          <span>Sumber Data</span>
+          <span id="nav-source-badge-count" class="tab-count text-[11px] px-1.5 rounded-full font-bold">0</span>
         </button>
-
-        <button
-          type="button"
-          id="main-tab-btn-sender"
-          onclick="switchMainTab('sender')"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-pegadaian-100 hover:bg-white/20"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
-          <span>2. Generator &amp; Pengirim Pesan WA</span>
-          <span id="nav-badge-count" class="text-[11px] bg-pegadaian-100 text-pegadaian-800 px-2 py-0.5 rounded-full font-bold">0</span>
+        <button type="button" id="main-tab-btn-sender" onclick="switchMainTab('sender')" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2.5 rounded-t-xl whitespace-nowrap text-pegadaian-100 cursor-pointer">
+          <span class="tab-num w-5 h-5 rounded-full text-[11px] grid place-items-center shrink-0">2</span>
+          <span>Kirim Pesan WA</span>
+          <span id="nav-badge-count" class="tab-count text-[11px] px-1.5 rounded-full font-bold">0</span>
         </button>
       </nav>
     </div>
@@ -901,8 +874,38 @@
     </div>
   </main>
 
-  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-[11px] text-slate-400">
-    Pegadaian WA Reminder &amp; Konverter PDF • PWA Mobile Ready • Berjalan 100% Lokal di Browser
+  <!-- FOOTER (Opsi A: ringkas & profesional) -->
+  <footer class="bg-white border-t border-slate-200 mt-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center gap-4 text-center md:text-left">
+      <div class="flex items-center justify-center md:justify-start gap-3">
+        <img src="./icon-192.png?v=3" alt="" class="w-10 h-10 rounded-xl" />
+        <div class="text-left leading-tight">
+          <div class="text-sm font-bold text-slate-800">Pegadaian WA Reminder</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Versi 13 · diperbarui 16 Des 2026</div>
+        </div>
+      </div>
+      <div class="flex items-center justify-center gap-2 text-[11px] font-semibold">
+        <span class="inline-flex items-center gap-1 text-pegadaian-700 bg-pegadaian-50 border border-pegadaian-200 rounded-full px-2.5 py-1" title="Data yang diunggah hanya diproses di browser Anda, tidak dikirim ke web dan tidak disimpan di database cloud.">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>100% lokal di perangkat</span>
+        <span class="inline-flex items-center gap-1 text-slate-600 bg-slate-50 border border-slate-200 rounded-full px-2.5 py-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" /></svg>Bisa offline</span>
+      </div>
+      <nav class="md:ml-auto flex items-center justify-center gap-5 text-xs font-semibold text-slate-600">
+        <button type="button" onclick="startTour()" class="inline-flex items-center gap-1.5 hover:text-pegadaian-700 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>Panduan</button>
+        <button type="button" onclick="openInstallModal()" class="inline-flex items-center gap-1.5 hover:text-pegadaian-700 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>Install di HP</button>
+        <a href="https://github.com/fazadh-space/wa-reminder-pegadaian#readme" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 hover:text-pegadaian-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>Petunjuk</a>
+        <!-- Tombol "Beri Masukan" menyusul di versi berikutnya (menunggu link Google Form) -->
+      </nav>
+    </div>
+    <div class="border-t border-slate-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1 text-center text-[11px] text-slate-400">
+        <span>Data nasabah tidak pernah dikirim ke server mana pun.</span>
+        <span>Designed by faza_dh</span>
+      </div>
+    </div>
   </footer>
 
   <!-- MODAL INSTALL DI HP & TUTORIAL CHROME / SAFARI -->
@@ -1826,20 +1829,17 @@ _Abaikan jika sudah melakukan pembayaran_`
 
     // ==================== AUTO-SAVE WORKSPACE ====================
     function updateSaveStatusBadge(status, detailText = '') {
-      const dot = document.getElementById('save-status-dot');
-      const text = document.getElementById('save-status-text');
-      if (!dot || !text) return;
-
-      if (status === 'saving') {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-ping';
-        text.textContent = 'Menyimpan progres...';
-      } else if (status === 'saved') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
-        text.textContent = detailText ? `Tersimpan (${detailText})` : 'Progres Tersimpan Otomatis';
-      } else if (status === 'error') {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-        text.textContent = 'Gagal menyimpan otomatis';
-      }
+      const dots = document.querySelectorAll('.save-status-dot');
+      const texts = document.querySelectorAll('.save-status-text');
+      let dotColor = 'bg-emerald-300';
+      let label = detailText ? `Tersimpan ${detailText.replace(':', '.')}` : 'Tersimpan otomatis';
+      if (status === 'saving') { dotColor = 'bg-amber-300 animate-ping'; label = 'Menyimpan...'; }
+      else if (status === 'error') { dotColor = 'bg-rose-400'; label = 'Gagal menyimpan'; }
+      dots.forEach(d => {
+        const size = d.classList.contains('w-1.5') ? 'w-1.5 h-1.5' : 'w-2 h-2';
+        d.className = `save-status-dot ${size} rounded-full ${dotColor}`;
+      });
+      texts.forEach(t => { t.textContent = label; });
     }
 
     function scheduleSaveWorkspace(sections = ['main']) {
@@ -2023,6 +2023,9 @@ _Abaikan jika sudah melakukan pembayaran_`
 
         // Sinkronkan tampilan pengaturan Batas Akhir Halaman 2 (sembunyikan input hari pada mode otomatis)
         handleBatasModeChange(true);
+        // Gaya awal tab halaman (sebelum ada perpindahan tab)
+        setMainTabStyle(document.getElementById('main-tab-btn-converter'), getActiveMainTab() === 'converter');
+        setMainTabStyle(document.getElementById('main-tab-btn-sender'), getActiveMainTab() === 'sender');
         appBootstrapped = true;
 
         // Jika sesi baru pertama kali (belum ada dataset maupun converter tersimpan), muat contoh simulasi ke Halaman 2
@@ -2286,6 +2289,20 @@ _Abaikan jika sudah melakukan pembayaran_`
     }
 
     // ==================== MAIN & SUB TAB SWITCHERS ====================
+    // Tab gaya map: tab aktif menyatu dengan latar halaman di bawah header
+    function setMainTabStyle(btn, active) {
+      if (!btn) return;
+      btn.className = 'inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2.5 rounded-t-xl whitespace-nowrap transition cursor-pointer ' +
+        (active ? 'bg-slate-50 text-pegadaian-800' : 'text-pegadaian-100 hover:bg-white/10');
+      btn.setAttribute('aria-current', active ? 'page' : 'false');
+      const num = btn.querySelector('.tab-num');
+      if (num) num.className = 'tab-num w-5 h-5 rounded-full text-[11px] grid place-items-center shrink-0 ' +
+        (active ? 'bg-pegadaian-700 text-white' : 'bg-white/15 text-white');
+      const cnt = btn.querySelector('.tab-count');
+      if (cnt) cnt.className = 'tab-count text-[11px] px-1.5 rounded-full font-bold ' +
+        (active ? 'bg-pegadaian-100 text-pegadaian-800' : 'bg-white/15 text-white');
+    }
+
     function switchMainTab(tabName, skipSave = false) {
       state.activeMainTab = tabName;
       const btnConv = document.getElementById('main-tab-btn-converter');
@@ -2293,14 +2310,12 @@ _Abaikan jika sudah melakukan pembayaran_`
       const panelConv = document.getElementById('main-panel-converter');
       const panelSend = document.getElementById('main-panel-sender');
 
+      setMainTabStyle(btnConv, tabName === 'converter');
+      setMainTabStyle(btnSend, tabName === 'sender');
       if (tabName === 'converter') {
-        btnConv.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-pegadaian-800 shadow-sm';
-        btnSend.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-pegadaian-100 hover:bg-white/20';
         panelConv.classList.remove('hidden');
         panelSend.classList.add('hidden');
       } else {
-        btnSend.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white text-pegadaian-800 shadow-sm';
-        btnConv.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-white/10 text-pegadaian-100 hover:bg-white/20';
         panelSend.classList.remove('hidden');
         panelConv.classList.add('hidden');
         renderTable();
