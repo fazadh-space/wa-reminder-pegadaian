@@ -9,6 +9,7 @@ function splitInlineArgs(src) {
   const out = [];
   let cur = '';
   let quote = null;
+  let depth = 0;
   for (const ch of src) {
     if (quote) {
       cur += ch;
@@ -16,7 +17,13 @@ function splitInlineArgs(src) {
     } else if (ch === "'" || ch === '"') {
       quote = ch;
       cur += ch;
-    } else if (ch === ',') {
+    } else if (ch === '[') {
+      depth++;
+      cur += ch;
+    } else if (ch === ']') {
+      depth--;
+      cur += ch;
+    } else if (ch === ',' && depth === 0) {
       out.push(cur.trim());
       cur = '';
     } else {
@@ -28,6 +35,11 @@ function splitInlineArgs(src) {
 }
 
 function parseInlineArg(token) {
+  // Daftar sederhana, mis. ['main', 'dataset']
+  if (/^\[[\s\S]*\]$/.test(token)) {
+    const items = splitInlineArgs(token.slice(1, -1)).map(parseInlineArg);
+    return (el, e) => items.map(fn => fn(el, e));
+  }
   if (/^'.*'$/.test(token) || /^".*"$/.test(token)) {
     const lit = token.slice(1, -1);
     return () => lit;

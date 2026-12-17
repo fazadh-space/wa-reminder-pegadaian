@@ -1,13 +1,9 @@
 /* Service Worker - Pegadaian WA Reminder & Konverter PDF */
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 const CACHE_NAME = 'pegadaian-wa-pwa-v' + APP_VERSION;
 // Ditampilkan di tombol "Apa yang baru?" pada spanduk pembaruan. Perbarui setiap rilis.
 const WHATS_NEW = [
-  'Pemberitahuan "Versi baru tersedia" setiap ada pembaruan',
-  'Menu Keamanan Data: hapus otomatis data nasabah (7/15/30 hari)',
-  'Pengingat ekspor laporan & kosongkan data setelah semua pesan terkirim',
-  'Ikon aplikasi lebih rapi di HP Android',
-  'Perlindungan tambahan dari skrip luar (Content-Security-Policy)'
+  'Perbaikan: pilihan "Urutkan" di Halaman 2 kembali langsung mengurutkan daftar nasabah'
 ];
 const CORE_ASSETS = [
   './',
@@ -18,7 +14,7 @@ const CORE_ASSETS = [
   './icon-maskable-192.png',
   './icon-maskable-512.png',
   './assets/css/app.css?v=13',
-  './assets/js/app.js?v=14',
+  './assets/js/app.js?v=15',
   './assets/fonts/inter-latin-400-normal.woff2',
   './assets/fonts/inter-latin-500-normal.woff2',
   './assets/fonts/inter-latin-600-normal.woff2',
