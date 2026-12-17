@@ -1,6 +1,6 @@
 /** Konfigurasi Tailwind CSS v3 untuk build assets/css/app.css. Jalankan: npm run build:css */
 module.exports = {
-  content: ['./index.html'],
+  content: ['./index.html', './assets/js/app.js'],
   theme: {
     extend: {
       fontFamily: {

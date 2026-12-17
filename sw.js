@@ -1,12 +1,24 @@
 /* Service Worker - Pegadaian WA Reminder & Konverter PDF */
-const CACHE_NAME = 'pegadaian-wa-pwa-v13';
+const APP_VERSION = 14;
+const CACHE_NAME = 'pegadaian-wa-pwa-v' + APP_VERSION;
+// Ditampilkan di tombol "Apa yang baru?" pada spanduk pembaruan. Perbarui setiap rilis.
+const WHATS_NEW = [
+  'Pemberitahuan "Versi baru tersedia" setiap ada pembaruan',
+  'Menu Keamanan Data: hapus otomatis data nasabah (7/15/30 hari)',
+  'Pengingat ekspor laporan & kosongkan data setelah semua pesan terkirim',
+  'Ikon aplikasi lebih rapi di HP Android',
+  'Perlindungan tambahan dari skrip luar (Content-Security-Policy)'
+];
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './assets/css/app.css?v=12',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png',
+  './assets/css/app.css?v=13',
+  './assets/js/app.js?v=14',
   './assets/fonts/inter-latin-400-normal.woff2',
   './assets/fonts/inter-latin-500-normal.woff2',
   './assets/fonts/inter-latin-600-normal.woff2',
@@ -30,7 +42,17 @@ self.addEventListener('install', (event) => {
       );
     })
   );
-  self.skipWaiting();
+  // Tidak memanggil skipWaiting() di sini: versi baru menunggu sampai petugas menekan
+  // "Muat ulang sekarang" di aplikasi (lihat pesan SKIP_WAITING di bawah).
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  } else if (data.type === 'GET_INFO' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: APP_VERSION, whatsNew: WHATS_NEW });
+  }
 });
 
 self.addEventListener('activate', (event) => {

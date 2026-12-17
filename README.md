@@ -30,8 +30,10 @@ Aplikasi web progresif (PWA) untuk petugas unit Pegadaian: mengubah laporan jatu
 
 **Lainnya**
 - **Tur Panduan** 8 langkah (nama unit → unggah PDF → kirim WhatsApp → laporan) yang muncul otomatis saat pertama kali dibuka dan bisa diulang lewat tombol **Panduan** di header
-- Bisa dipasang di HP/desktop sebagai aplikasi (PWA) dan berjalan offline
+- Bisa dipasang di HP/desktop sebagai aplikasi (PWA) dan berjalan offline, dengan ikon khusus Android (*maskable*) yang tetap rapi di semua bentuk ikon
 - Progres tersimpan otomatis di perangkat (IndexedDB)
+- Notifikasi **Versi baru tersedia**: setelah pembaruan diunggah, petugas melihat spanduk (di HP berupa kotak di bawah layar) dengan tombol **Muat ulang sekarang** dan daftar **Apa yang baru?**
+- Menu **Keamanan Data** di footer (lihat [Privasi & keamanan data](#privasi--keamanan-data))
 
 ---
 
@@ -66,6 +68,12 @@ Nomor dicek otomatis saat data dimuat. Nomor yang bermasalah masuk kategori **No
 
 - File yang diunggah **tidak pernah dikirim** ke server mana pun; semua pemrosesan terjadi di browser.
 - Data nasabah tersimpan di **IndexedDB browser perangkat yang dipakai**, tanpa enkripsi. Gunakan tombol **Kosongkan Daftar** setelah selesai, terutama di komputer/HP bersama.
+- Menu **Keamanan Data** (footer) berisi:
+  - **Hapus otomatis data nasabah** bila aplikasi tidak dibuka selama **7, 15, atau 30 hari** (bawaan 30 hari; bisa dinonaktifkan).
+  - **Ingatkan kosongkan data**: setelah semua pesan nasabah (selain data contoh) terkirim, muncul tawaran **Ekspor laporan & kosongkan**.
+  - Tombol **Hapus data nasabah sekarang** (klik dua kali untuk konfirmasi).
+  - Yang dihapus: data Halaman 1 & 2 serta checklist. Template pesan, nama unit, pengaturan, dan tanda **Tidak ada WA** tetap tersimpan.
+- **Content-Security-Policy** (tag `<meta>` di `index.html`): browser hanya menjalankan skrip dari aplikasi ini sendiri dan menolak mengirim data ke server lain. Karena itu tidak ada lagi `onclick="…"` atau `<script>` di dalam HTML; tombol memakai atribut `data-onclick` / `data-onchange` / `data-oninput` yang dibaca `assets/js/app.js` (tanpa `eval`).
 - Daftar nomor bertanda **Tidak ada WA** (hanya nomor dan tanggal ditandai, tanpa nama) disimpan terpisah dan tidak ikut terhapus oleh **Kosongkan Daftar**. Untuk menghapusnya, hapus data situs di pengaturan browser.
 - Pesan WhatsApp dikirim oleh pengguna sendiri lewat aplikasi WhatsApp (`wa.me`); aplikasi ini tidak mengirim pesan otomatis.
 - Pembaca PDF dijalankan dengan `isEvalSupported: false` (mitigasi CVE-2024-4367).
@@ -75,11 +83,14 @@ Nomor dicek otomatis saat data dimuat. Nomor yang bermasalah masuk kategori **No
 ## Struktur repositori
 
 ```
-index.html                  Aplikasi utama (HTML + JavaScript)
-sw.js                       Service worker: cache offline (CACHE_NAME = versi cache)
+index.html                  Tampilan aplikasi (HTML) + Content-Security-Policy
+sw.js                       Service worker: cache offline, APP_VERSION & daftar "Apa yang baru"
 manifest.json               Manifest PWA (nama, warna, ikon)
-icon-192.png, icon-512.png  Ikon aplikasi & favicon tab browser
+icon-192.png, icon-512.png  Ikon aplikasi & favicon tab browser (purpose "any")
+icon-maskable-192.png,
+icon-maskable-512.png       Ikon khusus Android, logo di zona aman 80% (purpose "maskable")
 assets/
+  js/app.js                 Seluruh logika aplikasi (JavaScript)
   css/app.css               CSS hasil build Tailwind (JANGAN diedit langsung)
   fonts/                    Font Inter (woff2) + lisensi
   vendor/
@@ -113,14 +124,15 @@ python3 -m http.server 8000
 
 | Yang diubah | File yang diunggah ulang | Wajib juga |
 |---|---|---|
-| Teks / logika / tampilan di `index.html` (tanpa kelas Tailwind baru) | `index.html` | Naikkan `CACHE_NAME` di `sw.js` |
-| Menambah **kelas Tailwind baru** di `index.html` | `index.html`, `assets/css/app.css` | Build ulang CSS, naikkan `?v=` di link CSS & `CORE_ASSETS`, naikkan `CACHE_NAME` |
-| Ikon aplikasi | `icon-192.png` / `icon-512.png` (nama file sama persis) | Naikkan `CACHE_NAME` |
-| Library di `assets/vendor/` | file library yang diganti | Naikkan `CACHE_NAME` |
+| Teks / tampilan di `index.html` (tanpa kelas Tailwind baru) | `index.html` | Naikkan `APP_VERSION` di `sw.js` |
+| Logika di `assets/js/app.js` | `assets/js/app.js`, `index.html` | Naikkan `?v=` pada `app.js` di `index.html` & `CORE_ASSETS`, naikkan `APP_VERSION` |
+| Menambah **kelas Tailwind baru** di `index.html` atau `app.js` | file yang diubah, `assets/css/app.css` | Build ulang CSS, naikkan `?v=` di link CSS & `CORE_ASSETS`, naikkan `APP_VERSION` |
+| Ikon aplikasi | `icon-192.png` / `icon-512.png` / `icon-maskable-*.png` (nama file sama persis) | Naikkan `APP_VERSION` |
+| Library di `assets/vendor/` | file library yang diganti | Naikkan `APP_VERSION` |
 
 **Teks versi di footer:** perbarui juga baris `Versi … · diperbarui …` di footer `index.html` agar pengguna tahu versi yang sedang dipakai.
 
-**Menaikkan versi cache:** di `sw.js`, ubah misalnya `pegadaian-wa-pwa-v13` → `pegadaian-wa-pwa-v14`. Tanpa ini, perangkat yang sudah memasang aplikasi bisa tetap memakai versi lama. Setelah update, tekan **Ctrl+Shift+R** sekali di browser.
+**Menaikkan versi:** di `sw.js`, ubah `APP_VERSION` (mis. `14` → `15`; nama cache ikut berubah otomatis) dan isi daftar `WHATS_NEW` dengan perubahan versi tersebut. Perangkat yang sudah memakai aplikasi akan melihat spanduk **Versi baru tersedia** beserta daftar itu, lalu cukup menekan **Muat ulang sekarang**. Tanpa menaikkan `APP_VERSION`, perangkat bisa tetap memakai versi lama.
 
 ### Build ulang CSS Tailwind
 
@@ -131,7 +143,9 @@ npm install
 npm run build:css
 ```
 
-Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=12">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `CACHE_NAME`.
+Lalu di `index.html` naikkan `?v=` pada `<link rel="stylesheet" href="./assets/css/app.css?v=13">`, samakan di `CORE_ASSETS` pada `sw.js`, dan naikkan `APP_VERSION`. Tailwind memindai `index.html` dan `assets/js/app.js`.
+
+> **Content-Security-Policy:** jangan menambah `onclick="…"`, `<script>` di dalam HTML, atau skrip/CSS dari situs lain, karena akan diblokir browser. Pakai `data-onclick="namaFungsi('teks', this.dataset.key)"` (fungsi harus berupa `function` biasa di `app.js`) atau `addEventListener`.
 
 > Jika `index.html` disusun dengan class yang dirangkai dari potongan string (mis. `'bg-' + warna`), Tailwind tidak bisa mendeteksinya. Selalu tulis nama kelas utuh.
 
